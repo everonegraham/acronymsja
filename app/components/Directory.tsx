@@ -310,7 +310,7 @@ export default function Directory() {
                 ref={searchInputRef}
                 type="text"
                 className="w-full pl-10 pr-10 py-3 text-base sm:text-xs bg-[#fdfdfd] rounded-lg border border-[#e0e0e0] text-[#1a1a1a] placeholder:text-slate-500 focus:bg-white focus:ring-2 focus:ring-[#adc2d2]/30 focus:border-[#2a4d69] focus:outline-none transition"
-                placeholder="Search acronyms or keywords"
+                placeholder="Search acronyms"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 onKeyDown={(e) => {
@@ -337,10 +337,10 @@ export default function Directory() {
             </div>
 
             {/* Layout controls & Sorting dropdown */}
-            <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <div className="flex items-center gap-3 shrink-0">
 
               {/* Sort Order */}
-              <div className="relative flex items-center text-xs font-semibold text-slate-700 bg-white border border-[#e0e0e0] rounded-lg hover:bg-slate-50 transition focus-within:ring-2 focus-within:ring-[#2a4d69]/20 focus-within:border-[#2a4d69]">
+              <div className="relative flex items-center flex-1 min-w-0 md:flex-none text-xs font-semibold text-slate-700 bg-white border border-[#e0e0e0] rounded-lg hover:bg-slate-50 transition focus-within:ring-2 focus-within:ring-[#2a4d69]/20 focus-within:border-[#2a4d69]">
                 <div className="pointer-events-none absolute inset-y-0 left-0 pl-3 flex items-center">
                   <ArrowUpDown className="h-3.5 w-3.5 text-slate-500" />
                 </div>
@@ -350,10 +350,10 @@ export default function Directory() {
                   onChange={(e) => setSortBy(e.target.value)}
                   id="sort-option-select"
                 >
-                  <option value="acronym-asc" className="font-medium">Sort: A to Z (Acronym)</option>
-                  <option value="acronym-desc" className="font-medium">Sort: Z to A (Acronym)</option>
-                  <option value="est-desc" className="font-medium">Sort: Established (Newest)</option>
-                  <option value="est-asc" className="font-medium">Sort: Established (Oldest)</option>
+                  <option value="acronym-asc" className="font-medium">Sort: A to Z</option>
+                  <option value="acronym-desc" className="font-medium">Sort: Z to A</option>
+                  <option value="est-desc" className="font-medium">Sort: Newest</option>
+                  <option value="est-asc" className="font-medium">Sort: Oldest</option>
                 </select>
                 <div className="pointer-events-none absolute inset-y-0 right-0 pr-2.5 flex items-center">
                   <ChevronDown className="h-4 w-4 text-slate-500" />
@@ -604,10 +604,10 @@ export default function Directory() {
             {/* Profile Content Body */}
             <div className="p-6 md:p-8 flex flex-col gap-6 overflow-y-auto max-h-[80vh]">
               <div className="flex items-start justify-between gap-4">
-                <div>
+                <div className="min-w-0">
                   <h2
                     id="profile-modal-title"
-                    className="text-4xl font-black font-display tracking-tight text-[#1a1a1a]"
+                    className="text-3xl sm:text-4xl [overflow-wrap:anywhere] font-black font-display tracking-tight text-[#1a1a1a]"
                   >
                     {currentSelectedAcronym.acronym}
                   </h2>

@@ -218,7 +218,7 @@ export default function Daily() {
               }}
               placeholder="Type the acronym…"
               aria-label="Your guess"
-              className="flex-1 rounded-lg border border-[#e0e0e0] bg-[#fdfdfd] px-4 py-3 text-base sm:text-sm font-bold uppercase tracking-wide text-slate-900 placeholder:font-normal placeholder:normal-case placeholder:tracking-normal placeholder:text-slate-500 focus:bg-white focus:border-[#2a4d69] focus:ring-2 focus:ring-[#adc2d2]/30 focus:outline-none transition"
+              className="flex-1 min-w-0 rounded-lg border border-[#e0e0e0] bg-[#fdfdfd] px-4 py-3 text-base sm:text-sm font-bold uppercase tracking-wide text-slate-900 placeholder:font-normal placeholder:normal-case placeholder:tracking-normal placeholder:text-slate-500 focus:bg-white focus:border-[#2a4d69] focus:ring-2 focus:ring-[#adc2d2]/30 focus:outline-none transition"
               id="daily-input"
             />
             <button
