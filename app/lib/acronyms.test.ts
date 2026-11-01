@@ -33,8 +33,15 @@ describe("acronymsData integrity", () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it("has unique acronyms", () => {
-    const acs = acronymsData.map((a) => a.acronym);
-    expect(new Set(acs).size).toBe(acs.length);
+  it("repeats an acronym only for a different organisation", () => {
+    const keys = acronymsData.map((a) => `${a.acronym}|${a.fullName}`);
+    expect(new Set(keys).size).toBe(keys.length);
+  });
+
+  it("established, when present, is a four-digit year", () => {
+    for (const entry of acronymsData) {
+      if (entry.established === undefined) continue;
+      expect(entry.established, `${entry.id}.established`).toMatch(/^\d{4}$/);
+    }
   });
 });

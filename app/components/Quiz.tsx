@@ -248,7 +248,7 @@ function acronymSimilarity(a: string, b: string): number {
 }
 
 function lookalikeDistractors(target: Acronym, n: number): string[] {
-  return shuffle(acronymsData.filter((a) => a.id !== target.id))
+  return shuffle(acronymsData.filter((a) => a.acronym !== target.acronym))
     .map((a) => ({ a, score: acronymSimilarity(target.acronym, a.acronym) }))
     .sort((x, y) => y.score - x.score)
     .slice(0, n)

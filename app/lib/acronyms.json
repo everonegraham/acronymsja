@@ -724,8 +724,7 @@
     "acronym": "KMTR",
     "category": "public",
     "fullName": "Kingston Metropolitan Transport Region",
-    "description": "The geographical public transit and municipal routing boundary encompassing urban parishes.",
-    "established": "N/A"
+    "description": "The geographical public transit and municipal routing boundary encompassing urban parishes."
   },
   {
     "id": "cando",
