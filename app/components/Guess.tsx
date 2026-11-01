@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useCallback, useRef, useEffect } from "react";
-import { acronymsData } from "../lib/acronyms";
+import { factualAcronyms } from "../lib/acronyms";
 import type { Acronym } from "../lib/acronyms";
 import Confetti from "./Confetti";
 import {
@@ -62,7 +62,7 @@ export default function Guess() {
   // Built in an event handler (never during render) so the random picks can't
   // cause an SSR/client hydration mismatch.
   const startRound = useCallback(() => {
-    setRounds(buildRound(acronymsData, ROUND_LENGTH));
+    setRounds(buildRound(factualAcronyms, ROUND_LENGTH));
     setCurrent(0);
     setInputs({});
     setAnswered(false);

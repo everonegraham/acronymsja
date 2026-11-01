@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { acronymsData, CATEGORY_META, type Acronym } from "./acronyms";
+import { acronymsData, factualAcronyms, CATEGORY_META, type Acronym } from "./acronyms";
 
 describe("acronymsData integrity", () => {
   it("has at least one entry", () => {
@@ -43,5 +43,19 @@ describe("acronymsData integrity", () => {
       if (entry.established === undefined) continue;
       expect(entry.established, `${entry.id}.established`).toMatch(/^\d{4}$/);
     }
+  });
+
+  it("labels satirical entries as satire", () => {
+    expect(CATEGORY_META.other.label).toBe("Satire");
+  });
+
+  it("leaves satirical entries out of the factual list", () => {
+    const names = factualAcronyms.map((a) => a.acronym);
+    expect(names).not.toContain("IRIE");
+    expect(names).not.toContain("CANDO");
+    expect(factualAcronyms.length).toBe(
+      acronymsData.filter((a) => a.category !== "other").length,
+    );
+    expect(factualAcronyms.length).toBeGreaterThan(0);
   });
 });

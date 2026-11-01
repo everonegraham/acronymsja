@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useCallback } from "react";
-import { acronymsData } from "../lib/acronyms";
+import { factualAcronyms } from "../lib/acronyms";
 import type { Acronym } from "../lib/acronyms";
 import Confetti from "./Confetti";
 import {
@@ -74,7 +74,7 @@ const wordKey = (tokens: Token[]) => tokens.map((t) => t.norm).join(" ");
 // West Indies") — capitalised there, but still glue. Never swapped out, so a
 // generated option keeps the answer's skeleton.
 const GLUE_WORDS = new Set<string>();
-for (const a of acronymsData) {
+for (const a of factualAcronyms) {
   for (const raw of a.fullName.split(/\s+/)) {
     const w = trimPunct(raw);
     if (w && /^[a-z]/.test(w)) GLUE_WORDS.add(normalize(w));
@@ -97,14 +97,14 @@ function letters(acronym: string): string {
 
 // Every distinct real full name (normalized) — so a generated distractor that
 // accidentally spells out a real organisation can be rejected.
-const REAL_NAME_KEYS = new Set(acronymsData.map((a) => wordKey(splitWords(a.fullName))));
+const REAL_NAME_KEYS = new Set(factualAcronyms.map((a) => wordKey(splitWords(a.fullName))));
 
 // Real content words grouped by their first letter. Replacing a word with
 // another from the same letter-bucket keeps the option spelling the acronym.
 const VOCAB_BY_LETTER: Record<string, Token[]> = {};
 {
   const seen = new Set<string>();
-  for (const a of acronymsData) {
+  for (const a of factualAcronyms) {
     for (const t of splitWords(a.fullName)) {
       if (isGlue(t) || isAcronymWord(t) || t.raw.length < 3) continue;
       const letter = t.raw[0]?.toUpperCase();
@@ -248,7 +248,7 @@ function acronymSimilarity(a: string, b: string): number {
 }
 
 function lookalikeDistractors(target: Acronym, n: number): string[] {
-  return shuffle(acronymsData.filter((a) => a.acronym !== target.acronym))
+  return shuffle(factualAcronyms.filter((a) => a.acronym !== target.acronym))
     .map((a) => ({ a, score: acronymSimilarity(target.acronym, a.acronym) }))
     .sort((x, y) => y.score - x.score)
     .slice(0, n)
@@ -305,7 +305,7 @@ export default function Quiz() {
   // Questions are generated here (in an event handler, never during render) so
   // the random picks can't cause an SSR/client hydration mismatch.
   const startRound = useCallback(() => {
-    setQuestions(buildRound(acronymsData, ROUND_LENGTH));
+    setQuestions(buildRound(factualAcronyms, ROUND_LENGTH));
     setCurrent(0);
     setSelectedKey(null);
     setScore(0);

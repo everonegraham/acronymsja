@@ -89,7 +89,8 @@ export default function Directory() {
   // Profile Modal visibility
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
 
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [toast, setToast] = useState<{ message: string; ok: boolean } | null>(null);
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Ref to the dialog container so focus can move into it when the modal opens.
   const modalRef = useRef<HTMLDivElement>(null);
@@ -184,14 +185,25 @@ export default function Directory() {
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [isModalOpen, closeModal]);
 
-  // Copy text to clipboard indicator helper
-  const handleCopyText = (id: string, text: string, e: React.MouseEvent, toastMsg?: string) => {
+  // Show one message at a time, restarting the timer so an older message can't
+  // clear a newer one.
+  const showToast = (message: string, ok: boolean) => {
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+    setToast({ message, ok });
+    toastTimer.current = setTimeout(() => setToast(null), 3000);
+  };
+
+  // Copy text to the clipboard. Only report success once the browser confirms it:
+  // some in-app browsers refuse clipboard access or don't provide it at all.
+  const handleCopyText = async (id: string, text: string, e: React.MouseEvent, toastMsg?: string) => {
     e.stopPropagation();
-    navigator.clipboard.writeText(text);
-    if (toastMsg) {
-       setToastMessage(toastMsg);
-       setTimeout(() => setToastMessage(null), 3000);
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      showToast("Couldn't copy the link", false);
+      return;
     }
+    if (toastMsg) showToast(toastMsg, true);
     setCopiedStates(prev => ({ ...prev, [id]: true }));
     setTimeout(() => {
       setCopiedStates(prev => ({ ...prev, [id]: false }));
@@ -669,10 +681,17 @@ export default function Directory() {
       )}
 
       {/* Toast Notification */}
-      {toastMessage && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white px-6 py-3 rounded-full shadow-lg text-sm font-medium flex items-center gap-2 animate-fade-in-up">
-          <Check className="h-4 w-4 text-emerald-400" />
-          {toastMessage}
+      {toast && (
+        <div
+          role="status"
+          className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white px-6 py-3 rounded-full shadow-lg text-sm font-medium flex items-center gap-2 animate-fade-in-up"
+        >
+          {toast.ok ? (
+            <Check className="h-4 w-4 text-emerald-400" />
+          ) : (
+            <AlertCircle className="h-4 w-4 text-amber-400" />
+          )}
+          {toast.message}
         </div>
       )}
     </>
