@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { acronymsData, CATEGORY_META } from "../lib/acronyms";
 import type { Acronym } from "../lib/acronyms";
+import { getDailyPool, jamaicaDayKey, pickDailyEntry } from "../lib/daily";
 import Confetti from "./Confetti";
 import {
   Target,
@@ -16,22 +17,7 @@ import {
 const MAX_GUESSES = 3;
 
 // Joke / fabricated entries (category "other") never appear as a daily answer.
-const POOL = acronymsData.filter((a) => a.category !== "other");
-
-// Calendar-day key in the visitor's local time, e.g. "2026-6-23". Everyone in the
-// same day gets the same puzzle.
-function dayKey(d: Date): string {
-  return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
-}
-
-// Small deterministic string hash → the day's pick is stable for a given date.
-function hashString(s: string): number {
-  let h = 0;
-  for (let i = 0; i < s.length; i++) {
-    h = (h * 31 + s.charCodeAt(i)) | 0;
-  }
-  return Math.abs(h);
-}
+const POOL = getDailyPool(acronymsData);
 
 // Compare ignoring case and any non-alphanumerics, so "HEART/NSTA" matches
 // "heart nsta", "heartnsta", etc.
@@ -42,6 +28,7 @@ function normalize(s: string): string {
 type Status = "playing" | "won" | "lost";
 
 interface SavedState {
+  entryId: string;
   guesses: string[];
   status: Status;
 }
@@ -57,9 +44,8 @@ export default function Daily() {
   // Resolve today's puzzle and restore any saved progress — done after mount so
   // the date-dependent pick can't cause an SSR/client hydration mismatch.
   useEffect(() => {
-    const key = dayKey(new Date());
-    const pick = POOL[hashString(key) % POOL.length];
-    const lsKey = `acronyms-daily-${key}`;
+    const key = jamaicaDayKey(new Date());
+    const lsKey = `acronyms-daily-v2-${key}`;
     let saved: SavedState | null = null;
     try {
       const raw = localStorage.getItem(lsKey);
@@ -67,12 +53,15 @@ export default function Daily() {
     } catch {
       /* ignore malformed storage */
     }
+    // A player who has started keeps their puzzle, even if a data update would now
+    // pick a different answer for today. Progress for a removed entry is dropped.
+    const started = saved ? POOL.find((a) => a.id === saved?.entryId) : undefined;
     // Date- and storage-derived state is only knowable on the client, so it must
     // be set here after mount — the static prerender has no date or localStorage.
     /* eslint-disable react-hooks/set-state-in-effect */
-    setEntry(pick);
+    setEntry(started ?? pickDailyEntry(key, POOL));
     setStorageKey(lsKey);
-    if (saved) {
+    if (saved && started) {
       setGuesses(saved.guesses ?? []);
       setStatus(saved.status ?? "playing");
     }
@@ -108,7 +97,7 @@ export default function Daily() {
     setGuesses(nextGuesses);
     setStatus(nextStatus);
     setInput("");
-    persist({ guesses: nextGuesses, status: nextStatus });
+    persist({ entryId: entry.id, guesses: nextGuesses, status: nextStatus });
   };
 
   // ---- Loading placeholder (pre-hydration / before effect runs) ------------
@@ -229,7 +218,7 @@ export default function Daily() {
           <p className="text-sm font-bold text-slate-700 text-balance">{entry.fullName}</p>
           <p className="flex items-center justify-center gap-1.5 pt-2 text-xs text-slate-400 font-mono">
             <Lock className="h-3 w-3" />
-            Come back tomorrow for a new puzzle
+            New puzzle at midnight Jamaica time
           </p>
         </div>
       )}
