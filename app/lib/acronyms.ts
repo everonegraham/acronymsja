@@ -12,17 +12,38 @@ export interface Acronym {
   established?: string;
 }
 
-// Display metadata for each category — label shown on badges/filters and the
-// Tailwind classes used to colour them. Order here is the order filters appear.
+// Display metadata for each category — label shown on badges/filters, a plain
+// explanation for visitors, and the Tailwind classes used to colour them. Order here
+// is the order filters appear.
 export const CATEGORY_META: Record<
   Category,
-  { label: string; badge: string }
+  { label: string; about: string; badge: string }
 > = {
-  government: { label: "Government", badge: "bg-emerald-50 text-emerald-700 ring-emerald-600/20" },
-  public: { label: "Public", badge: "bg-sky-50 text-sky-700 ring-sky-600/20" },
-  private: { label: "Private", badge: "bg-amber-50 text-amber-700 ring-amber-600/20" },
-  civic: { label: "Civic", badge: "bg-violet-50 text-violet-700 ring-violet-600/20" },
-  other: { label: "Satire", badge: "bg-slate-100 text-slate-600 ring-slate-500/20" },
+  government: {
+    label: "Government",
+    about: "Ministries and central government departments.",
+    badge: "bg-emerald-50 text-emerald-700 ring-emerald-600/20",
+  },
+  public: {
+    label: "Public",
+    about: "State agencies, statutory bodies, public companies and universities, and state programmes.",
+    badge: "bg-sky-50 text-sky-700 ring-sky-600/20",
+  },
+  private: {
+    label: "Private",
+    about: "Companies and business or trade groups.",
+    badge: "bg-amber-50 text-amber-700 ring-amber-600/20",
+  },
+  civic: {
+    label: "Civic",
+    about: "Non-profits, faith groups, unions, and sports, professional and cultural associations.",
+    badge: "bg-violet-50 text-violet-700 ring-violet-600/20",
+  },
+  other: {
+    label: "Satire",
+    about: "Jokes and parodies, not real organisations.",
+    badge: "bg-slate-100 text-slate-600 ring-slate-500/20",
+  },
 };
 
 export const CATEGORY_ORDER = Object.keys(CATEGORY_META) as Category[];

@@ -56,6 +56,34 @@ export default function About() {
         </p>
       </div>
 
+      {/* Who is behind the site, and how to correct it */}
+      <div className="rounded-xl border border-[#adc2d2]/30 bg-slate-50/50 p-6 md:p-8 space-y-4" id="about-who">
+        <h4 className="text-xs font-mono font-extrabold text-[#2a4d69] uppercase tracking-wider">Who runs this</h4>
+        <p className="text-sm sm:text-xs text-slate-500 max-w-2xl leading-relaxed text-pretty">
+          Acronyms JA is an independent reference project, not an official government
+          site. Entries are put together from public sources, so mistakes can slip in. If
+          you spot one,{" "}
+          <a
+            href={siteConfig.correctionUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-bold text-[#2a4d69] underline underline-offset-2"
+          >
+            report it here
+          </a>
+          . The site&apos;s code is{" "}
+          <a
+            href={siteConfig.repoUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-bold text-[#2a4d69] underline underline-offset-2"
+          >
+            open on GitHub
+          </a>
+          .
+        </p>
+      </div>
+
       {/* Quick Action bar: Submit form or browse listings */}
       <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4 border-t border-slate-200 text-center">
         <Link

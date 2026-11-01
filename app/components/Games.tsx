@@ -31,7 +31,7 @@ const GAMES: GameMeta[] = [
     title: "Daily Puzzle",
     tagline: "Hardcore",
     description:
-      "One entity a day, the same for everyone. Just the clue — no letters, no blanks. Three guesses to name the acronym.",
+      "One acronym a day, the same for everyone. Just a clue, with no letters or blanks. Three guesses to name it.",
     icon: Target,
   },
 ];

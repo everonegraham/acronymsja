@@ -172,8 +172,8 @@ export default function Daily() {
             Daily Puzzle
           </h2>
           <p className="text-sm text-slate-500 leading-relaxed max-w-md mx-auto text-pretty">
-            One entity a day. No letters, no blanks — just the clue. Work backwards
-            and name the acronym.
+            One Jamaican acronym a day. Read the clue and name it in three guesses,
+            with no letters or blanks to help you.
           </p>
         </div>
       </div>

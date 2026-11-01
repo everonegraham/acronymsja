@@ -3,8 +3,9 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { acronymsData as defaultAcronyms, CATEGORY_META, CATEGORY_ORDER, type Category } from "../lib/acronyms";
 import { matchTier, missQueryToLog, proposeUrlFor, queryTokens } from "../lib/search";
-import { siteConfig } from "../lib/site";
+import { correctionUrlFor, siteConfig } from "../lib/site";
 import {
+  ExternalLink,
   Search,
   Check,
   ArrowUpDown,
@@ -455,6 +456,21 @@ export default function Directory() {
             })}
           </div>
 
+          {/* Plain-language meaning of each category */}
+          <details className="text-xs text-slate-600" id="category-help">
+            <summary className="cursor-pointer font-bold text-[#2a4d69] hover:text-[#1d354b]">
+              What do these categories mean?
+            </summary>
+            <dl className="mt-2 space-y-1.5 leading-relaxed">
+              {CATEGORY_ORDER.map((cat) => (
+                <div key={cat}>
+                  <dt className="inline font-bold text-slate-700">{CATEGORY_META[cat].label}: </dt>
+                  <dd className="inline">{CATEGORY_META[cat].about}</dd>
+                </div>
+              ))}
+            </dl>
+          </details>
+
         </div>
       </div>
 
@@ -464,7 +480,10 @@ export default function Directory() {
         {/* Quick counters & Registry indicators */}
         <div className="flex items-center justify-between border-b border-slate-200 pb-3">
           <p className="text-xs text-slate-500" aria-live="polite">
-            Showing <strong className="text-slate-700 tabular-nums">{filteredAndSortedAcronyms.length}</strong> matching acronyms
+            {searchTerm.trim() || activeCategories.size > 0 ? "Showing " : ""}
+            <strong className="text-slate-700 tabular-nums">{filteredAndSortedAcronyms.length}</strong>
+            {searchTerm.trim() || activeCategories.size > 0 ? " matching" : ""}
+            {filteredAndSortedAcronyms.length === 1 ? " acronym" : " acronyms"}
           </p>
 
           {(searchTerm || activeCategories.size > 0) && (
@@ -683,7 +702,7 @@ export default function Directory() {
                   </span>
                 </div>
                 <div>
-                  <span className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">Sector</span>
+                  <span className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">Category</span>
                   <span className={`mt-1 inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-bold ring-1 ${CATEGORY_META[currentSelectedAcronym.category].badge}`}>
                     {CATEGORY_META[currentSelectedAcronym.category].label}
                   </span>
@@ -696,11 +715,32 @@ export default function Directory() {
                 <p className="mt-2 text-sm leading-relaxed text-slate-600 whitespace-pre-line text-pretty">
                   {currentSelectedAcronym.description}
                 </p>
+                {currentSelectedAcronym.website && (
+                  <a
+                    href={currentSelectedAcronym.website}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-[#2a4d69] hover:text-[#1d354b]"
+                    id="modal-website-link"
+                  >
+                    Official website
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
+                )}
               </div>
             </div>
 
             {/* Modal Bottom Actions Footer */}
-            <div className="bg-slate-50 border-t border-slate-100 px-6 py-4 flex items-center justify-end shrink-0">
+            <div className="bg-slate-50 border-t border-slate-100 px-6 py-4 flex items-center justify-between gap-4 shrink-0">
+              <a
+                href={correctionUrlFor(currentSelectedAcronym.acronym, currentSelectedAcronym.fullName)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-xs font-bold text-slate-500 hover:text-slate-700 underline underline-offset-2"
+                id="modal-report-link"
+              >
+                Report a mistake
+              </a>
               <button
                 onClick={() => closeModal()}
                 className="rounded-lg bg-[#2a4d69] px-6 py-2 text-xs font-bold text-white hover:bg-[#1d354b] transition active:scale-[0.96] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 focus-visible:ring-offset-2"

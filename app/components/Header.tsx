@@ -66,6 +66,7 @@ export default function Header() {
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Propose an acronym"
+            title="Propose an acronym"
             className="rounded-lg bg-[#2a4d69] hover:bg-[#1e3d59] duration-150 transition active:scale-[0.96] text-white font-bold text-[11px] px-2.5 sm:px-3.5 py-2 sm:py-1.5 flex items-center gap-1.5 shadow-xs whitespace-nowrap"
             id="propose-acronym-google-form-btn"
           >

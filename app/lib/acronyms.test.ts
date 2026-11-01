@@ -45,6 +45,19 @@ describe("acronymsData integrity", () => {
     }
   });
 
+  it("website, when present, is an https link", () => {
+    for (const entry of acronymsData) {
+      if (entry.website === undefined) continue;
+      expect(entry.website, `${entry.id}.website`).toMatch(/^https:\/\/\S+$/);
+    }
+  });
+
+  it("explains every category to visitors", () => {
+    for (const meta of Object.values(CATEGORY_META)) {
+      expect(meta.about.length, meta.label).toBeGreaterThan(0);
+    }
+  });
+
   it("labels satirical entries as satire", () => {
     expect(CATEGORY_META.other.label).toBe("Satire");
   });
