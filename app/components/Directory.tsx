@@ -73,8 +73,8 @@ export default function Directory() {
     });
   };
 
-  // Selected detail state
-  const [selectedId, setSelectedId] = useState<string>(defaultAcronyms[0]?.id ?? "");
+  // The entry opened most recently. Empty until a visitor opens one or follows a link.
+  const [selectedId, setSelectedId] = useState<string>("");
 
   // Notification tooltip states (maps acronymId -> boolean when copied)
   const [copiedStates, setCopiedStates] = useState<Record<string, boolean>>({});
