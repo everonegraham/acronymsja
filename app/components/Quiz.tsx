@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useCallback } from "react";
-import { acronymsData } from "../lib/acronyms";
+import { factualAcronyms } from "../lib/acronyms";
 import type { Acronym } from "../lib/acronyms";
 import Confetti from "./Confetti";
 import {
@@ -74,7 +74,7 @@ const wordKey = (tokens: Token[]) => tokens.map((t) => t.norm).join(" ");
 // West Indies") — capitalised there, but still glue. Never swapped out, so a
 // generated option keeps the answer's skeleton.
 const GLUE_WORDS = new Set<string>();
-for (const a of acronymsData) {
+for (const a of factualAcronyms) {
   for (const raw of a.fullName.split(/\s+/)) {
     const w = trimPunct(raw);
     if (w && /^[a-z]/.test(w)) GLUE_WORDS.add(normalize(w));
@@ -97,14 +97,14 @@ function letters(acronym: string): string {
 
 // Every distinct real full name (normalized) — so a generated distractor that
 // accidentally spells out a real organisation can be rejected.
-const REAL_NAME_KEYS = new Set(acronymsData.map((a) => wordKey(splitWords(a.fullName))));
+const REAL_NAME_KEYS = new Set(factualAcronyms.map((a) => wordKey(splitWords(a.fullName))));
 
 // Real content words grouped by their first letter. Replacing a word with
 // another from the same letter-bucket keeps the option spelling the acronym.
 const VOCAB_BY_LETTER: Record<string, Token[]> = {};
 {
   const seen = new Set<string>();
-  for (const a of acronymsData) {
+  for (const a of factualAcronyms) {
     for (const t of splitWords(a.fullName)) {
       if (isGlue(t) || isAcronymWord(t) || t.raw.length < 3) continue;
       const letter = t.raw[0]?.toUpperCase();
@@ -248,7 +248,7 @@ function acronymSimilarity(a: string, b: string): number {
 }
 
 function lookalikeDistractors(target: Acronym, n: number): string[] {
-  return shuffle(acronymsData.filter((a) => a.id !== target.id))
+  return shuffle(factualAcronyms.filter((a) => a.acronym !== target.acronym))
     .map((a) => ({ a, score: acronymSimilarity(target.acronym, a.acronym) }))
     .sort((x, y) => y.score - x.score)
     .slice(0, n)
@@ -305,7 +305,7 @@ export default function Quiz() {
   // Questions are generated here (in an event handler, never during render) so
   // the random picks can't cause an SSR/client hydration mismatch.
   const startRound = useCallback(() => {
-    setQuestions(buildRound(acronymsData, ROUND_LENGTH));
+    setQuestions(buildRound(factualAcronyms, ROUND_LENGTH));
     setCurrent(0);
     setSelectedKey(null);
     setScore(0);
@@ -341,7 +341,7 @@ export default function Quiz() {
           <h2 className="text-3xl font-extrabold tracking-tight text-slate-900 text-balance">
             Test Your Knowledge
           </h2>
-          <p className="text-sm text-slate-500 font-light leading-relaxed max-w-md mx-auto text-pretty">
+          <p className="text-sm text-slate-500 leading-relaxed max-w-md mx-auto text-pretty">
             {ROUND_LENGTH} multiple-choice questions. We&apos;ll show you a Jamaican
             acronym — you pick what it stands for. See how many you can get right.
           </p>
@@ -376,13 +376,13 @@ export default function Quiz() {
           <Trophy className="h-7 w-7" />
         </div>
         <div className="space-y-2">
-          <p className="font-mono text-[10.5px] font-bold text-[#2a4d69] uppercase tracking-widest">
+          <p className="font-mono text-[11px] font-bold text-[#2a4d69] uppercase tracking-widest">
             Round Complete
           </p>
           <h2 className="text-4xl font-black font-display tracking-tight text-slate-900 tabular-nums">
             {score} / {questions.length}
           </h2>
-          <p className="text-sm text-slate-500 font-light text-pretty">{blurb}</p>
+          <p className="text-sm text-slate-500 text-pretty">{blurb}</p>
         </div>
         <button
           onClick={startRound}
@@ -402,7 +402,7 @@ export default function Quiz() {
       {/* Progress + running score */}
       <div className="space-y-2">
         <div className="flex items-center justify-between text-xs font-semibold">
-          <span className="font-mono text-slate-400 uppercase tracking-widest tabular-nums">
+          <span className="font-mono text-slate-500 uppercase tracking-widest tabular-nums">
             Question {current + 1} / {questions.length}
           </span>
           <span className="text-slate-500 tabular-nums">
@@ -419,7 +419,7 @@ export default function Quiz() {
 
       {/* Prompt */}
       <div className="rounded-xl border border-[#e0e0e0] bg-white p-6 text-center shadow-xs">
-        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider font-mono">
+        <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider font-mono">
           What does this stand for?
         </p>
         <p className="mt-2 text-4xl font-black font-display tracking-tight text-slate-900">
@@ -466,10 +466,10 @@ export default function Quiz() {
       {answered && (
         <div className="animate-fade-in space-y-4">
           <div className="rounded-xl border border-[#adc2d2]/30 bg-slate-50/60 p-4">
-            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider font-mono">
+            <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider font-mono">
               {question.acronym} — {question.fullName}
             </p>
-            <p className="mt-2 text-xs leading-relaxed text-slate-500 font-light line-clamp-4 text-pretty">
+            <p className="mt-2 text-sm sm:text-xs leading-relaxed text-slate-500 line-clamp-4 text-pretty">
               {question.description}
             </p>
           </div>

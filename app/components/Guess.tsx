@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useCallback, useRef, useEffect } from "react";
-import { acronymsData } from "../lib/acronyms";
+import { factualAcronyms } from "../lib/acronyms";
 import type { Acronym } from "../lib/acronyms";
 import Confetti from "./Confetti";
 import {
@@ -55,18 +55,19 @@ export default function Guess() {
   const [current, setCurrent] = useState(0);
   const [inputs, setInputs] = useState<Record<number, string>>({});
   const [answered, setAnswered] = useState(false);
-  const [revealedHint, setRevealedHint] = useState(false);
+  // 0 = no hint yet, 1 = description shown, 2 = full name shown as well.
+  const [hintLevel, setHintLevel] = useState(0);
   const [score, setScore] = useState(0);
   const inputRefs = useRef<Record<number, HTMLInputElement | null>>({});
 
   // Built in an event handler (never during render) so the random picks can't
   // cause an SSR/client hydration mismatch.
   const startRound = useCallback(() => {
-    setRounds(buildRound(acronymsData, ROUND_LENGTH));
+    setRounds(buildRound(factualAcronyms, ROUND_LENGTH));
     setCurrent(0);
     setInputs({});
     setAnswered(false);
-    setRevealedHint(false);
+    setHintLevel(0);
     setScore(0);
     setStatus("playing");
   }, []);
@@ -102,7 +103,7 @@ export default function Guess() {
     setCurrent((c) => c + 1);
     setInputs({});
     setAnswered(false);
-    setRevealedHint(false);
+    setHintLevel(0);
   };
 
   const setLetter = (pos: number, value: string) => {
@@ -137,7 +138,7 @@ export default function Guess() {
           <h2 className="text-3xl font-extrabold tracking-tight text-slate-900 text-balance">
             Fill in the Blanks
           </h2>
-          <p className="text-sm text-slate-500 font-light leading-relaxed max-w-md mx-auto text-pretty">
+          <p className="text-sm text-slate-500 leading-relaxed max-w-md mx-auto text-pretty">
             {ROUND_LENGTH} acronyms, each missing a letter or two. Use the
             description — and the full name if you&apos;re stuck — to guess what
             belongs in the blanks.
@@ -173,13 +174,13 @@ export default function Guess() {
           <Trophy className="h-7 w-7" />
         </div>
         <div className="space-y-2">
-          <p className="font-mono text-[10.5px] font-bold text-[#2a4d69] uppercase tracking-widest">
+          <p className="font-mono text-[11px] font-bold text-[#2a4d69] uppercase tracking-widest">
             Round Complete
           </p>
           <h2 className="text-4xl font-black font-display tracking-tight text-slate-900 tabular-nums">
             {score} / {rounds.length}
           </h2>
-          <p className="text-sm text-slate-500 font-light text-pretty">{blurb}</p>
+          <p className="text-sm text-slate-500 text-pretty">{blurb}</p>
         </div>
         <button
           onClick={startRound}
@@ -199,7 +200,7 @@ export default function Guess() {
       {/* Progress + running score */}
       <div className="space-y-2">
         <div className="flex items-center justify-between text-xs font-semibold">
-          <span className="font-mono text-slate-400 uppercase tracking-widest tabular-nums">
+          <span className="font-mono text-slate-500 uppercase tracking-widest tabular-nums">
             Question {current + 1} / {rounds.length}
           </span>
           <span className="text-slate-500 tabular-nums">
@@ -216,10 +217,10 @@ export default function Guess() {
 
       {/* Acronym with blanks */}
       <div className="rounded-xl border border-[#e0e0e0] bg-white p-6 text-center shadow-xs">
-        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider font-mono">
+        <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider font-mono">
           Fill in the missing letter{round.blanks.length > 1 ? "s" : ""}
         </p>
-        <div className="mt-3 flex items-center justify-center gap-1.5 font-display">
+        <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5 font-display">
           {[...round.entry.acronym].map((ch, i) => {
             if (round.blanks.includes(i)) {
               const typed = inputs[i] ?? "";
@@ -273,20 +274,43 @@ export default function Guess() {
         )}
       </div>
 
-      {/* Hint — the description, hidden until the player asks for it. */}
+      {/* Hints, hidden until the player asks: first the description, then the full
+          name, which all but gives the answer away. */}
       <div className="rounded-xl border border-[#adc2d2]/30 bg-slate-50/60 p-4">
-        {answered || revealedHint ? (
-          <div>
-            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider font-mono">
-              Hint
-            </p>
-            <p className="mt-1 text-xs leading-relaxed text-slate-500 font-light text-pretty">
-              {round.entry.description}
-            </p>
+        {answered || hintLevel > 0 ? (
+          <div className="space-y-3">
+            <div>
+              <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider font-mono">
+                Hint
+              </p>
+              <p className="mt-1 text-sm sm:text-xs leading-relaxed text-slate-500 text-pretty">
+                {round.entry.description}
+              </p>
+            </div>
+            {!answered &&
+              (hintLevel > 1 ? (
+                <div>
+                  <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider font-mono">
+                    Full name
+                  </p>
+                  <p className="mt-1 text-sm font-bold text-slate-700 text-pretty">
+                    {round.entry.fullName}
+                  </p>
+                </div>
+              ) : (
+                <button
+                  onClick={() => setHintLevel(2)}
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#2a4d69] hover:text-[#1d354b] transition active:scale-[0.96]"
+                  id="guess-fullname-btn"
+                >
+                  <Lightbulb className="h-3.5 w-3.5" />
+                  Still stuck? Show the full name
+                </button>
+              ))}
           </div>
         ) : (
           <button
-            onClick={() => setRevealedHint(true)}
+            onClick={() => setHintLevel(1)}
             className="inline-flex items-center gap-1.5 text-xs font-bold text-[#2a4d69] hover:text-[#1d354b] transition active:scale-[0.96]"
             id="guess-hint-btn"
           >

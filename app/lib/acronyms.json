@@ -724,8 +724,7 @@
     "acronym": "KMTR",
     "category": "public",
     "fullName": "Kingston Metropolitan Transport Region",
-    "description": "The geographical public transit and municipal routing boundary encompassing urban parishes.",
-    "established": "N/A"
+    "description": "The geographical public transit and municipal routing boundary encompassing urban parishes."
   },
   {
     "id": "cando",
@@ -739,7 +738,8 @@
     "acronym": "SARA",
     "category": "public",
     "fullName": "Semi-Autonomous Revenue Authority",
-    "description": "Legal status granting administrative and human resource autonomy to the Tax Administration Jamaica authority."
+    "description": "Legal status granting administrative and human resource autonomy to the Tax Administration Jamaica authority.",
+    "established": "2014"
   },
   {
     "id": "abp",
@@ -884,5 +884,166 @@
     "fullName": "University Hospital of the West Indies",
     "description": "A regional tertiary-care teaching hospital located on the Mona campus of The University of the West Indies in St. Andrew. It is the principal teaching hospital for the UWI Faculty of Medical Sciences and one of the largest hospitals in the English-speaking Caribbean, providing specialist and referral services that are not widely available elsewhere in the region. It was opened as the University College Hospital of the West Indies and is funded mainly by the Government of Jamaica with contributions from other participating Caribbean territories.",
     "established": "1953"
+  },
+  {
+    "id": "pcj",
+    "acronym": "PCJ",
+    "category": "public",
+    "fullName": "Petroleum Corporation of Jamaica",
+    "description": "A statutory state body that held exclusive rights to explore Jamaica's oil, which Cabinet decided in 2019 to wind up, moving its core functions to the energy ministry."
+  },
+  {
+    "id": "jps",
+    "acronym": "JPS",
+    "category": "private",
+    "fullName": "Jamaica Public Service Company Limited",
+    "description": "The company holding Jamaica's all-island electricity licence, operating the transmission and distribution network and generating part of the country's power.",
+    "established": "1923"
+  },
+  {
+    "id": "ncb",
+    "acronym": "NCB",
+    "category": "private",
+    "fullName": "National Commercial Bank Jamaica Limited",
+    "description": "A Jamaican commercial bank offering personal and business accounts, loans, cards and online banking. It sits within a larger financial holding group formed in 2016.",
+    "website": "https://www.jncb.com/"
+  },
+  {
+    "id": "nhf",
+    "acronym": "NHF",
+    "category": "public",
+    "fullName": "National Health Fund",
+    "description": "A statutory body funding specified healthcare benefits, including help buying drugs for chronic illnesses, plus health promotion, health projects and pharmacy services.",
+    "established": "2003",
+    "website": "https://www.nhf.org.jm/"
+  },
+  {
+    "id": "nis",
+    "acronym": "NIS",
+    "category": "public",
+    "fullName": "National Insurance Scheme",
+    "description": "A compulsory contributory social security programme protecting Jamaica's employed workers and families against lost income from injury, sickness, retirement or death.",
+    "established": "1966"
+  },
+  {
+    "id": "trn",
+    "acronym": "TRN",
+    "category": "public",
+    "fullName": "Taxpayer Registration Number",
+    "description": "A unique nine-digit number issued by Jamaica's tax authority to each individual, business or organisation that deals with it, and used across all tax types.",
+    "established": "1996",
+    "website": "https://www.jamaicatax.gov.jm/taxpayer-registration-number"
+  },
+  {
+    "id": "paj",
+    "acronym": "PAJ",
+    "category": "public",
+    "fullName": "Port Authority of Jamaica",
+    "description": "A statutory corporation and Jamaica's principal maritime agency, developing and regulating the country's seaports and developing and protecting its shipping industry.",
+    "established": "1972",
+    "website": "https://www.portjam.com/"
+  },
+  {
+    "id": "slb",
+    "acronym": "SLB",
+    "category": "public",
+    "fullName": "Students' Loan Bureau",
+    "description": "A statutory body that finances tertiary education for Jamaicans through affordable loans, running a revolving fund in which repayments support future students.",
+    "established": "1971",
+    "website": "https://www.slbja.com/"
+  },
+  {
+    "id": "fla",
+    "acronym": "FLA",
+    "category": "public",
+    "fullName": "Firearm Licensing Authority",
+    "description": "A statutory body that regulates privately held firearms in Jamaica, overseeing the grant, renewal and revocation of licences and keeping a ballistic database of guns.",
+    "website": "https://fla.gov.jm/"
+  },
+  {
+    "id": "odpem",
+    "acronym": "ODPEM",
+    "category": "public",
+    "fullName": "Office of Disaster Preparedness and Emergency Management",
+    "description": "Jamaica's national disaster organisation, responsible for coordinating disaster management across the island, from preparedness and public education to emergency relief.",
+    "established": "1980",
+    "website": "https://www.odpem.gov.jm/"
+  },
+  {
+    "id": "cmu",
+    "acronym": "CMU",
+    "category": "public",
+    "fullName": "Caribbean Maritime University",
+    "description": "A public Jamaican university specialising in maritime education and training, producing deck officers, marine engineers, port managers and logistics professionals.",
+    "established": "1980",
+    "website": "https://cmu.edu.jm/"
+  },
+  {
+    "id": "ncu",
+    "acronym": "NCU",
+    "category": "civic",
+    "fullName": "Northern Caribbean University",
+    "description": "A private Seventh-day Adventist university headquartered in Mandeville, Manchester, with regional campuses in Kingston, Montego Bay and St Ann's Bay.",
+    "established": "1907"
+  },
+  {
+    "id": "gk",
+    "acronym": "GK",
+    "category": "private",
+    "fullName": "GraceKennedy Limited",
+    "description": "A Jamaican-founded corporation with a strong presence in food and finance, operating across the Caribbean, Canada, the USA, the UK and Europe.",
+    "established": "1922",
+    "website": "https://gracekennedy.com/"
+  },
+  {
+    "id": "capri",
+    "acronym": "CAPRI",
+    "category": "civic",
+    "fullName": "Caribbean Policy Research Institute",
+    "description": "A not-for-profit think tank producing impartial, evidence-based research to inform economic, governance, sustainability and social policy in Jamaica and the region.",
+    "website": "https://www.capricaribbean.org/"
+  },
+  {
+    "id": "jet",
+    "acronym": "JET",
+    "category": "civic",
+    "fullName": "Jamaica Environment Trust",
+    "description": "A non-profit membership organisation that protects the country's natural resources through education, advocacy and the law, with projects across the island.",
+    "established": "1991",
+    "website": "https://jamentrust.org/"
+  },
+  {
+    "id": "cpfsa",
+    "acronym": "CPFSA",
+    "category": "public",
+    "fullName": "Child Protection and Family Services Agency",
+    "description": "The state agency for children at risk, formed by merging two earlier bodies, which provides care and protection and handles reports of child abuse across Jamaica.",
+    "established": "2017",
+    "website": "https://childprotection.gov.jm/"
+  },
+  {
+    "id": "pep",
+    "acronym": "PEP",
+    "category": "public",
+    "fullName": "Primary Exit Profile",
+    "description": "The national exam taken at the end of Jamaican primary school, assessing academic and critical-thinking ability and used to place students in secondary school.",
+    "established": "2019",
+    "website": "https://pep.moey.gov.jm/"
+  },
+  {
+    "id": "jhta",
+    "acronym": "JHTA",
+    "category": "private",
+    "fullName": "Jamaica Hotel & Tourist Association",
+    "description": "The trade association representing Jamaican hotels, other visitor accommodations and most suppliers of goods and services to the tourism industry.",
+    "established": "1961",
+    "website": "https://jhta.org/"
+  },
+  {
+    "id": "jfll",
+    "acronym": "JFLL",
+    "category": "public",
+    "fullName": "Jamaican Foundation for Lifelong Learning",
+    "description": "A former state adult-education body offering literacy and non-formal programmes, merged with the national skills-training agency, HEART, and other entities by 2019."
   }
 ]

@@ -1,0 +1,33 @@
+name: Report a mistake
+description: Tell us about something wrong or out of date in the directory.
+title: "[Correction]: "
+labels: ["correction"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping keep the directory accurate. A link to an official source makes it much faster to fix.
+  - type: input
+    id: entry
+    attributes:
+      label: Which entry?
+      description: The acronym and organisation this is about.
+      placeholder: e.g. NHT (National Housing Trust)
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What's wrong?
+      description: Tell us what the site says, and what it should say.
+      placeholder: e.g. The year it was established should be 1979, not 1976.
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source / reference
+      description: A link to an official page or document that confirms the correct information.
+      placeholder: https://...
+    validations:
+      required: false

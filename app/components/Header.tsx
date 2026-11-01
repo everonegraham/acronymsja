@@ -26,30 +26,30 @@ export default function Header() {
       >
         <div className="w-full max-w-7xl px-4 sm:px-6 lg:px-8 flex items-center justify-between h-full">
           {/* Brand Identity / Left stamp */}
-          <Link href="/" className="flex items-center gap-3" id="app-branded-link">
+          <Link href="/" className="flex items-center gap-2 sm:gap-3" id="app-branded-link">
           <div
             className="flex h-8.5 w-8.5 items-center justify-center rounded-lg bg-gradient-to-tr from-[#2a4d69] to-[#1a354c] text-white shadow-xs ring-4 ring-[#2a4d69]/5"
             id="app-branded-logo"
           >
             <Library className="h-4.5 w-4.5 text-[#81b29a]" />
           </div>
-          <span className="font-sans text-[12px] font-black uppercase tracking-wider text-[#2a4d69] leading-tight">
+          <span className="font-sans text-[12px] font-black uppercase tracking-wider text-[#2a4d69] leading-tight max-[359px]:hidden">
             Acronyms JA
           </span>
         </Link>
 
         {/* Right side item: Home, About Us links and Propose Button clustered next to each other */}
-        <div className="flex items-center gap-4 sm:gap-6" id="navigation-cluster">
+        <div className="flex items-center gap-3 sm:gap-6" id="navigation-cluster">
           {/* Centralized text navigation */}
-          <div className="flex items-center gap-4 sm:gap-5 font-mono text-[10px] sm:text-[10.5px] font-extrabold uppercase tracking-widest">
+          <div className="flex items-center gap-3 sm:gap-5 font-mono text-[11px] font-extrabold uppercase tracking-wide sm:tracking-widest whitespace-nowrap">
             {NAV.map((tab) => (
               <Link
                 key={tab.href}
                 href={tab.href}
-                className={`transition active:scale-[0.96] py-1 cursor-pointer ${
+                className={`transition active:scale-[0.96] py-2 cursor-pointer ${
                   isActive(tab.href)
                     ? "text-[#2a4d69] border-b-2 border-[#2a4d69]"
-                    : "text-slate-400 hover:text-slate-700"
+                    : "text-slate-500 hover:text-slate-700"
                 }`}
                 id={`nav-tab-${tab.label.split(" ")[0].toLowerCase()}`}
               >
@@ -65,12 +65,13 @@ export default function Header() {
             href={siteConfig.proposeUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="rounded-lg bg-[#2a4d69] hover:bg-[#1e3d59] duration-150 transition active:scale-[0.96] text-white font-bold text-[10.5px] sm:text-[11px] px-3.5 py-1.5 flex items-center gap-1.5 shadow-xs whitespace-nowrap"
+            aria-label="Propose an acronym"
+            title="Propose an acronym"
+            className="rounded-lg bg-[#2a4d69] hover:bg-[#1e3d59] duration-150 transition active:scale-[0.96] text-white font-bold text-[11px] px-2.5 sm:px-3.5 py-2 sm:py-1.5 flex items-center gap-1.5 shadow-xs whitespace-nowrap"
             id="propose-acronym-google-form-btn"
           >
             <PlusCircle className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">Propose Acronym</span>
-            <span className="inline sm:hidden">Propose</span>
           </a>
         </div>
         </div>
