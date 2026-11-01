@@ -39,3 +39,14 @@ export function proposeUrlFor(query: string, baseUrl: string): string {
   if (!/^[A-Za-z][A-Za-z0-9./&-]{1,14}$/.test(q)) return baseUrl;
   return `${baseUrl}&acronym=${encodeURIComponent(q.toUpperCase())}`;
 }
+
+// What to record for a search with no results, or null if it should not be logged.
+// Skips likely personal details: email addresses, phone-like numbers, long text.
+export function missQueryToLog(query: string): string | null {
+  const q = query.trim().toLowerCase().replace(/\s+/g, " ");
+  if (q.length < 2 || q.length > 30) return null;
+  if (q.includes("@")) return null;
+  if ((q.match(/\d/g) ?? []).length >= 5) return null;
+  if (q.split(" ").length > 3) return null;
+  return q;
+}

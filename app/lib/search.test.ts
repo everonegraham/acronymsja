@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { acronymsData, type Acronym } from "./acronyms";
-import { matchTier, proposeUrlFor, queryTokens } from "./search";
+import { matchTier, missQueryToLog, proposeUrlFor, queryTokens } from "./search";
 
 const entry = (over: Partial<Acronym>): Acronym => ({
   id: "x",
@@ -75,5 +75,23 @@ describe("proposeUrlFor", () => {
 
   it("leaves the URL alone for a phrase", () => {
     expect(proposeUrlFor("housing for students", base)).toBe(base);
+  });
+});
+
+describe("missQueryToLog", () => {
+  it("normalizes ordinary queries", () => {
+    expect(missQueryToLog("  XYZ  ")).toBe("xyz");
+    expect(missQueryToLog("Jamaica   Fire")).toBe("jamaica fire");
+  });
+
+  it("skips queries too short or too long to be useful", () => {
+    expect(missQueryToLog("x")).toBeNull();
+    expect(missQueryToLog("a".repeat(31))).toBeNull();
+    expect(missQueryToLog("one two three four")).toBeNull();
+  });
+
+  it("skips likely personal details", () => {
+    expect(missQueryToLog("someone@example.com")).toBeNull();
+    expect(missQueryToLog("876 555 0100")).toBeNull();
   });
 });

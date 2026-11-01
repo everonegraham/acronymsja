@@ -49,6 +49,11 @@ export default function About() {
           from the description. Tap any result to see its full name, the year it was established,
           and a short overview of what the organization does.
         </p>
+        <p className="text-xs text-slate-500 font-light max-w-2xl leading-relaxed text-pretty">
+          When a search finds nothing, we record the words you searched for in our
+          analytics, so we know which acronyms to add next. Please don&apos;t type
+          personal details into the search box.
+        </p>
       </div>
 
       {/* Quick Action bar: Submit form or browse listings */}

@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { acronymsData as defaultAcronyms, CATEGORY_META, CATEGORY_ORDER, type Category } from "../lib/acronyms";
-import { matchTier, proposeUrlFor, queryTokens } from "../lib/search";
+import { matchTier, missQueryToLog, proposeUrlFor, queryTokens } from "../lib/search";
 import { siteConfig } from "../lib/site";
 import {
   Search,
@@ -18,6 +18,13 @@ import {
   Link as LinkIcon,
   ChevronDown,
 } from "lucide-react";
+
+declare global {
+  interface Window {
+    // Set by the Umami script in layout.tsx. Missing when blocked or not configured.
+    umami?: { track: (event: string, data?: Record<string, string>) => void };
+  }
+}
 
 // Wrap every occurrence of each search word inside `text` in a <mark> so hits are
 // visually highlighted. Words contain only letters and digits, so they are safe
@@ -91,6 +98,9 @@ export default function Directory() {
   // between the rendered cards inside the grid container.
   const searchInputRef = useRef<HTMLInputElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
+
+  // Searches already recorded on this visit, so a repeat isn't counted twice.
+  const loggedMisses = useRef<Set<string>>(new Set());
 
   // Move keyboard focus to the card at `index` (clamped to the rendered range).
   const focusCard = (index: number) => {
@@ -239,6 +249,20 @@ export default function Directory() {
 
     return result;
   }, [acronyms, searchTerm, sortBy, activeCategories]);
+
+  // Record a search with no results once the visitor pauses, so half-typed words
+  // aren't logged. Skipped while a category filter is on, since the acronym may
+  // simply be in another category.
+  useEffect(() => {
+    if (filteredAndSortedAcronyms.length > 0 || activeCategories.size > 0) return;
+    const query = missQueryToLog(searchTerm);
+    if (!query || loggedMisses.current.has(query)) return;
+    const timer = setTimeout(() => {
+      loggedMisses.current.add(query);
+      window.umami?.track("search-miss", { query });
+    }, 1500);
+    return () => clearTimeout(timer);
+  }, [filteredAndSortedAcronyms, activeCategories, searchTerm]);
 
   // Count of entries per category, for the filter chip labels.
   const categoryCounts = useMemo(() => {
