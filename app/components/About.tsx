@@ -7,13 +7,13 @@ export default function About() {
     <div className="animate-fade-in w-full max-w-3xl mx-auto space-y-12 py-4" id="about-us-container">
       {/* Hero / Philosophy Section */}
       <div className="text-center space-y-4">
-        <span className="inline-flex rounded-full bg-[#2a4d69]/10 px-3 py-1 text-[10.5px] font-bold text-[#2a4d69] font-mono uppercase tracking-widest">
+        <span className="inline-flex rounded-full bg-[#2a4d69]/10 px-3 py-1 text-[11px] font-bold text-[#2a4d69] font-mono uppercase tracking-widest">
           Our Purpose
         </span>
         <h2 className="text-3xl font-extrabold tracking-tight text-slate-900 font-sans text-balance">
           About Acronyms JA
         </h2>
-        <p className="text-slate-500 font-light leading-relaxed text-sm max-w-xl mx-auto text-pretty">
+        <p className="text-slate-500 leading-relaxed text-sm max-w-xl mx-auto text-pretty">
           Acronyms JA is a simple tool to help everyone figure out what Jamaican acronyms stand for. No more guessing.
         </p>
       </div>
@@ -25,7 +25,7 @@ export default function About() {
             <BookOpen className="h-5 w-5" />
           </div>
           <h3 className="text-sm font-bold text-slate-800">1. Making it Clear</h3>
-          <p className="text-xs text-slate-500 font-light leading-relaxed text-pretty">
+          <p className="text-sm sm:text-xs text-slate-500 leading-relaxed text-pretty">
             Jamaica is full of acronyms — across government, business, education, and everyday life. We put together this directory so you can easily look up those confusing initials and abbreviations.
           </p>
         </div>
@@ -35,7 +35,7 @@ export default function About() {
             <HelpCircle className="h-5 w-5" />
           </div>
           <h3 className="text-sm font-bold text-slate-800">2. Helpful Info</h3>
-          <p className="text-xs text-slate-500 font-light leading-relaxed text-pretty">
+          <p className="text-sm sm:text-xs text-slate-500 leading-relaxed text-pretty">
             For each entry, we provide the full name, the year it was founded, and a brief description of what the organization actually does.
           </p>
         </div>
@@ -44,12 +44,12 @@ export default function About() {
       {/* Detailed Guide Panel */}
       <div className="rounded-xl border border-[#adc2d2]/30 bg-slate-50/50 p-6 md:p-8 space-y-4">
         <h4 className="text-xs font-mono font-extrabold text-[#2a4d69] uppercase tracking-wider">How to use it</h4>
-        <p className="text-xs text-slate-500 font-light max-w-2xl leading-relaxed text-pretty">
+        <p className="text-sm sm:text-xs text-slate-500 max-w-2xl leading-relaxed text-pretty">
           Search by the acronym itself (e.g. NHT, HEART), the full expanded name, or any keyword
           from the description. Tap any result to see its full name, the year it was established,
           and a short overview of what the organization does.
         </p>
-        <p className="text-xs text-slate-500 font-light max-w-2xl leading-relaxed text-pretty">
+        <p className="text-sm sm:text-xs text-slate-500 max-w-2xl leading-relaxed text-pretty">
           When a search finds nothing, we record the words you searched for in our
           analytics, so we know which acronyms to add next. Please don&apos;t type
           personal details into the search box.

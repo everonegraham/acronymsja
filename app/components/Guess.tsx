@@ -137,7 +137,7 @@ export default function Guess() {
           <h2 className="text-3xl font-extrabold tracking-tight text-slate-900 text-balance">
             Fill in the Blanks
           </h2>
-          <p className="text-sm text-slate-500 font-light leading-relaxed max-w-md mx-auto text-pretty">
+          <p className="text-sm text-slate-500 leading-relaxed max-w-md mx-auto text-pretty">
             {ROUND_LENGTH} acronyms, each missing a letter or two. Use the
             description — and the full name if you&apos;re stuck — to guess what
             belongs in the blanks.
@@ -173,13 +173,13 @@ export default function Guess() {
           <Trophy className="h-7 w-7" />
         </div>
         <div className="space-y-2">
-          <p className="font-mono text-[10.5px] font-bold text-[#2a4d69] uppercase tracking-widest">
+          <p className="font-mono text-[11px] font-bold text-[#2a4d69] uppercase tracking-widest">
             Round Complete
           </p>
           <h2 className="text-4xl font-black font-display tracking-tight text-slate-900 tabular-nums">
             {score} / {rounds.length}
           </h2>
-          <p className="text-sm text-slate-500 font-light text-pretty">{blurb}</p>
+          <p className="text-sm text-slate-500 text-pretty">{blurb}</p>
         </div>
         <button
           onClick={startRound}
@@ -199,7 +199,7 @@ export default function Guess() {
       {/* Progress + running score */}
       <div className="space-y-2">
         <div className="flex items-center justify-between text-xs font-semibold">
-          <span className="font-mono text-slate-400 uppercase tracking-widest tabular-nums">
+          <span className="font-mono text-slate-500 uppercase tracking-widest tabular-nums">
             Question {current + 1} / {rounds.length}
           </span>
           <span className="text-slate-500 tabular-nums">
@@ -216,10 +216,10 @@ export default function Guess() {
 
       {/* Acronym with blanks */}
       <div className="rounded-xl border border-[#e0e0e0] bg-white p-6 text-center shadow-xs">
-        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider font-mono">
+        <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider font-mono">
           Fill in the missing letter{round.blanks.length > 1 ? "s" : ""}
         </p>
-        <div className="mt-3 flex items-center justify-center gap-1.5 font-display">
+        <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5 font-display">
           {[...round.entry.acronym].map((ch, i) => {
             if (round.blanks.includes(i)) {
               const typed = inputs[i] ?? "";
@@ -277,10 +277,10 @@ export default function Guess() {
       <div className="rounded-xl border border-[#adc2d2]/30 bg-slate-50/60 p-4">
         {answered || revealedHint ? (
           <div>
-            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider font-mono">
+            <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider font-mono">
               Hint
             </p>
-            <p className="mt-1 text-xs leading-relaxed text-slate-500 font-light text-pretty">
+            <p className="mt-1 text-sm sm:text-xs leading-relaxed text-slate-500 text-pretty">
               {round.entry.description}
             </p>
           </div>

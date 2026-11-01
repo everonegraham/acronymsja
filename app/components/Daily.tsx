@@ -171,7 +171,7 @@ export default function Daily() {
           <h2 className="text-3xl font-extrabold tracking-tight text-slate-900 text-balance">
             Daily Puzzle
           </h2>
-          <p className="text-sm text-slate-500 font-light leading-relaxed max-w-md mx-auto text-pretty">
+          <p className="text-sm text-slate-500 leading-relaxed max-w-md mx-auto text-pretty">
             One entity a day. No letters, no blanks — just the clue. Work backwards
             and name the acronym.
           </p>
@@ -187,17 +187,17 @@ export default function Daily() {
             {CATEGORY_META[entry.category].label}
           </span>
           {entry.established && (
-            <span className="inline-flex items-center gap-1 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-500 font-mono tabular-nums">
+            <span className="inline-flex items-center gap-1 rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-semibold text-slate-500 font-mono tabular-nums">
               <Calendar className="h-2.5 w-2.5" />
               Est. {entry.established}
             </span>
           )}
         </div>
         <div>
-          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider font-mono">
+          <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider font-mono">
             The clue
           </p>
-          <p className="mt-1.5 text-sm leading-relaxed text-slate-700 font-light text-pretty">
+          <p className="mt-1.5 text-sm leading-relaxed text-slate-700 text-pretty">
             {entry.description}
           </p>
         </div>
@@ -218,7 +218,7 @@ export default function Daily() {
               }}
               placeholder="Type the acronym…"
               aria-label="Your guess"
-              className="flex-1 rounded-lg border border-[#e0e0e0] bg-[#fdfdfd] px-4 py-3 text-sm font-bold uppercase tracking-wide text-slate-900 placeholder:font-normal placeholder:normal-case placeholder:tracking-normal placeholder:text-slate-400 focus:bg-white focus:border-[#2a4d69] focus:ring-2 focus:ring-[#adc2d2]/30 focus:outline-none transition"
+              className="flex-1 rounded-lg border border-[#e0e0e0] bg-[#fdfdfd] px-4 py-3 text-base sm:text-sm font-bold uppercase tracking-wide text-slate-900 placeholder:font-normal placeholder:normal-case placeholder:tracking-normal placeholder:text-slate-500 focus:bg-white focus:border-[#2a4d69] focus:ring-2 focus:ring-[#adc2d2]/30 focus:outline-none transition"
               id="daily-input"
             />
             <button
@@ -241,7 +241,7 @@ export default function Daily() {
                 }`}
               />
             ))}
-            <span className="ml-1.5 text-xs text-slate-400 font-mono tabular-nums">
+            <span className="ml-1.5 text-xs text-slate-500 font-mono tabular-nums">
               {remaining} left
             </span>
           </div>
@@ -281,7 +281,7 @@ export default function Daily() {
                   : "Share result"}
             </button>
           </div>
-          <p className="flex items-center justify-center gap-1.5 pt-2 text-xs text-slate-400 font-mono">
+          <p className="flex items-center justify-center gap-1.5 pt-2 text-xs text-slate-500 font-mono">
             <Lock className="h-3 w-3" />
             New puzzle at midnight Jamaica time
           </p>

@@ -93,7 +93,7 @@ export default function RootLayout({
 
           {/* Footer Disclaimer */}
           <footer className="w-full border-t border-[#e0e0e0] py-5 mt-auto shrink-0 bg-[#fcfdfd]">
-            <p className="text-[11px] text-slate-400 text-center font-light leading-relaxed px-4 text-pretty">
+            <p className="text-[11px] text-slate-500 text-center leading-relaxed px-4 text-pretty">
               Disclaimer: The information listed in this acronym directory represents public reference material gathered for educational purposes.
             </p>
           </footer>

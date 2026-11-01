@@ -40,13 +40,13 @@ export default function Games() {
   return (
     <div className="animate-fade-in w-full max-w-3xl mx-auto py-4 space-y-8">
       <div className="text-center space-y-3">
-        <span className="inline-flex rounded-full bg-[#2a4d69]/10 px-3 py-1 text-[10.5px] font-bold text-[#2a4d69] font-mono uppercase tracking-widest">
+        <span className="inline-flex rounded-full bg-[#2a4d69]/10 px-3 py-1 text-[11px] font-bold text-[#2a4d69] font-mono uppercase tracking-widest">
           Games
         </span>
         <h2 className="text-3xl font-extrabold tracking-tight text-slate-900 text-balance">
           Play & Learn
         </h2>
-        <p className="text-sm text-slate-500 font-light leading-relaxed max-w-md mx-auto text-pretty">
+        <p className="text-sm text-slate-500 leading-relaxed max-w-md mx-auto text-pretty">
           Test how well you know Jamaican acronyms. Pick a game to get started.
         </p>
       </div>
@@ -67,11 +67,11 @@ export default function Games() {
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
                   <h3 className="text-base font-bold text-slate-900">{game.title}</h3>
-                  <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-slate-500 font-mono">
+                  <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500 font-mono">
                     {game.tagline}
                   </span>
                 </div>
-                <p className="text-xs text-slate-500 font-light leading-relaxed text-pretty">
+                <p className="text-sm sm:text-xs text-slate-500 leading-relaxed text-pretty">
                   {game.description}
                 </p>
               </div>
