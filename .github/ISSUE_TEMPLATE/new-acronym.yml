@@ -1,12 +1,12 @@
 name: Propose a new acronym
-description: Suggest a Jamaican government acronym to add to the registry.
+description: Suggest a Jamaican acronym to add to the directory.
 title: "[Acronym]: "
 labels: ["new-acronym"]
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for helping grow the registry! Fill in what you can — the more detail, the faster it can be reviewed and added.
+        Thanks for helping grow the directory! Fill in what you can — the more detail, the faster it can be reviewed and added.
   - type: input
     id: acronym
     attributes:
@@ -23,6 +23,20 @@ body:
       placeholder: e.g. National Housing Trust
     validations:
       required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      description: Which best describes it? Choose "Not sure" if you don't know.
+      options:
+        - Government (ministries, central government departments)
+        - Public (agencies, statutory bodies, public universities, state programmes)
+        - Private (companies, business and trade bodies)
+        - Civic (NGOs, faith bodies, unions, sports and professional associations)
+        - Other
+        - Not sure
+    validations:
+      required: false
   - type: textarea
     id: description
     attributes:

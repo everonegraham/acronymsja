@@ -2,6 +2,8 @@
 
 import React, { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { acronymsData as defaultAcronyms, CATEGORY_META, CATEGORY_ORDER, type Category } from "../lib/acronyms";
+import { matchTier, proposeUrlFor, queryTokens } from "../lib/search";
+import { siteConfig } from "../lib/site";
 import {
   Search,
   Check,
@@ -17,16 +19,17 @@ import {
   ChevronDown,
 } from "lucide-react";
 
-// Wrap every case-insensitive occurrence of `query` inside `text` in a <mark> so
-// search hits are visually highlighted. Regex specials in the query are escaped
-// so a user typing "(" or "." can't break the matcher.
+// Wrap every occurrence of each search word inside `text` in a <mark> so hits are
+// visually highlighted. Words contain only letters and digits, so they are safe
+// inside a regular expression. Longer words go first so they win over shorter ones.
 function highlightMatch(text: string, query: string): React.ReactNode {
-  const q = query.trim();
-  if (!q) return text;
-  const escaped = q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const parts = text.split(new RegExp(`(${escaped})`, "gi"));
+  const tokens = queryTokens(query);
+  if (tokens.length === 0) return text;
+  const pattern = [...tokens].sort((a, b) => b.length - a.length).join("|");
+  const wanted = new Set(tokens);
+  const parts = text.split(new RegExp(`(${pattern})`, "gi"));
   return parts.map((part, i) =>
-    part.toLowerCase() === q.toLowerCase() ? (
+    wanted.has(part.toLowerCase()) ? (
       <mark key={i} className="rounded-sm bg-[#fdf0a8] text-inherit">
         {part}
       </mark>
@@ -192,7 +195,7 @@ export default function Directory() {
 
   // Search & Filter & Sort Pipeline
   const filteredAndSortedAcronyms = useMemo(() => {
-    const query = searchTerm.toLowerCase().trim();
+    const query = searchTerm.trim();
     let result = [...acronyms];
 
     // Filter by category (when one or more chips are active)
@@ -200,26 +203,10 @@ export default function Directory() {
       result = result.filter((a) => activeCategories.has(a.category));
     }
 
-    // Filter by text search (acronym, name, or description matches)
+    // Filter by text search. Strongest matches sort first; see matchTier.
     if (query !== "") {
-      result = result.filter(
-        a =>
-          a.acronym.toLowerCase().includes(query) ||
-          a.fullName.toLowerCase().includes(query) ||
-          a.description.toLowerCase().includes(query)
-      );
+      result = result.filter((a) => matchTier(a, query) !== null);
     }
-
-    // Relevance tier: where the query was found, lower is stronger. Used as the
-    // primary sort key while searching so an acronym hit beats a description hit.
-    const relevance = (a: (typeof acronyms)[number]) => {
-      const ac = a.acronym.toLowerCase();
-      if (ac === query) return 0;
-      if (ac.startsWith(query)) return 1;
-      if (ac.includes(query)) return 2;
-      if (a.fullName.toLowerCase().includes(query)) return 3;
-      return 4; // matched on description only
-    };
 
     // The user's chosen sort — also the tie-breaker within a relevance tier.
     const bySort = (a: (typeof acronyms)[number], b: (typeof acronyms)[number]) => {
@@ -244,7 +231,7 @@ export default function Directory() {
     result.sort((a, b) => {
       // While searching, strongest matches surface first; the chosen sort breaks ties.
       if (query !== "") {
-        const tier = relevance(a) - relevance(b);
+        const tier = (matchTier(a, query) ?? 4) - (matchTier(b, query) ?? 4);
         if (tier !== 0) return tier;
       }
       return bySort(a, b);
@@ -428,21 +415,36 @@ export default function Directory() {
         {filteredAndSortedAcronyms.length === 0 ? (
           <div className="rounded-xl border border-dashed border-[#adc2d2] bg-white p-12 text-center" id="empty-state-view">
             <AlertCircle className="mx-auto h-12 w-12 text-slate-400" />
-            <h3 className="mt-4 text-base font-bold text-slate-800 text-balance">No Acronyms Found</h3>
+            <h3 className="mt-4 text-base font-bold text-slate-800 text-balance">
+              {searchTerm.trim() ? <>No results for &ldquo;{searchTerm.trim()}&rdquo;</> : "No Acronyms Found"}
+            </h3>
             <p className="mt-2 text-xs text-slate-500 max-w-md mx-auto text-pretty">
-              We couldn&apos;t find any results matching your search. Try entering a different keyword,
-              or clearing the search to browse the full list.
+              Try a different keyword, or clear the search to browse the full list. If an
+              acronym is missing, you can propose it for the directory.
             </p>
-            <button
-              onClick={() => {
-                setSearchTerm("");
-                setActiveCategories(new Set());
-              }}
-              className="mt-5 rounded-lg bg-[#2a4d69] px-4 py-2 text-xs font-bold text-white hover:bg-[#1d354b] transition active:scale-[0.96]"
-              id="reset-empty-filters-btn"
-            >
-              Show All Acronyms
-            </button>
+            <div className="mt-5 flex flex-col sm:flex-row items-center justify-center gap-3">
+              {activeCategories.size === 0 && (
+                <a
+                  href={proposeUrlFor(searchTerm, siteConfig.proposeUrl)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="rounded-lg bg-[#2a4d69] px-4 py-2 text-xs font-bold text-white hover:bg-[#1d354b] transition active:scale-[0.96]"
+                  id="empty-state-propose-link"
+                >
+                  Propose this acronym
+                </a>
+              )}
+              <button
+                onClick={() => {
+                  setSearchTerm("");
+                  setActiveCategories(new Set());
+                }}
+                className="rounded-lg border border-slate-200 px-4 py-2 text-xs font-bold text-slate-600 hover:border-[#adc2d2]/60 hover:bg-slate-50 transition active:scale-[0.96]"
+                id="reset-empty-filters-btn"
+              >
+                Show All Acronyms
+              </button>
+            </div>
           </div>
         ) : (
           <div
