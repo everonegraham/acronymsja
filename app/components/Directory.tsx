@@ -174,15 +174,40 @@ export default function Directory() {
     return () => window.removeEventListener("popstate", onPopState);
   }, []);
 
-  // Modal keyboard behavior: Escape closes; focus moves into the dialog on open.
+  // Popup behaviour: Escape closes, Tab stays inside, the page behind doesn't scroll,
+  // and closing returns keyboard focus to wherever it was.
   useEffect(() => {
     if (!isModalOpen) return;
+    const previouslyFocused = document.activeElement as HTMLElement | null;
+    const previousOverflow = document.body.style.overflow;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") closeModal();
+      if (e.key === "Escape") {
+        closeModal();
+        return;
+      }
+      if (e.key !== "Tab") return;
+      const dialog = modalRef.current;
+      const focusable = dialog?.querySelectorAll<HTMLElement>("button, a[href], input, select, textarea");
+      if (!dialog || !focusable || focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement;
+      if (e.shiftKey && (active === first || active === dialog)) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && active === last) {
+        e.preventDefault();
+        first.focus();
+      }
     };
     document.addEventListener("keydown", onKeyDown);
+    document.body.style.overflow = "hidden";
     modalRef.current?.focus();
-    return () => document.removeEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = previousOverflow;
+      previouslyFocused?.focus();
+    };
   }, [isModalOpen, closeModal]);
 
   // Show one message at a time, restarting the timer so an older message can't
@@ -320,12 +345,14 @@ export default function Directory() {
                   }
                 }}
                 id="acronym-search-input"
+                aria-label="Search acronyms"
               />
               {searchTerm ? (
                 <button
                   onClick={() => setSearchTerm("")}
                   className="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-500 hover:text-slate-600"
                   id="clear-search-btn"
+                  aria-label="Clear search"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -349,6 +376,7 @@ export default function Directory() {
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value)}
                   id="sort-option-select"
+                  aria-label="Sort acronyms"
                 >
                   <option value="acronym-asc" className="font-medium">Sort: A to Z</option>
                   <option value="acronym-desc" className="font-medium">Sort: Z to A</option>
@@ -369,6 +397,8 @@ export default function Directory() {
                   }`}
                   id="grid-layout-btn"
                   title="Grid View"
+                  aria-label="Grid view"
+                  aria-pressed={viewMode === "grid"}
                 >
                   <Grid className="h-3.5 w-3.5" />
                 </button>
@@ -379,6 +409,8 @@ export default function Directory() {
                   }`}
                   id="list-layout-btn"
                   title="List View"
+                  aria-label="List view"
+                  aria-pressed={viewMode === "list"}
                 >
                   <List className="h-3.5 w-3.5" />
                 </button>
@@ -398,6 +430,7 @@ export default function Directory() {
                   : "bg-white text-slate-500 ring-slate-200 hover:ring-[#adc2d2]"
               }`}
               id="category-chip-all"
+              aria-pressed={activeCategories.size === 0}
             >
               All
             </button>
@@ -430,7 +463,7 @@ export default function Directory() {
 
         {/* Quick counters & Registry indicators */}
         <div className="flex items-center justify-between border-b border-slate-200 pb-3">
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-500" aria-live="polite">
             Showing <strong className="text-slate-700 tabular-nums">{filteredAndSortedAcronyms.length}</strong> matching acronyms
           </p>
 
@@ -499,25 +532,7 @@ export default function Directory() {
               return (
                 <div
                   key={item.id}
-                  role="button"
-                  tabIndex={0}
-                  data-card-index={idx}
-                  aria-label={`View details for ${item.acronym} — ${item.fullName}`}
-                  onClick={() => handleSelectCard(item.id)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      handleSelectCard(item.id);
-                    } else if (e.key === "ArrowDown" || e.key === "ArrowRight") {
-                      e.preventDefault();
-                      focusCard(idx + 1);
-                    } else if (e.key === "ArrowUp" || e.key === "ArrowLeft") {
-                      e.preventDefault();
-                      if (idx === 0) searchInputRef.current?.focus();
-                      else focusCard(idx - 1);
-                    }
-                  }}
-                  className={`relative flex flex-col justify-between p-5 rounded-xl border transition cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 ${
+                  className={`relative flex flex-col justify-between p-5 rounded-xl border transition cursor-pointer has-[[data-card-index]:focus-visible]:ring-2 has-[[data-card-index]:focus-visible]:ring-[#2a4d69]/40 ${
                     isSelected
                       ? "bg-[#f0f4f8] border-[#adc2d2] ring-2 ring-[#2a4d69]/10 shadow-xs"
                       : "bg-white border-[#e0e0e0] hover:border-[#adc2d2] hover:shadow-xs"
@@ -528,9 +543,25 @@ export default function Directory() {
                     {/* Header: Acronym and Copy buttons */}
                     <div className="flex items-start justify-between gap-4">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-2xl font-black font-display tracking-tight text-slate-900">
+                        <button
+                          type="button"
+                          data-card-index={idx}
+                          aria-label={`View details for ${item.acronym} — ${item.fullName}`}
+                          onClick={() => handleSelectCard(item.id)}
+                          onKeyDown={(e) => {
+                            if (e.key === "ArrowDown" || e.key === "ArrowRight") {
+                              e.preventDefault();
+                              focusCard(idx + 1);
+                            } else if (e.key === "ArrowUp" || e.key === "ArrowLeft") {
+                              e.preventDefault();
+                              if (idx === 0) searchInputRef.current?.focus();
+                              else focusCard(idx - 1);
+                            }
+                          }}
+                          className="text-2xl font-black font-display tracking-tight text-slate-900 text-left focus:outline-none after:absolute after:inset-0 after:rounded-xl"
+                        >
                           {highlightMatch(item.acronym, searchTerm)}
-                        </span>
+                        </button>
                         <span className={`rounded-full px-1.5 py-0.5 text-[11px] font-bold ring-1 ${CATEGORY_META[item.category].badge}`}>
                           {CATEGORY_META[item.category].label}
                         </span>
@@ -542,7 +573,7 @@ export default function Directory() {
                         )}
                       </div>
 
-                      <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
+                      <div className="relative z-10 flex items-center gap-1.5">
                         {/* Copy button */}
                         <button
                           onClick={(e) => {
@@ -552,6 +583,7 @@ export default function Directory() {
                           }}
                           className="rounded-lg p-2 text-slate-500 hover:bg-slate-50 hover:text-slate-600 transition active:scale-[0.96]"
                           title="Copy link"
+                          aria-label={`Copy link to ${item.acronym}`}
                           id={`copy-btn-${item.id}`}
                         >
                           <CopyStateIcon copied={isCopied} size="h-4 w-4" />
@@ -624,6 +656,7 @@ export default function Directory() {
                     }}
                     className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-600 transition active:scale-[0.96]"
                     title="Copy link"
+                    aria-label={`Copy link to ${currentSelectedAcronym.acronym}`}
                   >
                     <CopyStateIcon
                       copied={!!copiedStates[`share-${currentSelectedAcronym.id}`]}
@@ -670,7 +703,7 @@ export default function Directory() {
             <div className="bg-slate-50 border-t border-slate-100 px-6 py-4 flex items-center justify-end shrink-0">
               <button
                 onClick={() => closeModal()}
-                className="rounded-lg bg-[#2a4d69] px-6 py-2 text-xs font-bold text-white hover:bg-[#1d354b] transition active:scale-[0.96] focus:outline-none"
+                className="rounded-lg bg-[#2a4d69] px-6 py-2 text-xs font-bold text-white hover:bg-[#1d354b] transition active:scale-[0.96] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 focus-visible:ring-offset-2"
                 id="modal-close-action-btn"
               >
                 Close
