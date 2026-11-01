@@ -89,3 +89,41 @@ export function pickDailyEntry(dayKey: string, pool: Acronym[]): Acronym {
   }
   return winner;
 }
+
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+// Spoiler-free result for sharing. Takes no entry, so it cannot leak the answer.
+export function buildShareText(input: {
+  dayKey: string;
+  won: boolean;
+  guessCount: number;
+  maxGuesses: number;
+  url: string;
+}): string {
+  const { dayKey, won, guessCount, maxGuesses, url } = input;
+  const [y, m, d] = dayKey.split("-").map(Number);
+  const squares = won
+    ? "\u{1F7E5}".repeat(guessCount - 1) + "\u{1F7E9}"
+    : "\u{1F7E5}".repeat(maxGuesses);
+  const score = won ? `${guessCount}/${maxGuesses}` : `X/${maxGuesses}`;
+  return `Acronyms JA Daily · ${d} ${MONTHS[m - 1]} ${y}\n${squares} ${score}\n${url}/games/daily`;
+}
+
+export type DailyStatus = "playing" | "won" | "lost";
+
+// Consecutive days won, ending today. If today is not finished yet the count ends
+// yesterday, so an open puzzle doesn't break a streak.
+export function computeStreak(
+  todayKey: string,
+  readStatus: (dayKey: string) => DailyStatus | null,
+): number {
+  let day = dayNumber(todayKey);
+  const today = readStatus(todayKey);
+  if (today === null || today === "playing") day -= 1;
+  let streak = 0;
+  while (streak < 3650 && readStatus(dayKeyFromNumber(day)) === "won") {
+    streak += 1;
+    day -= 1;
+  }
+  return streak;
+}

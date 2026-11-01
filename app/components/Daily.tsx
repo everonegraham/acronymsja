@@ -3,7 +3,15 @@
 import { useState, useEffect, useCallback } from "react";
 import { acronymsData, CATEGORY_META } from "../lib/acronyms";
 import type { Acronym } from "../lib/acronyms";
-import { getDailyPool, jamaicaDayKey, pickDailyEntry } from "../lib/daily";
+import {
+  buildShareText,
+  computeStreak,
+  getDailyPool,
+  jamaicaDayKey,
+  pickDailyEntry,
+  type DailyStatus,
+} from "../lib/daily";
+import { siteConfig } from "../lib/site";
 import Confetti from "./Confetti";
 import {
   Target,
@@ -12,11 +20,11 @@ import {
   Lock,
   Calendar,
   CornerDownLeft,
+  Share2,
 } from "lucide-react";
 
 const MAX_GUESSES = 3;
 
-// Joke / fabricated entries (category "other") never appear as a daily answer.
 const POOL = getDailyPool(acronymsData);
 
 // Compare ignoring case and any non-alphanumerics, so "HEART/NSTA" matches
@@ -25,12 +33,22 @@ function normalize(s: string): string {
   return s.toUpperCase().replace(/[^A-Z0-9]/g, "");
 }
 
-type Status = "playing" | "won" | "lost";
+type Status = DailyStatus;
 
 interface SavedState {
   entryId: string;
   guesses: string[];
   status: Status;
+}
+
+// Read one day's saved result. Returns null when storage is blocked or malformed.
+function readSavedStatus(dayKey: string): DailyStatus | null {
+  try {
+    const raw = localStorage.getItem(`acronyms-daily-v2-${dayKey}`);
+    return raw ? ((JSON.parse(raw) as SavedState).status ?? null) : null;
+  } catch {
+    return null;
+  }
 }
 
 export default function Daily() {
@@ -40,6 +58,8 @@ export default function Daily() {
   const [input, setInput] = useState("");
   const [ready, setReady] = useState(false);
   const [storageKey, setStorageKey] = useState("");
+  const [today, setToday] = useState("");
+  const [shareState, setShareState] = useState<"idle" | "copied" | "failed">("idle");
 
   // Resolve today's puzzle and restore any saved progress — done after mount so
   // the date-dependent pick can't cause an SSR/client hydration mismatch.
@@ -61,6 +81,7 @@ export default function Daily() {
     /* eslint-disable react-hooks/set-state-in-effect */
     setEntry(started ?? pickDailyEntry(key, POOL));
     setStorageKey(lsKey);
+    setToday(key);
     if (saved && started) {
       setGuesses(saved.guesses ?? []);
       setStatus(saved.status ?? "playing");
@@ -100,6 +121,30 @@ export default function Daily() {
     persist({ entryId: entry.id, guesses: nextGuesses, status: nextStatus });
   };
 
+  // Phones open the share sheet; elsewhere the result is copied. Closing the share
+  // sheet counts as a normal cancel, not an error.
+  const handleShare = async () => {
+    const text = buildShareText({
+      dayKey: today,
+      won: status === "won",
+      guessCount: guesses.length,
+      maxGuesses: MAX_GUESSES,
+      url: siteConfig.url,
+    });
+    try {
+      if (navigator.share) {
+        await navigator.share({ text });
+        return;
+      }
+      await navigator.clipboard.writeText(text);
+      setShareState("copied");
+    } catch (err) {
+      if (err instanceof DOMException && err.name === "AbortError") return;
+      setShareState("failed");
+    }
+    setTimeout(() => setShareState("idle"), 2500);
+  };
+
   // ---- Loading placeholder (pre-hydration / before effect runs) ------------
   if (!ready || !entry) {
     return (
@@ -111,6 +156,7 @@ export default function Daily() {
 
   const finished = status !== "playing";
   const remaining = MAX_GUESSES - guesses.length;
+  const streak = status === "won" ? computeStreak(today, readSavedStatus) : 0;
 
   return (
     <div className="animate-fade-in w-full max-w-xl mx-auto py-4 space-y-6">
@@ -216,6 +262,25 @@ export default function Daily() {
             {entry.acronym}
           </p>
           <p className="text-sm font-bold text-slate-700 text-balance">{entry.fullName}</p>
+          {streak >= 2 && (
+            <p className="pt-1 text-xs font-bold text-[#2a4d69] tabular-nums">
+              {streak}-day streak
+            </p>
+          )}
+          <div className="pt-2">
+            <button
+              onClick={handleShare}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 hover:border-[#adc2d2]/60 hover:bg-slate-50 text-slate-600 font-bold text-xs px-6 py-2.5 transition duration-150 active:scale-[0.96]"
+              id="daily-share-btn"
+            >
+              <Share2 className="h-3.5 w-3.5" />
+              {shareState === "copied"
+                ? "Copied"
+                : shareState === "failed"
+                  ? "Couldn't share. Try again"
+                  : "Share result"}
+            </button>
+          </div>
           <p className="flex items-center justify-center gap-1.5 pt-2 text-xs text-slate-400 font-mono">
             <Lock className="h-3 w-3" />
             New puzzle at midnight Jamaica time
