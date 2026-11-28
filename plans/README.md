@@ -8,16 +8,17 @@ before starting, honor its STOP conditions, and update your row when done.
 
 | Plan | Title | Priority | Effort | Depends on | Status |
 |------|-------|----------|--------|------------|--------|
-| [001](001-data-rules-and-kmtr.md) | Make the test suite pass with correct data rules | P1 | S | — | DONE (reviewed, on branch `advisor/001-data-rules-and-kmtr`, not merged) |
-| [002](002-add-ci.md) | Run lint, tests and build automatically on GitHub | P1 | S | 001 | DONE (reviewed, on branch `advisor/002-add-ci`, not merged) |
-| [003](003-stable-daily-puzzle.md) | Give the Daily Puzzle one stable answer per day | P1 | M | 001 | DONE (reviewed, on branch `advisor/003-stable-daily-puzzle`, not merged) |
-| [004](004-forgiving-search-and-propose-link.md) | Make search forgiving and turn failed searches into proposals | P1 | M | 001 | DONE (reviewed, on branch `advisor/004-forgiving-search`, not merged) |
-| [005](005-no-default-selected-card.md) | Stop the OPM card looking selected on load | P2 | S | — | DONE (reviewed, on branch `advisor/005-no-default-selected-card`, not merged) |
-| [006](006-log-failed-searches.md) | Record searches that find nothing | P2 | S | 004 | DONE (reviewed, on branch `advisor/006-log-failed-searches`, not merged) |
-| [007](007-daily-share-and-streak.md) | Share results and streaks on the Daily Puzzle | P2 | M | 003 | DONE (reviewed, on branch `advisor/007-daily-share-and-streak`, not merged) |
-| [008](008-copy-failure-and-satire-label.md) | Report failed link copies, and label satire as satire | P2 | S | 007 | DONE (reviewed, on branch `advisor/008-copy-failure-and-satire-label`, not merged) |
-| [009](009-readable-on-phones.md) | Make the site readable and stable on phones | P2 | M | 008 | DONE (reviewed after one revision, on branch `advisor/009-readable-on-phones`, not merged) |
-| [010](010-accessibility.md) | Make the directory work with screen readers and keyboards | P2 | M | 009 | DONE (reviewed, on branch `advisor/010-accessibility`, not merged; contains all earlier plans) |
+| [001](001-data-rules-and-kmtr.md) | Make the test suite pass with correct data rules | P1 | S | — | DONE (merged into `main`) |
+| [002](002-add-ci.md) | Run lint, tests and build automatically on GitHub | P1 | S | 001 | DONE (merged into `main`) |
+| [003](003-stable-daily-puzzle.md) | Give the Daily Puzzle one stable answer per day | P1 | M | 001 | DONE (merged into `main`) |
+| [004](004-forgiving-search-and-propose-link.md) | Make search forgiving and turn failed searches into proposals | P1 | M | 001 | DONE (merged into `main`) |
+| [005](005-no-default-selected-card.md) | Stop the OPM card looking selected on load | P2 | S | — | DONE (merged into `main`) |
+| [006](006-log-failed-searches.md) | Record searches that find nothing | P2 | S | 004 | DONE (merged into `main`) |
+| [007](007-daily-share-and-streak.md) | Share results and streaks on the Daily Puzzle | P2 | M | 003 | DONE (merged into `main`) |
+| [008](008-copy-failure-and-satire-label.md) | Report failed link copies, and label satire as satire | P2 | S | 007 | DONE (merged into `main`) |
+| [009](009-readable-on-phones.md) | Make the site readable and stable on phones | P2 | M | 008 | DONE (merged into `main`) |
+| [010](010-accessibility.md) | Make the directory work with screen readers and keyboards | P2 | M | 009 | DONE (merged into `main`) |
+| 011 | First-visit clarity, category help, report-a-mistake form, official links, and 19 verified acronyms | P1 | M | 010 | DONE (merged into `main` at `df3a184`) |
 
 Status values: TODO | IN PROGRESS | DONE | BLOCKED (with one-line reason) | REJECTED (with one-line rationale — finding fixed independently or approach abandoned)
 

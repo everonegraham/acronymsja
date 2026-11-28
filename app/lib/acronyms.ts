@@ -8,6 +8,7 @@ export interface Acronym {
   category: Category;
   fullName: string;
   description: string;
+  aliases?: string[];
   website?: string;
   established?: string;
 }

@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import Guess from "../../components/Guess";
 import GamePageShell from "../../components/GamePageShell";
+import { pageMetadata } from "../../lib/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Guess",
   description:
-    "Fill-in-the-blanks game on Jamaican acronyms — we hide a letter or two, you guess what's missing, with the description and full name as hints.",
-  alternates: { canonical: "/games/guess" },
-};
+    "Fill-in-the-blanks game on Jamaican acronyms — read the clue and guess the missing letters, with the full name available if you get stuck.",
+  path: "/games/guess",
+});
 
 export default function GuessPage() {
   return (

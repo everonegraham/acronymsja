@@ -1,36 +1,46 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Acronyms JA
 
-## Getting Started
+A fast, searchable directory of Jamaican acronyms and abbreviations — spanning government ministries, public agencies, private companies, universities, civic organisations, and everyday programmes — plus three games (**Daily Puzzle**, **Quiz**, and **Guess**).
 
-First, run the development server:
+## Tech stack
+
+- [Next.js 16](https://nextjs.org) (App Router, statically prerendered)
+- [React 19](https://react.dev) + TypeScript
+- [Tailwind CSS v4](https://tailwindcss.com)
+- [Vitest](https://vitest.dev) for data, search, daily schedule, and game-engine tests
+
+## Local development
+
+Requires Node.js `>=20.9.0` (see `.nvmrc`).
 
 ```bash
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Verification scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npx tsc --noEmit   # Typecheck
+npm run lint       # ESLint
+npm test           # Vitest suite
+npm run build      # Production static build
+```
 
-## Learn More
+## Optional environment variables
 
-To learn more about Next.js, take a look at the following resources:
+| Variable | Purpose |
+|---|---|
+| `NEXT_PUBLIC_SITE_URL` | Canonical origin (defaults to `https://acronymsja.com`) |
+| `NEXT_PUBLIC_PROPOSE_FORM_URL` | Override the default Propose Google Form URL (plain or pre-filled link) |
+| `NEXT_PUBLIC_PROPOSE_ACRONYM_FIELD` | Override the Google Forms `entry.XXXX` field ID if passing a plain form URL |
+| `NEXT_PUBLIC_CORRECTION_FORM_URL` | Override the default Report-a-Mistake Google Form URL (plain or pre-filled link) |
+| `NEXT_PUBLIC_CORRECTION_ENTRY_FIELD` | Override the Google Forms `entry.XXXX` field ID if passing a plain form URL |
+| `NEXT_PUBLIC_UMAMI_SRC` | Optional Umami analytics script URL |
+| `NEXT_PUBLIC_UMAMI_WEBSITE_ID` | Optional Umami website ID |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Contributing data
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Entries live in [`app/lib/acronyms.json`](app/lib/acronyms.json) and are validated by [`app/lib/acronyms.test.ts`](app/lib/acronyms.test.ts). To propose a new acronym or report an error, open an issue using the templates in `.github/ISSUE_TEMPLATE/`.

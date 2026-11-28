@@ -5,7 +5,8 @@
     "category": "government",
     "fullName": "Office of the Prime Minister",
     "description": "The primary administrative office assisting the Prime Minister in coordinating governance, leading policy development, and communicating state activities. It manages national portfolios such as digital transformation, information, and high-priority development strategies.",
-    "established": "1962"
+    "established": "1962",
+    "website": "https://opm.gov.jm/"
   },
   {
     "id": "ooc",
@@ -37,7 +38,8 @@
     "category": "government",
     "fullName": "Ministry of Health and Wellness",
     "description": "Responsible for the overall management and delivery of public healthcare services in Jamaica, formulating policies and managing public clinical institutions.",
-    "established": "1962"
+    "established": "1962",
+    "website": "https://www.moh.gov.jm/"
   },
   {
     "id": "mofps",
@@ -45,7 +47,8 @@
     "category": "government",
     "fullName": "Ministry of Finance and the Public Service",
     "description": "Responsible for planning and executing the government's financial policies, managing the national budget, public debt, taxation, and public sector human resources.",
-    "established": "1962"
+    "established": "1962",
+    "website": "https://www.mof.gov.jm/"
   },
   {
     "id": "moey",
@@ -53,7 +56,8 @@
     "category": "government",
     "fullName": "Ministry of Education and Youth",
     "description": "Guides and regulates public education, early childhood through tertiary institutions, curriculum development, and youth empowerment initiatives.",
-    "established": "1962"
+    "established": "1962",
+    "website": "https://moey.gov.jm/"
   },
   {
     "id": "moj",
@@ -109,7 +113,8 @@
     "category": "public",
     "fullName": "Bank of Jamaica",
     "description": "The central bank of Jamaica, responsible for formulating monetary policy, maintaining price and exchange rate stability, and supervising deposit-taking institutions.",
-    "established": "1960"
+    "established": "1960",
+    "website": "https://www.boj.org.jm/"
   },
   {
     "id": "nepa",
@@ -117,7 +122,8 @@
     "category": "public",
     "fullName": "National Environment and Planning Agency",
     "description": "Tasked with natural resource protection, sustainable environmental management, physical town and country planning, and development permitting.",
-    "established": "2001"
+    "established": "2001",
+    "website": "https://nepa.gov.jm/"
   },
   {
     "id": "nwa",
@@ -125,7 +131,8 @@
     "category": "public",
     "fullName": "National Works Agency",
     "description": "Responsible for planning, constructing, and maintaining Jamaica's main road network, bridges, flood control systems, and public civil works.",
-    "established": "2001"
+    "established": "2001",
+    "website": "https://nwa.gov.jm/"
   },
   {
     "id": "statin",
@@ -133,7 +140,8 @@
     "category": "public",
     "fullName": "Statistical Institute of Jamaica",
     "description": "National statistical agency with the authority to collect, compile, analyze, abstract, and publish demographic, social, and economic data.",
-    "established": "1984"
+    "established": "1984",
+    "website": "https://statinja.gov.jm/"
   },
   {
     "id": "jutc",
@@ -141,7 +149,8 @@
     "category": "public",
     "fullName": "Jamaica Urban Transit Corporation Limited",
     "description": "State-owned municipal bus company providing public transportation services within the Kingston Metropolitan Transport Region (KMTR).",
-    "established": "1998"
+    "established": "1998",
+    "website": "https://jutc.gov.jm/"
   },
   {
     "id": "heart_nsta",
@@ -149,7 +158,9 @@
     "category": "public",
     "fullName": "Human Employment and Resource Training / National Service Training Agency Trust",
     "description": "Jamaica's leading provider of technical and vocational education and training, offering certifications to build a highly skilled workforce.",
-    "established": "1982"
+    "aliases": ["HEART", "HEART Trust", "NTA"],
+    "established": "1982",
+    "website": "https://www.heart-nsta.org/"
   },
   {
     "id": "jadco",
@@ -173,7 +184,8 @@
     "category": "public",
     "fullName": "Jamaica Promotions Corporation",
     "description": "Government investment and export promotion agency, working to attract foreign direct investments and expand local trade markets.",
-    "established": "1988"
+    "established": "1988",
+    "website": "https://dobusinessjamaica.com/"
   },
   {
     "id": "our",
@@ -181,7 +193,8 @@
     "category": "public",
     "fullName": "Office of Utilities Regulation",
     "description": "Independent regulatory body of utility services, regulating electricity, water, sewerage, and telecommunication tariffs and standards.",
-    "established": "1997"
+    "established": "1997",
+    "website": "https://our.org.jm/"
   },
   {
     "id": "dbj",
@@ -245,7 +258,8 @@
     "category": "public",
     "fullName": "Passport, Immigration and Citizenship Agency",
     "description": "Executive agency issuing travel passports, administering border control protocols, and processing residency and citizenship applications.",
-    "established": "2007"
+    "established": "2007",
+    "website": "https://www.pica.gov.jm/"
   },
   {
     "id": "rgd",
@@ -253,7 +267,8 @@
     "category": "government",
     "fullName": "Registrar General's Department",
     "description": "Sole national registry responsible for civil records of births, marriages, deaths, and vital demographic statistics.",
-    "established": "1879"
+    "established": "1879",
+    "website": "https://www.rgd.gov.jm/"
   },
   {
     "id": "nla",
@@ -277,7 +292,9 @@
     "category": "public",
     "fullName": "Tax Administration Jamaica",
     "description": "The Semi-Autonomous Revenue Authority (SARA) of Jamaica, responsible for domestic tax collection and revenue law enforcement.",
-    "established": "2011"
+    "aliases": ["Inland Revenue"],
+    "established": "2011",
+    "website": "https://www.jamaicatax.gov.jm/"
   },
   {
     "id": "fsc",
@@ -285,7 +302,8 @@
     "category": "public",
     "fullName": "Financial Services Commission",
     "description": "Supervises and regulates non-deposit-taking financial entities, including insurance companies, securities brokers, and private pension funds.",
-    "established": "2001"
+    "established": "2001",
+    "website": "https://www.fscjamaica.org/"
   },
   {
     "id": "src",
@@ -301,7 +319,8 @@
     "category": "public",
     "fullName": "National Water Commission",
     "description": "The primary public utility provider of clean drinking water supply, catchment treatment, and wastewater sanitation services.",
-    "established": "1980"
+    "established": "1980",
+    "website": "https://www.nwcjamaica.com/"
   },
   {
     "id": "rada",
@@ -317,7 +336,8 @@
     "category": "public",
     "fullName": "National Housing Trust",
     "description": "Mobilizes mandatory payroll contributions to construct affordable housing and provide low-interest mortgages to contributors.",
-    "established": "1976"
+    "established": "1976",
+    "website": "https://www.nht.gov.jm/"
   },
   {
     "id": "narra",
@@ -365,7 +385,9 @@
     "category": "public",
     "fullName": "Jamaica Tourist Board",
     "description": "The national tourism marketing organization, promoting the country globally as a preferred travel and leisure destination.",
-    "established": "1955"
+    "aliases": ["Visit Jamaica"],
+    "established": "1955",
+    "website": "https://www.visitjamaica.com/"
   },
   {
     "id": "coj",
@@ -373,7 +395,9 @@
     "category": "public",
     "fullName": "Companies Office of Jamaica",
     "description": "Executive agency administering the registrations, filings, and regulatory compliance of local/foreign corporations and LLCs.",
-    "established": "1975"
+    "aliases": ["ORC", "Office of the Registrar of Companies"],
+    "established": "1975",
+    "website": "https://www.orcjamaica.com/"
   },
   {
     "id": "nic",
@@ -429,15 +453,18 @@
     "category": "private",
     "fullName": "Jamaica Stock Exchange Limited",
     "description": "Operates the principal stock exchanges, managing listing indexes and capital raises for public corporations.",
-    "established": "1968"
+    "established": "1968",
+    "website": "https://www.jamstockex.com/"
   },
   {
     "id": "jmmb",
     "acronym": "JMMB",
     "category": "private",
-    "fullName": "JMMB Group Limited",
+    "fullName": "Jamaica Money Market Brokers",
     "description": "Regional financial conglomerate offering wealth management, stock brokerage, retail banking, and insurance services.",
-    "established": "1992"
+    "aliases": ["JMMB Group", "JMMB Group Limited"],
+    "established": "1992",
+    "website": "https://www.jmmb.com/"
   },
   {
     "id": "vmbs",
@@ -565,7 +592,9 @@
     "category": "public",
     "fullName": "The University of the West Indies",
     "description": "Premier regional tertiary research and educational institution, with its flagship campus located at Mona.",
-    "established": "1948"
+    "aliases": ["UWI Mona"],
+    "established": "1948",
+    "website": "https://www.uwi.edu/"
   },
   {
     "id": "utech",
@@ -573,7 +602,8 @@
     "category": "public",
     "fullName": "University of Technology, Jamaica",
     "description": "Leading public polytechnic university offering undergraduate and postgraduate degrees in science, engineering, and tech.",
-    "established": "1958"
+    "established": "1958",
+    "website": "https://www.utech.edu.jm/"
   },
   {
     "id": "jfj",
@@ -637,7 +667,8 @@
     "category": "public",
     "fullName": "Jamaica Constabulary Force",
     "description": "The primary civil law enforcement agency responsible for public safety, crime detection, and national policing.",
-    "established": "1867"
+    "established": "1867",
+    "website": "https://jcf.gov.jm/"
   },
   {
     "id": "jdf",
@@ -645,7 +676,8 @@
     "category": "public",
     "fullName": "Jamaica Defence Force",
     "description": "The national military forces of Jamaica, coordinates search-and-rescues, maritime border checks, and disaster logistics.",
-    "established": "1962"
+    "established": "1962",
+    "website": "https://www.jdfweb.com/"
   },
   {
     "id": "jamp",
@@ -808,7 +840,7 @@
   {
     "id": "jacra",
     "acronym": "JACRA",
-    "category": "government",
+    "category": "public",
     "fullName": "Jamaica Agricultural Commodities Regulatory Authority",
     "description": "A statutory body under the Ministry of Agriculture, Fisheries and Mining responsible for the development, regulation, and standardization of Jamaica's coffee, cocoa, coconut, and spices industries. It sets quality standards and provides quality assurance and certification services governing trade in these commodities.",
     "established": "2017"
@@ -824,15 +856,16 @@
   {
     "id": "ogt",
     "acronym": "OGT",
-    "category": "government",
+    "category": "public",
     "fullName": "Office of the Government Trustee",
     "description": "A government agency under the Ministry of Industry, Investment and Commerce that provides insolvency administration services in Jamaica. Established under the Insolvency Act, it assesses debtors' financial situations, prepares insolvency proposals and bankruptcy administrations, verifies creditor claims, manages and disposes of assets, and processes dividend payments. Successor to the Office of the Trustee in Bankruptcy, it emphasizes rehabilitating debtors and preserving viable businesses while protecting creditor rights.",
+    "aliases": ["Trustee in Bankruptcy"],
     "established": "2014"
   },
   {
     "id": "ita",
     "acronym": "ITA",
-    "category": "government",
+    "category": "public",
     "fullName": "Island Traffic Authority",
     "description": "A statutory body established under Section 3 of the Road Traffic Act, operating under the Ministry of Transport and Mining, responsible for administering the provisions of Jamaica's Road Traffic Act to keep the nation's roadways safe. It oversees vehicle testing to ensure fitness and road-worthiness, conducts vehicle inspections, administers driver's licence testing, issues fitness certificates, and enforces general compliance with road safety standards.",
     "established": "1938"
@@ -840,7 +873,7 @@
   {
     "id": "moca",
     "acronym": "MOCA",
-    "category": "government",
+    "category": "public",
     "fullName": "Major Organised Crime & Anti-Corruption Agency",
     "description": "An independent, elite law enforcement agency dedicated to fighting corruption and bringing high-value criminals to justice. Through intelligence-led investigations and strategic partnerships, it targets serious organised crime, economic crime, cyber crime, corruption, and advanced fee fraud. Formed by merging the Anti-Corruption Branch and the Major Organised Crime & Anti-Corruption Taskforce, it became fully independent on 1 April 2021.",
     "established": "2014"
@@ -856,7 +889,7 @@
   {
     "id": "jamvat",
     "acronym": "JAMVAT",
-    "category": "government",
+    "category": "public",
     "fullName": "Jamaica Values and Attitudes Programme for Tertiary Students",
     "description": "A Ministry of Education student-financing programme that helps needy tertiary students who qualify for admission but cannot fully afford tuition. In exchange for 200 hours of public or community service, participants receive up to 30% of their tuition (capped at J$350,000), gaining job experience and part-funding for their studies while contributing to nation building.",
     "established": "2001"
@@ -864,7 +897,7 @@
   {
     "id": "gojep",
     "acronym": "GOJEP",
-    "category": "government",
+    "category": "public",
     "fullName": "Government of Jamaica Electronic Procurement System",
     "description": "The Government of Jamaica's online public procurement platform, administered by the Office of Public Procurement Policy in the Ministry of Finance and the Public Service. Ministries, departments and agencies use it to publish tender notices, distribute bidding documents, receive electronic bids and award contracts, while suppliers register on the portal to find and respond to government tenders. It was introduced to make public procurement more transparent, competitive and efficient, and its use is mandatory for procuring entities under the Public Procurement Act.",
     "established": "2014"
@@ -898,7 +931,8 @@
     "category": "private",
     "fullName": "Jamaica Public Service Company Limited",
     "description": "The company holding Jamaica's all-island electricity licence, operating the transmission and distribution network and generating part of the country's power.",
-    "established": "1923"
+    "established": "1923",
+    "website": "https://www.jpsco.com/"
   },
   {
     "id": "ncb",
@@ -906,6 +940,7 @@
     "category": "private",
     "fullName": "National Commercial Bank Jamaica Limited",
     "description": "A Jamaican commercial bank offering personal and business accounts, loans, cards and online banking. It sits within a larger financial holding group formed in 2016.",
+    "aliases": ["JNCB"],
     "website": "https://www.jncb.com/"
   },
   {
@@ -1018,6 +1053,7 @@
     "category": "public",
     "fullName": "Child Protection and Family Services Agency",
     "description": "The state agency for children at risk, formed by merging two earlier bodies, which provides care and protection and handles reports of child abuse across Jamaica.",
+    "aliases": ["CDA", "OCR"],
     "established": "2017",
     "website": "https://childprotection.gov.jm/"
   },
@@ -1027,6 +1063,7 @@
     "category": "public",
     "fullName": "Primary Exit Profile",
     "description": "The national exam taken at the end of Jamaican primary school, assessing academic and critical-thinking ability and used to place students in secondary school.",
+    "aliases": ["GSAT"],
     "established": "2019",
     "website": "https://pep.moey.gov.jm/"
   },

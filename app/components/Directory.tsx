@@ -1,7 +1,13 @@
 "use client";
 
 import React, { useState, useEffect, useMemo, useRef, useCallback } from "react";
-import { acronymsData as defaultAcronyms, CATEGORY_META, CATEGORY_ORDER, type Category } from "../lib/acronyms";
+import {
+  acronymsData as defaultAcronyms,
+  CATEGORY_META,
+  CATEGORY_ORDER,
+  type Acronym,
+  type Category,
+} from "../lib/acronyms";
 import { matchTier, missQueryToLog, proposeUrlFor, queryTokens } from "../lib/search";
 import { correctionUrlFor, siteConfig } from "../lib/site";
 import {
@@ -25,6 +31,84 @@ declare global {
     // Set by the Umami script in layout.tsx. Missing when blocked or not configured.
     umami?: { track: (event: string, data?: Record<string, string>) => void };
   }
+}
+
+const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+
+const MODAL_FOCUSABLE_SELECTOR =
+  'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function parseCategoriesParam(raw: string | null): Set<Category> {
+  if (!raw) return new Set();
+  const valid = raw
+    .split(",")
+    .map((c) => c.trim())
+    .filter((c): c is Category => c in CATEGORY_META);
+  return new Set(valid);
+}
+
+function setsEqual<T>(a: Set<T>, b: Set<T>): boolean {
+  if (a.size !== b.size) return false;
+  for (const item of a) {
+    if (!b.has(item)) return false;
+  }
+  return true;
+}
+
+// Build a clean share URL for a specific entry — never forwarding inbound
+// tracking parameters (?utm_*, ?fbclid=, etc.) or active directory filters.
+function buildShareUrl(id: string): string {
+  const shareObj = new URL(window.location.pathname, window.location.origin);
+  shareObj.searchParams.set("id", id);
+  return shareObj.toString();
+}
+
+// Update only the specified directory query parameters while preserving any
+// other parameters currently in the address bar (e.g. ?id= when filtering).
+function buildNextUrl(updates: {
+  q?: string | null;
+  cat?: Set<Category> | null;
+  id?: string | null;
+}): string {
+  const params = new URLSearchParams(window.location.search);
+  if ("q" in updates) {
+    const q = updates.q?.trim() ?? "";
+    if (q) params.set("q", q);
+    else params.delete("q");
+  }
+  if ("cat" in updates) {
+    const cats = updates.cat
+      ? CATEGORY_ORDER.filter((c) => updates.cat!.has(c))
+      : [];
+    if (cats.length > 0) params.set("cat", cats.join(","));
+    else params.delete("cat");
+  }
+  if ("id" in updates) {
+    if (updates.id) params.set("id", updates.id);
+    else params.delete("id");
+  }
+  const qs = params.toString();
+  return qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
+}
+
+// Return the first alias that matches the active search query, so cards can
+// show why an entry matched when the visitor searched by an alternate name.
+function firstMatchingAlias(aliases: string[] | undefined, query: string): string | null {
+  if (!aliases || aliases.length === 0) return null;
+  const tokens = queryTokens(query);
+  if (tokens.length === 0) return null;
+  const joined = tokens.join("");
+  return (
+    aliases.find((alias) => {
+      const normalized = alias.toLowerCase().replace(/['’.]/g, "");
+      const compactAlias = alias.toLowerCase().replace(/[^a-z0-9]/g, "");
+      return compactAlias.includes(joined) || tokens.every((t) => normalized.includes(t));
+    }) ?? null
+  );
 }
 
 // Wrap every occurrence of each search word inside `text` in a <mark> so hits are
@@ -92,17 +176,31 @@ export default function Directory() {
 
   const [toast, setToast] = useState<{ message: string; ok: boolean } | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const copiedTimers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
+
+  // Track initial client hydration so mount never wipes incoming ?q= / ?cat= params.
+  const didHydrate = useRef<boolean>(false);
+  const [hydrated, setHydrated] = useState<boolean>(false);
 
   // Ref to the dialog container so focus can move into it when the modal opens.
   const modalRef = useRef<HTMLDivElement>(null);
 
   // Refs for keyboard-driven navigation: "/" jumps to search, arrow keys move
-  // between the rendered cards inside the grid container.
+  // between the rendered cards inside the grid/list container.
   const searchInputRef = useRef<HTMLInputElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
 
   // Searches already recorded on this visit, so a repeat isn't counted twice.
   const loggedMisses = useRef<Set<string>>(new Set());
+
+  // Clear all pending toast and copy-state timers on unmount.
+  useEffect(() => {
+    const copyTimersMap = copiedTimers.current;
+    return () => {
+      if (toastTimer.current) clearTimeout(toastTimer.current);
+      Object.values(copyTimersMap).forEach(clearTimeout);
+    };
+  }, []);
 
   // Move keyboard focus to the card at `index` (clamped to the rendered range).
   const focusCard = (index: number) => {
@@ -110,6 +208,17 @@ export default function Directory() {
     if (!cards || cards.length === 0) return;
     const clamped = Math.max(0, Math.min(index, cards.length - 1));
     cards[clamped]?.focus();
+  };
+
+  const handleCardKeyDown = (e: React.KeyboardEvent, idx: number) => {
+    if (e.key === "ArrowDown" || e.key === "ArrowRight") {
+      e.preventDefault();
+      focusCard(idx + 1);
+    } else if (e.key === "ArrowUp" || e.key === "ArrowLeft") {
+      e.preventDefault();
+      if (idx === 0) searchInputRef.current?.focus();
+      else focusCard(idx - 1);
+    }
   };
 
   // Global "/" shortcut focuses the search box — unless the user is already
@@ -133,37 +242,69 @@ export default function Directory() {
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [isModalOpen]);
 
-  // Deep link: open the modal for ?id=<acronym id> on first load. This runs only
-  // on the client after hydration — the static prerender has no query string —
+  // Deep link hydration: read ?q=, ?cat=, and ?id= on first client load. This runs
+  // only on the client after hydration — the static prerender has no query string —
   // so setting state here is correct despite the set-state-in-effect rule.
   useEffect(() => {
-    const idParam = new URLSearchParams(window.location.search).get("id");
+    const params = new URLSearchParams(window.location.search);
+    const qParam = params.get("q");
+    const catParam = params.get("cat");
+    const idParam = params.get("id");
+
+    /* eslint-disable react-hooks/set-state-in-effect */
+    if (qParam) {
+      setSearchTerm(qParam);
+    }
+    const parsedCats = parseCategoriesParam(catParam);
+    if (parsedCats.size > 0) {
+      setActiveCategories(parsedCats);
+    }
     if (idParam && defaultAcronyms.some((a) => a.id === idParam)) {
-      /* eslint-disable react-hooks/set-state-in-effect */
       setSelectedId(idParam);
       setIsModalOpen(true);
-      /* eslint-enable react-hooks/set-state-in-effect */
     }
+    didHydrate.current = true;
+    setHydrated(true);
+    /* eslint-enable react-hooks/set-state-in-effect */
   }, []);
 
-  // Close the modal and drop ?id= from the URL. If we pushed a history entry when
-  // opening (the common case), pop it with back() so the popstate handler does the
-  // closing and the entry doesn't linger. If the user instead deep-linked straight
-  // to ?id=, there's nothing to pop, so just rewrite the URL in place.
+  // Sync active ?q= and ?cat= filters into the URL once initial hydration has
+  // committed, while preserving ?id= if the modal is open.
+  useEffect(() => {
+    if (!hydrated || !didHydrate.current) return;
+    const nextUrl = buildNextUrl({ q: searchTerm, cat: activeCategories });
+    const currentUrl = `${window.location.pathname}${window.location.search}`;
+    if (nextUrl !== currentUrl) {
+      window.history.replaceState(window.history.state, "", nextUrl);
+    }
+  }, [hydrated, searchTerm, activeCategories]);
+
+  // Close the modal and drop ?id= from the URL while preserving active ?q= / ?cat=.
+  // If we pushed a history entry when opening (the common case), pop it with back()
+  // so the popstate handler does the closing and the entry doesn't linger. If the
+  // user deep-linked straight to ?id=, rewrite the URL in place instead.
   const closeModal = useCallback(() => {
     if (window.history.state?.acronymModal) {
       window.history.back();
     } else {
-      window.history.replaceState({}, "", window.location.pathname);
+      const nextUrl = buildNextUrl({ id: null });
+      window.history.replaceState(window.history.state, "", nextUrl);
       setIsModalOpen(false);
     }
   }, []);
 
-  // Keep modal state in sync with browser navigation: Back/Forward (and our own
-  // back() above) land here, where the URL's ?id= is the single source of truth.
+  // Keep modal and filter state in sync with browser navigation: Back/Forward
+  // (and our own back() above) land here, where the URL is the single source of truth.
   useEffect(() => {
     const onPopState = () => {
-      const idParam = new URLSearchParams(window.location.search).get("id");
+      const params = new URLSearchParams(window.location.search);
+      const qParam = params.get("q") ?? "";
+      const nextCats = parseCategoriesParam(params.get("cat"));
+      const idParam = params.get("id");
+
+      setSearchTerm((prev) => (prev === qParam ? prev : qParam));
+      setActiveCategories((prev) => (setsEqual(prev, nextCats) ? prev : nextCats));
+
       if (idParam && defaultAcronyms.some((a) => a.id === idParam)) {
         setSelectedId(idParam);
         setIsModalOpen(true);
@@ -188,15 +329,15 @@ export default function Directory() {
       }
       if (e.key !== "Tab") return;
       const dialog = modalRef.current;
-      const focusable = dialog?.querySelectorAll<HTMLElement>("button, a[href], input, select, textarea");
+      const focusable = dialog?.querySelectorAll<HTMLElement>(MODAL_FOCUSABLE_SELECTOR);
       if (!dialog || !focusable || focusable.length === 0) return;
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
       const active = document.activeElement;
-      if (e.shiftKey && (active === first || active === dialog)) {
+      if (e.shiftKey && (active === first || active === dialog || !dialog.contains(active))) {
         e.preventDefault();
         last.focus();
-      } else if (!e.shiftKey && active === last) {
+      } else if (!e.shiftKey && (active === last || !dialog.contains(active))) {
         e.preventDefault();
         first.focus();
       }
@@ -207,7 +348,9 @@ export default function Directory() {
     return () => {
       document.removeEventListener("keydown", onKeyDown);
       document.body.style.overflow = previousOverflow;
-      previouslyFocused?.focus();
+      if (previouslyFocused && previouslyFocused !== document.body && document.contains(previouslyFocused)) {
+        previouslyFocused.focus();
+      }
     };
   }, [isModalOpen, closeModal]);
 
@@ -230,16 +373,41 @@ export default function Directory() {
       return;
     }
     if (toastMsg) showToast(toastMsg, true);
-    setCopiedStates(prev => ({ ...prev, [id]: true }));
-    setTimeout(() => {
-      setCopiedStates(prev => ({ ...prev, [id]: false }));
+    if (copiedTimers.current[id]) clearTimeout(copiedTimers.current[id]);
+    setCopiedStates((prev) => ({ ...prev, [id]: true }));
+    copiedTimers.current[id] = setTimeout(() => {
+      setCopiedStates((prev) => ({ ...prev, [id]: false }));
+      delete copiedTimers.current[id];
     }, 1800);
   };
 
   // Find currently highlighted acronym detail
   const currentSelectedAcronym = useMemo(() => {
-    return acronyms.find(a => a.id === selectedId) || null;
+    return acronyms.find((a) => a.id === selectedId) || null;
   }, [acronyms, selectedId]);
+
+  // Cross-references: other entries whose exact acronym appears as a whole word
+  // inside the open entry's description (excluding self, deduplicated by id).
+  const mentionedAcronyms = useMemo(() => {
+    if (!currentSelectedAcronym) return [];
+    const desc = currentSelectedAcronym.description;
+    const seen = new Set<string>();
+    const matches: Acronym[] = [];
+    for (const other of acronyms) {
+      if (other.id === currentSelectedAcronym.id || seen.has(other.id)) continue;
+      const upper = other.acronym.toUpperCase();
+      if (upper.length < 2) continue;
+      const upperPattern = new RegExp(`\\b${escapeRegExp(upper)}\\b`);
+      const matched =
+        upperPattern.test(desc) ||
+        (other.acronym !== upper && new RegExp(`\\b${escapeRegExp(other.acronym)}\\b`).test(desc));
+      if (matched) {
+        seen.add(other.id);
+        matches.push(other);
+      }
+    }
+    return matches;
+  }, [acronyms, currentSelectedAcronym]);
 
   // Search & Filter & Sort Pipeline
   const filteredAndSortedAcronyms = useMemo(() => {
@@ -251,13 +419,19 @@ export default function Directory() {
       result = result.filter((a) => activeCategories.has(a.category));
     }
 
-    // Filter by text search. Strongest matches sort first; see matchTier.
+    // Filter by text search and precompute matchTier once per entry before sorting.
+    const tiers = new Map<string, number>();
     if (query !== "") {
-      result = result.filter((a) => matchTier(a, query) !== null);
+      result = result.filter((a) => {
+        const tier = matchTier(a, query);
+        if (tier === null) return false;
+        tiers.set(a.id, tier);
+        return true;
+      });
     }
 
     // The user's chosen sort — also the tie-breaker within a relevance tier.
-    const bySort = (a: (typeof acronyms)[number], b: (typeof acronyms)[number]) => {
+    const bySort = (a: Acronym, b: Acronym) => {
       switch (sortBy) {
         case "acronym-asc":
           return a.acronym.localeCompare(b.acronym);
@@ -267,19 +441,20 @@ export default function Directory() {
         case "est-asc": {
           // Entries with no established year always sort to the bottom, regardless
           // of direction — use ±Infinity as the missing-value sentinel.
-          const ya = a.established ? parseInt(a.established) : (sortBy === "est-asc" ? Infinity : -Infinity);
-          const yb = b.established ? parseInt(b.established) : (sortBy === "est-asc" ? Infinity : -Infinity);
-          return sortBy === "est-asc" ? ya - yb : yb - ya;
+          const ya = a.established ? parseInt(a.established, 10) : (sortBy === "est-asc" ? Infinity : -Infinity);
+          const yb = b.established ? parseInt(b.established, 10) : (sortBy === "est-asc" ? Infinity : -Infinity);
+          if (ya !== yb) return sortBy === "est-asc" ? ya - yb : yb - ya;
+          return a.acronym.localeCompare(b.acronym);
         }
         default:
-          return 1;
+          return 0;
       }
     };
 
     result.sort((a, b) => {
       // While searching, strongest matches surface first; the chosen sort breaks ties.
       if (query !== "") {
-        const tier = (matchTier(a, query) ?? 4) - (matchTier(b, query) ?? 4);
+        const tier = (tiers.get(a.id) ?? 4) - (tiers.get(b.id) ?? 4);
         if (tier !== 0) return tier;
       }
       return bySort(a, b);
@@ -287,6 +462,37 @@ export default function Directory() {
 
     return result;
   }, [acronyms, searchTerm, sortBy, activeCategories]);
+
+  // Map each starting letter present in the current list to the first matching index.
+  const showAlphaJump =
+    (sortBy === "acronym-asc" || sortBy === "acronym-desc") &&
+    filteredAndSortedAcronyms.length > 12;
+
+  const letterFirstIndex = useMemo(() => {
+    const map = new Map<string, number>();
+    filteredAndSortedAcronyms.forEach((item, idx) => {
+      const letter = item.acronym[0]?.toUpperCase();
+      if (letter && !map.has(letter)) {
+        map.set(letter, idx);
+      }
+    });
+    return map;
+  }, [filteredAndSortedAcronyms]);
+
+  const handleJumpToLetter = (letter: string) => {
+    const idx = letterFirstIndex.get(letter);
+    if (idx === undefined) return;
+    const targetItem = filteredAndSortedAcronyms[idx];
+    if (!targetItem) return;
+    const cardEl = document.getElementById(`acronym-card-${targetItem.id}`);
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    cardEl?.scrollIntoView({
+      behavior: prefersReduced ? "auto" : "smooth",
+      block: "center",
+    });
+    const btn = cardEl?.querySelector<HTMLElement>("[data-card-index]");
+    btn?.focus({ preventScroll: true });
+  };
 
   // Record a search with no results once the visitor pauses, so half-typed words
   // aren't logged. Skipped while a category filter is on, since the acronym may
@@ -315,7 +521,29 @@ export default function Directory() {
     setIsModalOpen(true);
     // Push a history entry tagged so closeModal/Back knows it can pop it. This
     // makes the modal shareable (URL carries ?id=) and Back-button dismissable.
-    window.history.pushState({ acronymModal: true }, "", `${window.location.pathname}?id=${id}`);
+    const nextUrl = buildNextUrl({ q: searchTerm, cat: activeCategories, id });
+    window.history.pushState({ acronymModal: true }, "", nextUrl);
+  };
+
+  // Switch the open modal directly to a cross-referenced entry using replaceState
+  // so browser Back still dismisses the modal cleanly in a single step.
+  const handleSwitchModalEntry = (id: string) => {
+    setSelectedId(id);
+    const nextUrl = buildNextUrl({ id });
+    window.history.replaceState(window.history.state, "", nextUrl);
+    modalRef.current?.querySelector<HTMLElement>("[data-modal-scroll]")?.scrollTo({ top: 0 });
+    modalRef.current?.focus();
+  };
+
+  // Filter the directory by the open entry's category and close the modal without
+  // racing against an async history.back() pop.
+  const handleFilterByCategoryFromModal = (cat: Category) => {
+    const nextCategories = new Set<Category>([cat]);
+    setActiveCategories(nextCategories);
+    setSearchTerm("");
+    setIsModalOpen(false);
+    const nextUrl = buildNextUrl({ q: "", cat: nextCategories, id: null });
+    window.history.replaceState({}, "", nextUrl);
   };
 
   return (
@@ -335,7 +563,7 @@ export default function Directory() {
               <input
                 ref={searchInputRef}
                 type="text"
-                className="w-full pl-10 pr-10 py-3 text-base sm:text-xs bg-[#fdfdfd] rounded-lg border border-[#e0e0e0] text-[#1a1a1a] placeholder:text-slate-500 focus:bg-white focus:ring-2 focus:ring-[#adc2d2]/30 focus:border-[#2a4d69] focus:outline-none transition"
+                className="w-full pl-10 pr-11 py-3 text-base sm:text-sm bg-[#fdfdfd] rounded-lg border border-[#e0e0e0] text-[#1a1a1a] placeholder:text-slate-500 focus:bg-white focus:ring-2 focus:ring-[#adc2d2]/30 focus:border-[#2a4d69] focus:outline-none transition"
                 placeholder="Search acronyms"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
@@ -350,8 +578,9 @@ export default function Directory() {
               />
               {searchTerm ? (
                 <button
+                  type="button"
                   onClick={() => setSearchTerm("")}
-                  className="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-500 hover:text-slate-600"
+                  className="absolute inset-y-0 right-0 flex min-w-[42px] items-center justify-center rounded-r-lg px-3 text-slate-500 hover:text-slate-700 transition active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40"
                   id="clear-search-btn"
                   aria-label="Clear search"
                 >
@@ -368,12 +597,12 @@ export default function Directory() {
             <div className="flex items-center gap-3 shrink-0">
 
               {/* Sort Order */}
-              <div className="relative flex items-center flex-1 min-w-0 md:flex-none text-xs font-semibold text-slate-700 bg-white border border-[#e0e0e0] rounded-lg hover:bg-slate-50 transition focus-within:ring-2 focus-within:ring-[#2a4d69]/20 focus-within:border-[#2a4d69]">
+              <div className="relative flex items-center flex-1 min-w-0 md:flex-none text-sm font-semibold text-slate-700 bg-white border border-[#e0e0e0] rounded-lg hover:bg-slate-50 transition focus-within:ring-2 focus-within:ring-[#2a4d69]/25 focus-within:border-[#2a4d69]">
                 <div className="pointer-events-none absolute inset-y-0 left-0 pl-3 flex items-center">
                   <ArrowUpDown className="h-3.5 w-3.5 text-slate-500" />
                 </div>
                 <select
-                  className="w-full appearance-none bg-transparent border-none py-2 pl-8 pr-8 focus:outline-none font-bold cursor-pointer m-0 leading-tight text-base sm:text-xs"
+                  className="w-full min-h-[42px] appearance-none bg-transparent border-none py-2 pl-8.5 pr-8 focus:outline-none font-bold cursor-pointer m-0 leading-tight text-base sm:text-sm"
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value)}
                   id="sort-option-select"
@@ -390,30 +619,32 @@ export default function Directory() {
               </div>
 
               {/* Grid/List Toggle */}
-              <div className="flex bg-[#f5f5f5] rounded-[10px] p-1 shrink-0 border border-[#e0e0e0]/50">
+              <div className="flex bg-[#f5f5f5] rounded-[10px] p-1 shrink-0 border border-[#e0e0e0]/60">
                 <button
+                  type="button"
                   onClick={() => setViewMode("grid")}
-                  className={`p-2 rounded-md transition active:scale-[0.96] ${
-                    viewMode === "grid" ? "bg-white text-slate-800 shadow-2xs" : "text-slate-500 hover:text-slate-600"
+                  className={`min-h-[38px] min-w-[38px] inline-flex items-center justify-center p-2 rounded-md transition active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 ${
+                    viewMode === "grid" ? "bg-white text-slate-800 shadow-2xs" : "text-slate-600 hover:text-slate-800"
                   }`}
                   id="grid-layout-btn"
                   title="Grid View"
                   aria-label="Grid view"
                   aria-pressed={viewMode === "grid"}
                 >
-                  <Grid className="h-3.5 w-3.5" />
+                  <Grid className="h-4 w-4" />
                 </button>
                 <button
+                  type="button"
                   onClick={() => setViewMode("list")}
-                  className={`p-2 rounded-md transition active:scale-[0.96] ${
-                    viewMode === "list" ? "bg-white text-slate-800 shadow-2xs" : "text-slate-500 hover:text-slate-600"
+                  className={`min-h-[38px] min-w-[38px] inline-flex items-center justify-center p-2 rounded-md transition active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 ${
+                    viewMode === "list" ? "bg-white text-slate-800 shadow-2xs" : "text-slate-600 hover:text-slate-800"
                   }`}
                   id="list-layout-btn"
                   title="List View"
                   aria-label="List view"
                   aria-pressed={viewMode === "list"}
                 >
-                  <List className="h-3.5 w-3.5" />
+                  <List className="h-4 w-4" />
                 </button>
               </div>
 
@@ -424,11 +655,12 @@ export default function Directory() {
           <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3.5" id="category-filter-row">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider font-mono mr-0.5">Filter</span>
             <button
+              type="button"
               onClick={() => setActiveCategories(new Set())}
-              className={`rounded-full px-3 py-1.5 text-xs font-bold transition active:scale-[0.97] ring-1 ${
+              className={`min-h-[38px] inline-flex items-center rounded-full px-3.5 py-1.5 text-xs font-bold transition active:scale-[0.97] ring-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 ${
                 activeCategories.size === 0
                   ? "bg-[#2a4d69] text-white ring-[#2a4d69]"
-                  : "bg-white text-slate-500 ring-slate-200 hover:ring-[#adc2d2]"
+                  : "bg-white text-slate-600 ring-slate-200 hover:ring-[#adc2d2] hover:text-slate-800"
               }`}
               id="category-chip-all"
               aria-pressed={activeCategories.size === 0}
@@ -439,12 +671,13 @@ export default function Directory() {
               const active = activeCategories.has(cat);
               return (
                 <button
+                  type="button"
                   key={cat}
                   onClick={() => toggleCategory(cat)}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition active:scale-[0.97] ring-1 ${
+                  className={`min-h-[38px] inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition active:scale-[0.97] ring-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 ${
                     active
                       ? CATEGORY_META[cat].badge
-                      : "bg-white text-slate-500 ring-slate-200 hover:ring-[#adc2d2]"
+                      : "bg-white text-slate-600 ring-slate-200 hover:ring-[#adc2d2] hover:text-slate-800"
                   }`}
                   id={`category-chip-${cat}`}
                   aria-pressed={active}
@@ -457,8 +690,8 @@ export default function Directory() {
           </div>
 
           {/* Plain-language meaning of each category */}
-          <details className="text-xs text-slate-600" id="category-help">
-            <summary className="cursor-pointer font-bold text-[#2a4d69] hover:text-[#1d354b]">
+          <details className="text-sm text-slate-600" id="category-help">
+            <summary className="cursor-pointer font-bold text-[#2a4d69] hover:text-[#1d354b] rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40">
               What do these categories mean?
             </summary>
             <dl className="mt-2 space-y-1.5 leading-relaxed">
@@ -474,25 +707,26 @@ export default function Directory() {
         </div>
       </div>
 
-      {/* Master Registry Area (Full Width Grid Layout) */}
+      {/* Master Registry Area (Full Width Grid / Compact List Layout) */}
       <div className="w-full flex flex-col gap-4" id="registry-layout-row">
 
         {/* Quick counters & Registry indicators */}
         <div className="flex items-center justify-between border-b border-slate-200 pb-3">
-          <p className="text-xs text-slate-500" aria-live="polite">
+          <p className="text-sm text-slate-600" aria-live="polite">
             {searchTerm.trim() || activeCategories.size > 0 ? "Showing " : ""}
-            <strong className="text-slate-700 tabular-nums">{filteredAndSortedAcronyms.length}</strong>
+            <strong className="text-slate-800 tabular-nums">{filteredAndSortedAcronyms.length}</strong>
             {searchTerm.trim() || activeCategories.size > 0 ? " matching" : ""}
             {filteredAndSortedAcronyms.length === 1 ? " acronym" : " acronyms"}
           </p>
 
           {(searchTerm || activeCategories.size > 0) && (
             <button
+              type="button"
               onClick={() => {
                 setSearchTerm("");
                 setActiveCategories(new Set());
               }}
-              className="text-xs font-bold text-[#2a4d69] hover:text-[#1d354b] transition active:scale-[0.96]"
+              className="min-h-[36px] inline-flex items-center rounded-md px-2.5 py-1 -mr-2.5 text-sm font-bold text-[#2a4d69] hover:text-[#1d354b] hover:bg-[#f0f4f8] transition active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40"
               id="clear-all-filters-btn"
             >
               Clear filters
@@ -500,34 +734,70 @@ export default function Directory() {
           )}
         </div>
 
+        {/* Compact A–Z Quick-Jump Bar */}
+        {showAlphaJump && (
+          <nav
+            aria-label="Jump to letter"
+            id="alpha-jump-bar"
+            className="w-full overflow-x-auto rounded-xl border border-[#e0e0e0] bg-white px-2 py-1.5 shadow-2xs"
+          >
+            <div className="flex items-center gap-0.5 w-max mx-auto">
+              {ALPHABET.map((letter) => {
+                const hasMatch = letterFirstIndex.has(letter);
+                return (
+                  <button
+                    key={letter}
+                    type="button"
+                    disabled={!hasMatch}
+                    onClick={() => handleJumpToLetter(letter)}
+                    aria-label={
+                      hasMatch
+                        ? `Jump to acronyms starting with ${letter}`
+                        : `No acronyms starting with ${letter}`
+                    }
+                    className={`min-h-[38px] min-w-[32px] sm:min-h-[34px] sm:min-w-[28px] lg:min-w-[32px] shrink-0 rounded-md font-mono text-xs font-bold tabular-nums transition ${
+                      hasMatch
+                        ? "text-[#2a4d69] hover:bg-[#f0f4f8] hover:text-[#1d354b] active:scale-[0.94] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40"
+                        : "text-slate-300 cursor-default"
+                    }`}
+                  >
+                    {letter}
+                  </button>
+                );
+              })}
+            </div>
+          </nav>
+        )}
+
         {filteredAndSortedAcronyms.length === 0 ? (
           <div className="rounded-xl border border-dashed border-[#adc2d2] bg-white p-12 text-center" id="empty-state-view">
             <AlertCircle className="mx-auto h-12 w-12 text-slate-500" />
             <h3 className="mt-4 text-base font-bold text-slate-800 text-balance">
               {searchTerm.trim() ? <>No results for &ldquo;{searchTerm.trim()}&rdquo;</> : "No Acronyms Found"}
             </h3>
-            <p className="mt-2 text-xs text-slate-500 max-w-md mx-auto text-pretty">
+            <p className="mt-2 text-sm text-slate-600 max-w-md mx-auto text-pretty">
               Try a different keyword, or clear the search to browse the full list. If an
               acronym is missing, you can propose it for the directory.
             </p>
             <div className="mt-5 flex flex-col sm:flex-row items-center justify-center gap-3">
               {activeCategories.size === 0 && (
                 <a
-                  href={proposeUrlFor(searchTerm, siteConfig.proposeUrl)}
+                  href={proposeUrlFor(searchTerm, siteConfig.proposeUrl, siteConfig.proposeAcronymField)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="rounded-lg bg-[#2a4d69] px-4 py-2 text-xs font-bold text-white hover:bg-[#1d354b] transition active:scale-[0.96]"
+                  className="min-h-[40px] inline-flex items-center rounded-lg bg-[#2a4d69] px-4 py-2 text-sm font-bold text-white hover:bg-[#1d354b] transition active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 focus-visible:ring-offset-2"
                   id="empty-state-propose-link"
                 >
                   Propose this acronym
                 </a>
               )}
               <button
+                type="button"
                 onClick={() => {
                   setSearchTerm("");
                   setActiveCategories(new Set());
                 }}
-                className="rounded-lg border border-slate-200 px-4 py-2 text-xs font-bold text-slate-600 hover:border-[#adc2d2]/60 hover:bg-slate-50 transition active:scale-[0.96]"
+                className="min-h-[40px] inline-flex items-center rounded-lg border border-slate-200 px-4 py-2 text-sm font-bold text-slate-700 hover:border-[#adc2d2] hover:bg-slate-50 transition active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40"
                 id="reset-empty-filters-btn"
               >
                 Show All Acronyms
@@ -540,18 +810,95 @@ export default function Directory() {
             className={
               viewMode === "grid"
                 ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"
-                : "flex flex-col gap-3.5"
+                : "flex flex-col gap-2"
             }
             id="acronyms-items-container"
           >
-             {filteredAndSortedAcronyms.map((item, idx) => {
+            {filteredAndSortedAcronyms.map((item, idx) => {
               const isSelected = item.id === selectedId;
               const isCopied = copiedStates[item.id] || false;
+              const matchedAlias = firstMatchingAlias(item.aliases, searchTerm);
+
+              if (viewMode === "list") {
+                return (
+                  <div
+                    key={item.id}
+                    className={`group relative scroll-mt-20 flex items-center justify-between gap-3 sm:gap-4 px-4 py-3 rounded-xl border transition cursor-pointer has-[[data-card-index]:focus-visible]:ring-2 has-[[data-card-index]:focus-visible]:ring-[#2a4d69]/40 ${
+                      isSelected
+                        ? "bg-[#f0f4f8] border-[#adc2d2] ring-2 ring-[#2a4d69]/10 shadow-xs"
+                        : "bg-white border-[#e0e0e0] hover:border-[#adc2d2] hover:bg-slate-50/50 hover:shadow-xs"
+                    }`}
+                    id={`acronym-card-${item.id}`}
+                  >
+                    <div className="min-w-0 flex-1 flex flex-col md:flex-row md:items-center gap-1.5 md:gap-4">
+                      <div className="flex items-center gap-2 md:w-36 lg:w-40 shrink-0">
+                        <button
+                          type="button"
+                          data-card-index={idx}
+                          aria-label={`View details for ${item.acronym} — ${item.fullName}`}
+                          onClick={() => handleSelectCard(item.id)}
+                          onKeyDown={(e) => handleCardKeyDown(e, idx)}
+                          className="text-lg sm:text-xl font-black font-display tracking-tight text-slate-900 text-left focus:outline-none after:absolute after:inset-0 after:rounded-xl cursor-pointer"
+                        >
+                          {highlightMatch(item.acronym, searchTerm)}
+                        </button>
+                      </div>
+
+                      <div className="min-w-0 flex-1">
+                        <p className={`text-sm font-bold leading-snug text-pretty md:line-clamp-2 ${isSelected ? "text-[#2a4d69]" : "text-slate-700"}`}>
+                          {highlightMatch(item.fullName, searchTerm)}
+                        </p>
+                        {matchedAlias && (
+                          <p className="mt-0.5 text-xs text-slate-600 truncate">
+                            Also known as:{" "}
+                            <span className="font-medium text-slate-700">
+                              {highlightMatch(matchedAlias, searchTerm)}
+                            </span>
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="flex items-center gap-1.5 flex-wrap md:flex-nowrap shrink-0">
+                        <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ring-1 whitespace-nowrap ${CATEGORY_META[item.category].badge}`}>
+                          {CATEGORY_META[item.category].label}
+                        </span>
+                        {item.established && (
+                          <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-semibold text-slate-600 font-mono tabular-nums inline-flex items-center gap-0.5 whitespace-nowrap">
+                            <Clock className="h-2.5 w-2.5" />
+                            {item.established}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-1 shrink-0">
+                      <div className="relative z-10">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            handleCopyText(item.id, buildShareUrl(item.id), e, "Link copied to clipboard");
+                          }}
+                          className="min-h-[38px] min-w-[38px] inline-flex items-center justify-center rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-700 transition active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40"
+                          title="Copy link"
+                          aria-label={`Copy link to ${item.acronym}`}
+                          id={`copy-btn-${item.id}`}
+                        >
+                          <CopyStateIcon copied={isCopied} size="h-4 w-4" />
+                        </button>
+                      </div>
+                      <ChevronRight
+                        aria-hidden="true"
+                        className="h-4 w-4 text-slate-400 group-hover:text-[#2a4d69] group-hover:translate-x-0.5 transition-all"
+                      />
+                    </div>
+                  </div>
+                );
+              }
 
               return (
                 <div
                   key={item.id}
-                  className={`relative flex flex-col justify-between p-5 rounded-xl border transition cursor-pointer has-[[data-card-index]:focus-visible]:ring-2 has-[[data-card-index]:focus-visible]:ring-[#2a4d69]/40 ${
+                  className={`group relative scroll-mt-20 flex flex-col justify-between p-5 rounded-xl border transition cursor-pointer has-[[data-card-index]:focus-visible]:ring-2 has-[[data-card-index]:focus-visible]:ring-[#2a4d69]/40 ${
                     isSelected
                       ? "bg-[#f0f4f8] border-[#adc2d2] ring-2 ring-[#2a4d69]/10 shadow-xs"
                       : "bg-white border-[#e0e0e0] hover:border-[#adc2d2] hover:shadow-xs"
@@ -559,48 +906,38 @@ export default function Directory() {
                   id={`acronym-card-${item.id}`}
                 >
                   <div className="w-full">
-                    {/* Header: Acronym and Copy buttons */}
-                    <div className="flex items-start justify-between gap-4">
+                    {/* Header: Acronym and Copy button */}
+                    <div className="flex items-start justify-between gap-3">
                       <div className="flex items-center gap-2 flex-wrap">
                         <button
                           type="button"
                           data-card-index={idx}
                           aria-label={`View details for ${item.acronym} — ${item.fullName}`}
                           onClick={() => handleSelectCard(item.id)}
-                          onKeyDown={(e) => {
-                            if (e.key === "ArrowDown" || e.key === "ArrowRight") {
-                              e.preventDefault();
-                              focusCard(idx + 1);
-                            } else if (e.key === "ArrowUp" || e.key === "ArrowLeft") {
-                              e.preventDefault();
-                              if (idx === 0) searchInputRef.current?.focus();
-                              else focusCard(idx - 1);
-                            }
-                          }}
-                          className="text-2xl font-black font-display tracking-tight text-slate-900 text-left focus:outline-none after:absolute after:inset-0 after:rounded-xl"
+                          onKeyDown={(e) => handleCardKeyDown(e, idx)}
+                          className="text-2xl font-black font-display tracking-tight text-slate-900 text-left focus:outline-none after:absolute after:inset-0 after:rounded-xl cursor-pointer"
                         >
                           {highlightMatch(item.acronym, searchTerm)}
                         </button>
-                        <span className={`rounded-full px-1.5 py-0.5 text-[11px] font-bold ring-1 ${CATEGORY_META[item.category].badge}`}>
+                        <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ring-1 ${CATEGORY_META[item.category].badge}`}>
                           {CATEGORY_META[item.category].label}
                         </span>
                         {item.established && (
-                          <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-semibold text-slate-500 font-mono tabular-nums flex items-center gap-0.5">
+                          <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-semibold text-slate-600 font-mono tabular-nums inline-flex items-center gap-0.5">
                             <Clock className="h-2.5 w-2.5" />
                             {item.established}
                           </span>
                         )}
                       </div>
 
-                      <div className="relative z-10 flex items-center gap-1.5">
+                      <div className="relative z-10 flex items-center gap-1.5 -mt-1 -mr-1">
                         {/* Copy button */}
                         <button
+                          type="button"
                           onClick={(e) => {
-                            const shareObj = new URL(window.location.href);
-                            shareObj.searchParams.set("id", item.id);
-                            handleCopyText(item.id, shareObj.toString(), e, "Link copied to clipboard");
+                            handleCopyText(item.id, buildShareUrl(item.id), e, "Link copied to clipboard");
                           }}
-                          className="rounded-lg p-2 text-slate-500 hover:bg-slate-50 hover:text-slate-600 transition active:scale-[0.96]"
+                          className="min-h-[38px] min-w-[38px] inline-flex items-center justify-center rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-700 transition active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40"
                           title="Copy link"
                           aria-label={`Copy link to ${item.acronym}`}
                           id={`copy-btn-${item.id}`}
@@ -611,19 +948,28 @@ export default function Directory() {
                     </div>
 
                     {/* Agency Subtitle */}
-                    <p className={`mt-2 text-sm sm:text-xs font-bold text-pretty ${isSelected ? "text-[#2a4d69]" : "text-slate-700"}`}>
+                    <p className={`mt-2 text-sm font-bold text-pretty ${isSelected ? "text-[#2a4d69]" : "text-slate-700"}`}>
                       {highlightMatch(item.fullName, searchTerm)}
                     </p>
 
+                    {matchedAlias && (
+                      <p className="mt-1 text-xs text-slate-600 truncate">
+                        Also known as:{" "}
+                        <span className="font-medium text-slate-700">
+                          {highlightMatch(matchedAlias, searchTerm)}
+                        </span>
+                      </p>
+                    )}
+
                     {/* Short Description */}
-                    <p className="mt-3 text-sm sm:text-xs text-slate-600 line-clamp-3 leading-relaxed text-pretty">
+                    <p className="mt-3 text-sm text-slate-600 line-clamp-3 leading-relaxed text-pretty">
                       {highlightMatch(item.description, searchTerm)}
                     </p>
                   </div>
 
                   {/* Card Bottom Indicator decoration */}
                   <div className="mt-5 flex items-center justify-end pt-3 border-t border-slate-100/75">
-                    <span className="text-xs font-bold text-[#2a4d69] flex items-center gap-0.5 hover:translate-x-0.5 transition-transform">
+                    <span className="text-xs font-bold text-[#2a4d69] flex items-center gap-0.5 group-hover:translate-x-0.5 transition-transform">
                       Details
                       <ChevronRight className="h-3 w-3" />
                     </span>
@@ -653,7 +999,7 @@ export default function Directory() {
             onClick={(e) => e.stopPropagation()}
           >
             {/* Profile Content Body */}
-            <div className="p-6 md:p-8 flex flex-col gap-6 overflow-y-auto max-h-[80vh]">
+            <div data-modal-scroll className="p-6 md:p-8 flex flex-col gap-6 overflow-y-auto max-h-[80vh]">
               <div className="flex items-start justify-between gap-4">
                 <div className="min-w-0">
                   <h2
@@ -665,15 +1011,32 @@ export default function Directory() {
                   <h3 className="mt-2 text-sm font-bold text-slate-700 leading-relaxed font-sans text-balance">
                     {currentSelectedAcronym.fullName}
                   </h3>
+                  {currentSelectedAcronym.aliases && currentSelectedAcronym.aliases.length > 0 && (
+                    <p className="mt-1.5 text-sm text-slate-600 leading-relaxed">
+                      <span className="text-slate-500">Also known as: </span>
+                      <span className="font-medium text-slate-700">
+                        {currentSelectedAcronym.aliases.map((alias, idx) => (
+                          <React.Fragment key={alias}>
+                            {idx > 0 && ", "}
+                            {highlightMatch(alias, searchTerm)}
+                          </React.Fragment>
+                        ))}
+                      </span>
+                    </p>
+                  )}
                 </div>
                 <div className="flex items-center gap-1 shrink-0 -mt-1 -mr-1">
                   <button
+                    type="button"
                     onClick={(e) => {
-                      const shareObj = new URL(window.location.href);
-                      shareObj.searchParams.set("id", currentSelectedAcronym.id);
-                      handleCopyText(`share-${currentSelectedAcronym.id}`, shareObj.toString(), e, "Link copied to clipboard");
+                      handleCopyText(
+                        `share-${currentSelectedAcronym.id}`,
+                        buildShareUrl(currentSelectedAcronym.id),
+                        e,
+                        "Link copied to clipboard",
+                      );
                     }}
-                    className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-600 transition active:scale-[0.96]"
+                    className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-700 transition active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40"
                     title="Copy link"
                     aria-label={`Copy link to ${currentSelectedAcronym.acronym}`}
                   >
@@ -683,8 +1046,9 @@ export default function Directory() {
                     />
                   </button>
                   <button
+                    type="button"
                     onClick={() => closeModal()}
-                    className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-700 transition active:scale-[0.96]"
+                    className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-700 transition active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40"
                     id="close-modal-x-btn"
                     aria-label="Close"
                   >
@@ -693,19 +1057,25 @@ export default function Directory() {
                 </div>
               </div>
 
-              <div className="border-y border-slate-100 py-4 font-mono text-xs flex items-start gap-8">
+              <div className="border-y border-slate-100 py-4 font-mono text-xs flex flex-wrap items-start gap-8">
                 <div>
                   <span className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">Established</span>
-                  <span className="mt-1 block font-semibold text-slate-700 tabular-nums flex items-center gap-1">
+                  <span className="mt-1.5 inline-flex items-center gap-1 text-sm font-semibold text-slate-700 tabular-nums">
                     <Calendar className="h-3.5 w-3.5 text-[#2a4d69] shrink-0" />
                     {currentSelectedAcronym.established || "N/A"}
                   </span>
                 </div>
                 <div>
                   <span className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">Category</span>
-                  <span className={`mt-1 inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-bold ring-1 ${CATEGORY_META[currentSelectedAcronym.category].badge}`}>
+                  <button
+                    type="button"
+                    onClick={() => handleFilterByCategoryFromModal(currentSelectedAcronym.category)}
+                    title={`Filter directory by ${CATEGORY_META[currentSelectedAcronym.category].label}`}
+                    className={`mt-1 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold ring-1 transition hover:opacity-85 active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 focus-visible:ring-offset-1 ${CATEGORY_META[currentSelectedAcronym.category].badge}`}
+                  >
                     {CATEGORY_META[currentSelectedAcronym.category].label}
-                  </span>
+                    <ChevronRight aria-hidden="true" className="h-3 w-3 opacity-75" />
+                  </button>
                 </div>
               </div>
 
@@ -720,14 +1090,44 @@ export default function Directory() {
                     href={currentSelectedAcronym.website}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-[#2a4d69] hover:text-[#1d354b]"
+                    className="mt-3 inline-flex items-center gap-1.5 rounded-md text-sm font-bold text-[#2a4d69] hover:text-[#1d354b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40"
                     id="modal-website-link"
                   >
                     Official website
-                    <ExternalLink className="h-3 w-3" />
+                    <ExternalLink className="h-3.5 w-3.5" />
                   </a>
                 )}
               </div>
+
+              {/* Mentioned Acronyms (Cross-References) */}
+              {mentionedAcronyms.length > 0 && (
+                <div className="border-t border-slate-100 pt-5" id="modal-mentioned-section">
+                  <h4 className="text-[11px] font-bold text-slate-500 uppercase tracking-wider font-mono">
+                    Mentioned in this entry
+                  </h4>
+                  <div className="mt-2.5 flex flex-wrap gap-2">
+                    {mentionedAcronyms.map((refItem) => (
+                      <button
+                        key={refItem.id}
+                        type="button"
+                        onClick={() => handleSwitchModalEntry(refItem.id)}
+                        className="group inline-flex min-h-[38px] items-center gap-2 rounded-lg border border-[#e0e0e0] bg-[#fcfdfd] px-3 py-1.5 text-left transition hover:border-[#adc2d2] hover:bg-[#f0f4f8] active:scale-[0.97] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40"
+                      >
+                        <span className="font-display text-sm font-black tracking-tight text-[#2a4d69]">
+                          {refItem.acronym}
+                        </span>
+                        <span className="text-xs text-slate-600 line-clamp-1 max-w-[200px] sm:max-w-[260px]">
+                          {refItem.fullName}
+                        </span>
+                        <ChevronRight
+                          aria-hidden="true"
+                          className="h-3.5 w-3.5 shrink-0 text-slate-400 group-hover:text-[#2a4d69] group-hover:translate-x-0.5 transition-all"
+                        />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Modal Bottom Actions Footer */}
@@ -736,14 +1136,15 @@ export default function Directory() {
                 href={correctionUrlFor(currentSelectedAcronym.acronym, currentSelectedAcronym.fullName)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-xs font-bold text-slate-500 hover:text-slate-700 underline underline-offset-2"
+                className="rounded text-sm sm:text-xs font-bold text-slate-600 hover:text-slate-800 underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40"
                 id="modal-report-link"
               >
                 Report a mistake
               </a>
               <button
+                type="button"
                 onClick={() => closeModal()}
-                className="rounded-lg bg-[#2a4d69] px-6 py-2 text-xs font-bold text-white hover:bg-[#1d354b] transition active:scale-[0.96] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 focus-visible:ring-offset-2"
+                className="min-h-[38px] rounded-lg bg-[#2a4d69] px-6 py-2 text-sm sm:text-xs font-bold text-white hover:bg-[#1d354b] transition active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 focus-visible:ring-offset-2"
                 id="modal-close-action-btn"
               >
                 Close

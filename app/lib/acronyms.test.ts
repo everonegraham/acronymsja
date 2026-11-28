@@ -52,6 +52,27 @@ describe("acronymsData integrity", () => {
     }
   });
 
+  it("aliases, when present, is a non-empty array of non-empty trimmed strings", () => {
+    for (const entry of acronymsData) {
+      if (entry.aliases === undefined) continue;
+      expect(Array.isArray(entry.aliases), `${entry.id}.aliases`).toBe(true);
+      expect(entry.aliases.length, `${entry.id}.aliases`).toBeGreaterThan(0);
+      for (const alias of entry.aliases) {
+        expect(typeof alias, `${entry.id}.aliases`).toBe("string");
+        expect(alias.trim(), `${entry.id}.aliases`).toBe(alias);
+        expect(alias.length, `${entry.id}.aliases`).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it("no entry's fullName starts with its own acronym as a standalone word", () => {
+    for (const entry of acronymsData) {
+      const escaped = entry.acronym.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const pattern = new RegExp(`^${escaped}(?:$|[^A-Za-z0-9])`, "i");
+      expect(entry.fullName, `${entry.id}.fullName`).not.toMatch(pattern);
+    }
+  });
+
   it("explains every category to visitors", () => {
     for (const meta of Object.values(CATEGORY_META)) {
       expect(meta.about.length, meta.label).toBeGreaterThan(0);

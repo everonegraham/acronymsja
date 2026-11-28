@@ -83,34 +83,49 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const umamiSrc = process.env.NEXT_PUBLIC_UMAMI_SRC;
+  const umamiWebsiteId = process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID;
+
   return (
     <html
       lang="en-JM"
       className={`${inter.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-[#2a4d69] focus:px-4 focus:py-2.5 focus:text-sm focus:font-bold focus:text-white focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-white"
+        >
+          Skip to content
+        </a>
         <div
           className="min-h-screen bg-[#fcfdfd] text-slate-800 flex flex-col font-sans selection:bg-[#adc2d2]/40 selection:text-[#1a1a1a]"
           id="app-layout-root"
         >
           <Header />
 
-          <main className="flex-1 w-full mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 flex flex-col gap-8">
+          <main
+            id="main-content"
+            className="flex-1 w-full mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 flex flex-col gap-8"
+          >
             {children}
           </main>
 
           {/* Footer Disclaimer */}
           <footer className="w-full border-t border-[#e0e0e0] py-5 mt-auto shrink-0 bg-[#fcfdfd]">
-            <p className="text-[11px] text-slate-500 text-center leading-relaxed px-4 text-pretty">
+            <p className="text-xs text-slate-600 text-center leading-relaxed px-4 text-pretty">
               Disclaimer: The information listed in this acronym directory represents public reference material gathered for educational purposes.
             </p>
-            <p className="mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11px] text-slate-500 px-4" id="footer-meta">
-              <span>Last updated {lastUpdated}</span>
+            <p
+              className="mt-1.5 flex flex-wrap items-center justify-center gap-x-4 gap-y-0.5 text-xs text-slate-600 px-4"
+              id="footer-meta"
+            >
+              <span className="py-1.5">Last updated {lastUpdated}</span>
               <a
                 href={siteConfig.correctionUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="underline underline-offset-2 hover:text-slate-700"
+                className="py-1.5 inline-block underline underline-offset-2 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 focus-visible:rounded"
               >
                 Report a mistake
               </a>
@@ -118,18 +133,20 @@ export default function RootLayout({
                 href={siteConfig.repoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="underline underline-offset-2 hover:text-slate-700"
+                className="py-1.5 inline-block underline underline-offset-2 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 focus-visible:rounded"
               >
                 Source on GitHub
               </a>
             </p>
           </footer>
         </div>
-        <Script
-          src={process.env.NEXT_PUBLIC_UMAMI_SRC}
-          data-website-id={process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID}
-          strategy="afterInteractive"
-        />
+        {umamiSrc && umamiWebsiteId && (
+          <Script
+            src={umamiSrc}
+            data-website-id={umamiWebsiteId}
+            strategy="afterInteractive"
+          />
+        )}
       </body>
     </html>
   );

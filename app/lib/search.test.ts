@@ -40,6 +40,19 @@ describe("matchTier", () => {
   it("returns null for a query with no letters or digits", () => {
     expect(matchTier(entry({}), "(")).toBeNull();
   });
+
+  it("matches aliases across tiers", () => {
+    const e = entry({
+      acronym: "COJ",
+      fullName: "Companies Office of Jamaica",
+      description: "Administers corporate filings.",
+      aliases: ["ORC", "Office of the Registrar of Companies"],
+    });
+    expect(matchTier(e, "ORC")).toBe(0);
+    expect(matchTier(e, "or")).toBe(2);
+    expect(matchTier(e, "companies registrar")).toBe(3);
+    expect(matchTier(e, "orc filings")).toBe(4);
+  });
 });
 
 describe("real directory searches", () => {
@@ -60,6 +73,14 @@ describe("real directory searches", () => {
   it("finds both JCC organisations", () => {
     expect(hits("JCC").filter((a) => a === "JCC")).toHaveLength(2);
   });
+
+  it("finds organisations by their known aliases", () => {
+    expect(hits("GSAT")).toContain("PEP");
+    expect(hits("JNCB")).toContain("NCB");
+    expect(hits("JMMB Group")).toContain("JMMB");
+    expect(hits("HEART Trust")).toContain("HEART/NSTA");
+    expect(hits("CDA")).toContain("CPFSA");
+  });
 });
 
 describe("proposeUrlFor", () => {
@@ -75,6 +96,14 @@ describe("proposeUrlFor", () => {
 
   it("leaves the URL alone for a phrase", () => {
     expect(proposeUrlFor("housing for students", base)).toBe(base);
+  });
+
+  it("prefills Google Forms with usp=pp_url when an entry field is given", () => {
+    const gform = "https://docs.google.com/forms/d/e/1FAIpQLTest/viewform";
+    expect(proposeUrlFor("jis", gform, "entry.12345")).toBe(
+      `${gform}?usp=pp_url&entry.12345=JIS`,
+    );
+    expect(proposeUrlFor("jis", gform, null)).toBe(gform);
   });
 });
 

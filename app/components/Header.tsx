@@ -18,47 +18,56 @@ export default function Header() {
     href === "/" ? pathname === "/" : pathname.startsWith(href);
 
   return (
-    <div className="w-full flex flex-col" id="app-header-container">
-      {/* 1. SIMPLE, PREMIUM TOP NAVBAR */}
+    <header
+      className="w-full sticky top-0 z-30 bg-white/95 backdrop-blur-sm border-b border-slate-200/80"
+      id="app-header-container"
+    >
       <nav
-        className="w-full h-15 bg-white border-b border-slate-200/80 sticky top-0 z-30 flex items-center justify-center"
+        aria-label="Primary"
+        className="w-full max-w-7xl mx-auto h-15 px-4 sm:px-6 lg:px-8 flex items-center justify-between"
         id="top-simple-navbar"
       >
-        <div className="w-full max-w-7xl px-4 sm:px-6 lg:px-8 flex items-center justify-between h-full">
-          {/* Brand Identity / Left stamp */}
-          <Link href="/" className="flex items-center gap-2 sm:gap-3" id="app-branded-link">
+        {/* Brand Identity / Left stamp */}
+        <Link
+          href="/"
+          className="flex items-center gap-2 sm:gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 focus-visible:ring-offset-2"
+          id="app-branded-link"
+        >
           <div
             className="flex h-8.5 w-8.5 items-center justify-center rounded-lg bg-gradient-to-tr from-[#2a4d69] to-[#1a354c] text-white shadow-xs ring-4 ring-[#2a4d69]/5"
             id="app-branded-logo"
           >
-            <Library className="h-4.5 w-4.5 text-[#81b29a]" />
+            <Library className="h-4.5 w-4.5 text-[#81b29a]" aria-hidden="true" />
           </div>
-          <span className="font-sans text-[12px] font-black uppercase tracking-wider text-[#2a4d69] leading-tight max-[359px]:hidden">
+          <span className="font-sans text-[11px] sm:text-xs font-black uppercase tracking-wide sm:tracking-wider text-[#2a4d69] leading-tight max-[369px]:sr-only">
             Acronyms JA
           </span>
         </Link>
 
-        {/* Right side item: Home, About Us links and Propose Button clustered next to each other */}
-        <div className="flex items-center gap-3 sm:gap-6" id="navigation-cluster">
-          {/* Centralized text navigation */}
-          <div className="flex items-center gap-3 sm:gap-5 font-mono text-[11px] font-extrabold uppercase tracking-wide sm:tracking-widest whitespace-nowrap">
-            {NAV.map((tab) => (
-              <Link
-                key={tab.href}
-                href={tab.href}
-                className={`transition active:scale-[0.96] py-2 cursor-pointer ${
-                  isActive(tab.href)
-                    ? "text-[#2a4d69] border-b-2 border-[#2a4d69]"
-                    : "text-slate-500 hover:text-slate-700"
-                }`}
-                id={`nav-tab-${tab.label.split(" ")[0].toLowerCase()}`}
-              >
-                {tab.label}
-              </Link>
-            ))}
+        {/* Right side item: Home, Games, About Us links and Propose Button */}
+        <div className="flex items-center gap-2 sm:gap-5" id="navigation-cluster">
+          <div className="flex items-center gap-1.5 sm:gap-4 font-mono text-xs font-extrabold uppercase tracking-normal sm:tracking-widest whitespace-nowrap">
+            {NAV.map((tab) => {
+              const active = isActive(tab.href);
+              return (
+                <Link
+                  key={tab.href}
+                  href={tab.href}
+                  aria-current={active ? "page" : undefined}
+                  className={`min-h-[44px] inline-flex items-center px-1 text-xs border-b-2 transition active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 focus-visible:rounded ${
+                    active
+                      ? "text-[#2a4d69] border-[#2a4d69]"
+                      : "text-slate-600 border-transparent hover:text-slate-900"
+                  }`}
+                  id={`nav-tab-${tab.label.split(" ")[0].toLowerCase()}`}
+                >
+                  {tab.label}
+                </Link>
+              );
+            })}
           </div>
 
-          <div className="hidden sm:block h-4 w-px bg-slate-200"></div>
+          <div className="hidden sm:block h-4 w-px bg-slate-200" aria-hidden="true" />
 
           {/* Form Trigger Button */}
           <a
@@ -67,15 +76,14 @@ export default function Header() {
             rel="noopener noreferrer"
             aria-label="Propose an acronym"
             title="Propose an acronym"
-            className="rounded-lg bg-[#2a4d69] hover:bg-[#1e3d59] duration-150 transition active:scale-[0.96] text-white font-bold text-[11px] px-2.5 sm:px-3.5 py-2 sm:py-1.5 flex items-center gap-1.5 shadow-xs whitespace-nowrap"
+            className="min-h-[38px] min-w-[38px] sm:min-h-[36px] rounded-lg bg-[#2a4d69] hover:bg-[#1e3d59] duration-150 transition active:scale-[0.96] text-white font-bold text-xs px-2.5 sm:px-3.5 py-2 sm:py-1.5 inline-flex items-center justify-center gap-1.5 shadow-xs whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 focus-visible:ring-offset-2"
             id="propose-acronym-google-form-btn"
           >
-            <PlusCircle className="h-3.5 w-3.5" />
+            <PlusCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span className="hidden sm:inline">Propose Acronym</span>
           </a>
         </div>
-        </div>
       </nav>
-    </div>
+    </header>
   );
 }
