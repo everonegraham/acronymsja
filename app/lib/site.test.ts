@@ -121,4 +121,34 @@ describe("pageMetadata", () => {
       ],
     });
   });
+
+  it("accepts custom Open Graph and Twitter images and alt text", () => {
+    const meta = pageMetadata({
+      title: "Daily Puzzle",
+      description: "One Jamaican acronym a day.",
+      path: "/games/daily",
+      image: "/games/daily/opengraph-image",
+      twitterImage: "/games/daily/twitter-image",
+      imageAlt: "Acronyms JA Daily Puzzle — One Jamaican acronym a day",
+    });
+
+    expect(meta.openGraph).toMatchObject({
+      images: [
+        {
+          url: "/games/daily/opengraph-image",
+          width: 1200,
+          height: 630,
+          alt: "Acronyms JA Daily Puzzle — One Jamaican acronym a day",
+        },
+      ],
+    });
+    expect(meta.twitter).toMatchObject({
+      images: [
+        {
+          url: "/games/daily/twitter-image",
+          alt: "Acronyms JA Daily Puzzle — One Jamaican acronym a day",
+        },
+      ],
+    });
+  });
 });

@@ -6,14 +6,19 @@ import { ArrowLeft } from "lucide-react";
 export default function GamePageShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="w-full">
-      <Link
-        href="/games"
-        className="inline-flex items-center gap-1.5 min-h-[44px] py-2 -my-2 px-1 -ml-1 rounded-md text-sm sm:text-xs font-bold text-slate-600 hover:text-[#2a4d69] transition active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40"
-        id="games-back-btn"
-      >
-        <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-        All games
-      </Link>
+      <div className="w-full max-w-xl mx-auto">
+        <Link
+          href="/games"
+          className="group inline-flex items-center gap-1.5 min-h-[44px] py-2 -my-2 pl-1 pr-2 -ml-1 rounded-md text-sm sm:text-xs font-bold text-slate-600 hover:text-[#2a4d69] transition-[color,transform,scale] duration-150 active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40"
+          id="games-back-btn"
+        >
+          <ArrowLeft
+            className="h-3.5 w-3.5 transition-transform duration-150 group-hover:-translate-x-0.5"
+            aria-hidden="true"
+          />
+          All games
+        </Link>
+      </div>
       <div className="mt-4">{children}</div>
     </div>
   );

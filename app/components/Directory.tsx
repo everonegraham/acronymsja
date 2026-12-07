@@ -8,12 +8,19 @@ import {
   type Acronym,
   type Category,
 } from "../lib/acronyms";
-import { matchTier, missQueryToLog, proposeUrlFor, queryTokens } from "../lib/search";
+import {
+  fuzzySuggestions,
+  matchTier,
+  missQueryToLog,
+  proposeUrlFor,
+  queryTokens,
+} from "../lib/search";
 import { correctionUrlFor, siteConfig } from "../lib/site";
 import {
   ExternalLink,
   Search,
   Check,
+  Copy,
   ArrowUpDown,
   Grid,
   List,
@@ -24,6 +31,7 @@ import {
   AlertCircle,
   Link as LinkIcon,
   ChevronDown,
+  Info,
 } from "lucide-react";
 
 declare global {
@@ -37,6 +45,10 @@ const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 
 const MODAL_FOCUSABLE_SELECTOR =
   'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+// Short uppercase acronym-like aliases eligible for cross-reference detection
+// (e.g. HEART, KSAC, MOAF), skipping multi-word names and normal prose words.
+const SHORT_UPPERCASE_ALIAS_RE = /^[A-Z0-9/&-]{2,8}$/;
 
 function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -131,17 +143,29 @@ function highlightMatch(text: string, query: string): React.ReactNode {
   );
 }
 
-// Cross-fade between the link and check icons instead of swapping them. Both icons
-// stay in the DOM (one absolute-positioned) so the copied/idle change animates on
-// both enter and exit. Values follow the contextual-icon spec: scale 0.25 -> 1,
-// opacity 0 -> 1, blur 4px -> 0, eased with cubic-bezier(0.2, 0, 0, 1).
-function CopyStateIcon({ copied, size }: { copied: boolean; size: string }) {
+// Cross-fade between the idle (link or copy) and check icons instead of swapping
+// them. Both icons stay in the DOM (one absolute-positioned) so the copied/idle
+// change animates on both enter and exit. Values follow the contextual-icon spec:
+// scale 0.25 -> 1, opacity 0 -> 1, blur 4px -> 0, eased with cubic-bezier(0.2, 0, 0, 1).
+function CopyStateIcon({
+  copied,
+  size,
+  icon = "link",
+}: {
+  copied: boolean;
+  size: string;
+  icon?: "link" | "copy";
+}) {
   const base = `absolute ${size} transition-[opacity,scale,filter] duration-300 ease-[cubic-bezier(0.2,0,0,1)]`;
   const shown = "opacity-100 scale-100 blur-0";
   const hidden = "opacity-0 scale-[0.25] blur-[4px]";
   return (
-    <span className={`relative inline-flex ${size} items-center justify-center`}>
-      <LinkIcon className={`${base} ${copied ? hidden : shown}`} />
+    <span aria-hidden="true" className={`relative inline-flex ${size} items-center justify-center shrink-0`}>
+      {icon === "copy" ? (
+        <Copy className={`${base} ${copied ? hidden : shown}`} />
+      ) : (
+        <LinkIcon className={`${base} ${copied ? hidden : shown}`} />
+      )}
       <Check className={`${base} text-emerald-600 ${copied ? shown : hidden}`} />
     </span>
   );
@@ -173,6 +197,9 @@ export default function Directory() {
 
   // Profile Modal visibility
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
+
+  // Compact Category Help disclosure panel toggle
+  const [showCategoryHelp, setShowCategoryHelp] = useState<boolean>(false);
 
   const [toast, setToast] = useState<{ message: string; ok: boolean } | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -364,12 +391,18 @@ export default function Directory() {
 
   // Copy text to the clipboard. Only report success once the browser confirms it:
   // some in-app browsers refuse clipboard access or don't provide it at all.
-  const handleCopyText = async (id: string, text: string, e: React.MouseEvent, toastMsg?: string) => {
+  const handleCopyText = async (
+    id: string,
+    text: string,
+    e: React.MouseEvent,
+    toastMsg?: string,
+    errorMsg = "Couldn't copy the link",
+  ) => {
     e.stopPropagation();
     try {
       await navigator.clipboard.writeText(text);
     } catch {
-      showToast("Couldn't copy the link", false);
+      showToast(errorMsg, false);
       return;
     }
     if (toastMsg) showToast(toastMsg, true);
@@ -386,8 +419,9 @@ export default function Directory() {
     return acronyms.find((a) => a.id === selectedId) || null;
   }, [acronyms, selectedId]);
 
-  // Cross-references: other entries whose exact acronym appears as a whole word
-  // inside the open entry's description (excluding self, deduplicated by id).
+  // Cross-references: other entries whose exact acronym or short uppercase alias
+  // appears as a whole word inside the open entry's description (excluding self,
+  // deduplicated by id).
   const mentionedAcronyms = useMemo(() => {
     if (!currentSelectedAcronym) return [];
     const desc = currentSelectedAcronym.description;
@@ -396,11 +430,20 @@ export default function Directory() {
     for (const other of acronyms) {
       if (other.id === currentSelectedAcronym.id || seen.has(other.id)) continue;
       const upper = other.acronym.toUpperCase();
-      if (upper.length < 2) continue;
-      const upperPattern = new RegExp(`\\b${escapeRegExp(upper)}\\b`);
-      const matched =
-        upperPattern.test(desc) ||
-        (other.acronym !== upper && new RegExp(`\\b${escapeRegExp(other.acronym)}\\b`).test(desc));
+      let matched = false;
+      if (upper.length >= 2) {
+        const upperPattern = new RegExp(`\\b${escapeRegExp(upper)}\\b`);
+        matched =
+          upperPattern.test(desc) ||
+          (other.acronym !== upper && new RegExp(`\\b${escapeRegExp(other.acronym)}\\b`).test(desc));
+      }
+      if (!matched && other.aliases && other.aliases.length > 0) {
+        matched = other.aliases.some(
+          (alias) =>
+            SHORT_UPPERCASE_ALIAS_RE.test(alias) &&
+            new RegExp(`\\b${escapeRegExp(alias)}\\b`).test(desc),
+        );
+      }
       if (matched) {
         seen.add(other.id);
         matches.push(other);
@@ -462,6 +505,21 @@ export default function Directory() {
 
     return result;
   }, [acronyms, searchTerm, sortBy, activeCategories]);
+
+  // Fuzzy "Did you mean?" suggestions when a 3+ character search yields no hits.
+  // Prefers the active category pool when filtered, falling back to the full list
+  // if the active categories have no close matches.
+  const suggestions = useMemo<Acronym[]>(() => {
+    const trimmed = searchTerm.trim();
+    if (filteredAndSortedAcronyms.length > 0 || trimmed.length < 3) return [];
+    const pool =
+      activeCategories.size > 0
+        ? acronyms.filter((a) => activeCategories.has(a.category))
+        : acronyms;
+    const inPool = fuzzySuggestions(pool, trimmed, 4);
+    if (inPool.length > 0 || activeCategories.size === 0) return inPool;
+    return fuzzySuggestions(acronyms, trimmed, 4);
+  }, [acronyms, activeCategories, filteredAndSortedAcronyms.length, searchTerm]);
 
   // Map each starting letter present in the current list to the first matching index.
   const showAlphaJump =
@@ -525,6 +583,26 @@ export default function Directory() {
     window.history.pushState({ acronymModal: true }, "", nextUrl);
   };
 
+  // Apply a "Did you mean?" suggestion and open its detail modal in one click.
+  // Updates the base history entry to the corrected query first so closing the
+  // modal returns to the matching entry instead of the typo's empty state.
+  const handleSelectSuggestion = (item: Acronym) => {
+    const nextCategories =
+      activeCategories.size > 0 && !activeCategories.has(item.category)
+        ? new Set<Category>()
+        : activeCategories;
+    setSearchTerm(item.acronym);
+    if (nextCategories !== activeCategories) {
+      setActiveCategories(nextCategories);
+    }
+    const baseUrl = buildNextUrl({ q: item.acronym, cat: nextCategories, id: null });
+    window.history.replaceState(window.history.state, "", baseUrl);
+    const modalUrl = buildNextUrl({ q: item.acronym, cat: nextCategories, id: item.id });
+    window.history.pushState({ acronymModal: true }, "", modalUrl);
+    setSelectedId(item.id);
+    setIsModalOpen(true);
+  };
+
   // Switch the open modal directly to a cross-referenced entry using replaceState
   // so browser Back still dismisses the modal cleanly in a single step.
   const handleSwitchModalEntry = (id: string) => {
@@ -549,21 +627,21 @@ export default function Directory() {
   return (
     <>
       {/* Search, Filter console */}
-      <div className="rounded-xl border border-[#e0e0e0] bg-white p-5 shadow-xs" id="control-dashboard">
-        <div className="flex flex-col gap-4">
+      <div className="surface-card rounded-2xl p-3.5 sm:p-5" id="control-dashboard">
+        <div className="flex flex-col gap-3 sm:gap-4">
 
           {/* Search Input and sorting settings */}
-          <div className="flex flex-col md:flex-row gap-3.5 items-stretch md:items-center justify-between">
+          <div className="flex flex-col md:flex-row gap-2.5 sm:gap-3.5 items-stretch md:items-center justify-between">
 
             {/* Sleek Search Frame */}
             <div className="relative flex-1">
               <div className="absolute inset-y-0 left-0 flex items-center pl-3.5 pointer-events-none text-slate-500">
-                <Search className="h-4.5 w-4.5" />
+                <Search aria-hidden="true" className="h-4.5 w-4.5" />
               </div>
               <input
                 ref={searchInputRef}
                 type="text"
-                className="w-full pl-10 pr-11 py-3 text-base sm:text-sm bg-[#fdfdfd] rounded-lg border border-[#e0e0e0] text-[#1a1a1a] placeholder:text-slate-500 focus:bg-white focus:ring-2 focus:ring-[#adc2d2]/30 focus:border-[#2a4d69] focus:outline-none transition"
+                className="w-full pl-10 pr-11 py-2.5 sm:py-3 text-base sm:text-sm bg-[#fafbfa] hover:bg-white rounded-lg border border-slate-200/90 text-[#1a1a1a] placeholder:text-slate-500 focus:bg-white focus:ring-2 focus:ring-[#adc2d2]/35 focus:border-[#2a4d69] focus:outline-none transition-[background-color,border-color,box-shadow] duration-150"
                 placeholder="Search acronyms"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
@@ -580,29 +658,30 @@ export default function Directory() {
                 <button
                   type="button"
                   onClick={() => setSearchTerm("")}
-                  className="absolute inset-y-0 right-0 flex min-w-[42px] items-center justify-center rounded-r-lg px-3 text-slate-500 hover:text-slate-700 transition active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40"
+                  className="absolute inset-y-0 right-0 flex min-w-[42px] items-center justify-center rounded-r-lg px-3 text-slate-500 hover:text-slate-700 transition-[color,transform] duration-150 active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40"
                   id="clear-search-btn"
                   aria-label="Clear search"
                 >
-                  <X className="h-4 w-4" />
+                  <X aria-hidden="true" className="h-4 w-4" />
                 </button>
               ) : (
-                <kbd className="pointer-events-none absolute inset-y-0 right-3 my-auto hidden h-5 items-center rounded border border-[#e0e0e0] bg-white px-1.5 font-mono text-[11px] font-semibold text-slate-500 sm:flex">
+                <kbd className="pointer-events-none absolute inset-y-0 right-3 my-auto hidden h-5 items-center rounded border border-slate-200/90 bg-white px-1.5 font-mono text-[11px] font-semibold text-slate-500 sm:flex">
                   /
                 </kbd>
               )}
             </div>
 
             {/* Layout controls & Sorting dropdown */}
-            <div className="flex items-center gap-3 shrink-0">
+            <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
 
               {/* Sort Order */}
-              <div className="relative flex items-center flex-1 min-w-0 md:flex-none text-sm font-semibold text-slate-700 bg-white border border-[#e0e0e0] rounded-lg hover:bg-slate-50 transition focus-within:ring-2 focus-within:ring-[#2a4d69]/25 focus-within:border-[#2a4d69]">
+              <div className="relative flex items-center flex-1 min-w-0 md:flex-none text-sm font-semibold text-slate-700 bg-[#fafbfa] hover:bg-white border border-slate-200/90 rounded-lg transition-[background-color,border-color,box-shadow] duration-150 focus-within:bg-white focus-within:ring-2 focus-within:ring-[#2a4d69]/25 focus-within:border-[#2a4d69]">
                 <div className="pointer-events-none absolute inset-y-0 left-0 pl-3 flex items-center">
-                  <ArrowUpDown className="h-3.5 w-3.5 text-slate-500" />
+                  <ArrowUpDown aria-hidden="true" className="h-3.5 w-3.5 text-slate-500" />
                 </div>
                 <select
-                  className="w-full min-h-[42px] appearance-none bg-transparent border-none py-2 pl-8.5 pr-8 focus:outline-none font-bold cursor-pointer m-0 leading-tight text-base sm:text-sm"
+                  className="w-full min-h-[42px] select-clean appearance-none bg-transparent border-0 outline-none py-2 pl-8.5 pr-8 focus:outline-none font-bold cursor-pointer m-0 leading-tight text-base sm:text-sm"
+                  style={{ WebkitAppearance: "none", appearance: "none", backgroundImage: "none" }}
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value)}
                   id="sort-option-select"
@@ -614,16 +693,16 @@ export default function Directory() {
                   <option value="est-asc" className="font-medium">Sort: Oldest</option>
                 </select>
                 <div className="pointer-events-none absolute inset-y-0 right-0 pr-2.5 flex items-center">
-                  <ChevronDown className="h-4 w-4 text-slate-500" />
+                  <ChevronDown aria-hidden="true" className="h-4 w-4 text-slate-500" />
                 </div>
               </div>
 
               {/* Grid/List Toggle */}
-              <div className="flex bg-[#f5f5f5] rounded-[10px] p-1 shrink-0 border border-[#e0e0e0]/60">
+              <div className="flex bg-[#f5f5f5] rounded-[10px] p-1 shrink-0 border border-slate-200/75">
                 <button
                   type="button"
                   onClick={() => setViewMode("grid")}
-                  className={`min-h-[38px] min-w-[38px] inline-flex items-center justify-center p-2 rounded-md transition active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 ${
+                  className={`min-h-[38px] min-w-[38px] inline-flex items-center justify-center p-2 rounded-md transition-[background-color,color,box-shadow,transform] duration-150 active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 ${
                     viewMode === "grid" ? "bg-white text-slate-800 shadow-2xs" : "text-slate-600 hover:text-slate-800"
                   }`}
                   id="grid-layout-btn"
@@ -631,12 +710,12 @@ export default function Directory() {
                   aria-label="Grid view"
                   aria-pressed={viewMode === "grid"}
                 >
-                  <Grid className="h-4 w-4" />
+                  <Grid aria-hidden="true" className="h-4 w-4" />
                 </button>
                 <button
                   type="button"
                   onClick={() => setViewMode("list")}
-                  className={`min-h-[38px] min-w-[38px] inline-flex items-center justify-center p-2 rounded-md transition active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 ${
+                  className={`min-h-[38px] min-w-[38px] inline-flex items-center justify-center p-2 rounded-md transition-[background-color,color,box-shadow,transform] duration-150 active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 ${
                     viewMode === "list" ? "bg-white text-slate-800 shadow-2xs" : "text-slate-600 hover:text-slate-800"
                   }`}
                   id="list-layout-btn"
@@ -644,7 +723,7 @@ export default function Directory() {
                   aria-label="List view"
                   aria-pressed={viewMode === "list"}
                 >
-                  <List className="h-4 w-4" />
+                  <List aria-hidden="true" className="h-4 w-4" />
                 </button>
               </div>
 
@@ -652,49 +731,63 @@ export default function Directory() {
           </div>
 
           {/* Category filter chips */}
-          <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3.5" id="category-filter-row">
-            <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider font-mono mr-0.5">Filter</span>
-            <button
-              type="button"
-              onClick={() => setActiveCategories(new Set())}
-              className={`min-h-[38px] inline-flex items-center rounded-full px-3.5 py-1.5 text-xs font-bold transition active:scale-[0.97] ring-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 ${
-                activeCategories.size === 0
-                  ? "bg-[#2a4d69] text-white ring-[#2a4d69]"
-                  : "bg-white text-slate-600 ring-slate-200 hover:ring-[#adc2d2] hover:text-slate-800"
-              }`}
-              id="category-chip-all"
-              aria-pressed={activeCategories.size === 0}
-            >
-              All
-            </button>
-            {CATEGORY_ORDER.map((cat) => {
-              const active = activeCategories.has(cat);
-              return (
+          <div className="border-t border-slate-100 pt-3 sm:pt-3.5">
+            <div className="relative">
+              <div
+                className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar sm:flex-wrap pr-6 sm:pr-0 py-0.5 px-0.5 -mx-0.5"
+                id="category-filter-row"
+              >
+                <span className="shrink-0 text-[11px] font-bold text-slate-500 uppercase tracking-wider font-mono mr-0.5">
+                  Filter
+                </span>
                 <button
                   type="button"
-                  key={cat}
-                  onClick={() => toggleCategory(cat)}
-                  className={`min-h-[38px] inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition active:scale-[0.97] ring-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 ${
-                    active
-                      ? CATEGORY_META[cat].badge
+                  onClick={() => setActiveCategories(new Set())}
+                  className={`shrink-0 min-h-[36px] sm:min-h-[38px] inline-flex items-center gap-1.5 rounded-full px-3 sm:px-3.5 py-1.5 text-xs font-bold transition-[background-color,color,box-shadow,transform] duration-150 active:scale-[0.96] ring-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 ${
+                    activeCategories.size === 0
+                      ? "bg-[#2a4d69] text-white ring-[#2a4d69]"
                       : "bg-white text-slate-600 ring-slate-200 hover:ring-[#adc2d2] hover:text-slate-800"
                   }`}
-                  id={`category-chip-${cat}`}
-                  aria-pressed={active}
+                  id="category-chip-all"
+                  aria-pressed={activeCategories.size === 0}
                 >
-                  {CATEGORY_META[cat].label}
-                  <span className="text-[11px] font-mono tabular-nums opacity-80">{categoryCounts[cat]}</span>
+                  All
+                  <span className="text-[11px] font-mono tabular-nums opacity-80">{acronyms.length}</span>
                 </button>
-              );
-            })}
+                {CATEGORY_ORDER.map((cat) => {
+                  const active = activeCategories.has(cat);
+                  return (
+                    <button
+                      type="button"
+                      key={cat}
+                      onClick={() => toggleCategory(cat)}
+                      className={`shrink-0 min-h-[36px] sm:min-h-[38px] inline-flex items-center gap-1.5 rounded-full px-3 sm:px-3.5 py-1.5 text-xs font-bold transition-[background-color,color,box-shadow,transform] duration-150 active:scale-[0.96] ring-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 ${
+                        active
+                          ? CATEGORY_META[cat].badge
+                          : "bg-white text-slate-600 ring-slate-200 hover:ring-[#adc2d2] hover:text-slate-800"
+                      }`}
+                      id={`category-chip-${cat}`}
+                      aria-pressed={active}
+                    >
+                      {CATEGORY_META[cat].label}
+                      <span className="text-[11px] font-mono tabular-nums opacity-80">{categoryCounts[cat]}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-white to-transparent sm:hidden"
+              />
+            </div>
           </div>
 
           {/* Plain-language meaning of each category */}
-          <details className="text-sm text-slate-600" id="category-help">
-            <summary className="cursor-pointer font-bold text-[#2a4d69] hover:text-[#1d354b] rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40">
-              What do these categories mean?
-            </summary>
-            <dl className="mt-2 space-y-1.5 leading-relaxed">
+          {showCategoryHelp && (
+            <dl
+              id="category-help"
+              className="rounded-xl bg-[#f6f7f5] border border-slate-200/75 px-3.5 py-3 text-xs sm:text-sm text-slate-600 space-y-1.5 leading-relaxed"
+            >
               {CATEGORY_ORDER.map((cat) => (
                 <div key={cat}>
                   <dt className="inline font-bold text-slate-700">{CATEGORY_META[cat].label}: </dt>
@@ -702,7 +795,7 @@ export default function Directory() {
                 </div>
               ))}
             </dl>
-          </details>
+          )}
 
         </div>
       </div>
@@ -711,7 +804,7 @@ export default function Directory() {
       <div className="w-full flex flex-col gap-4" id="registry-layout-row">
 
         {/* Quick counters & Registry indicators */}
-        <div className="flex items-center justify-between border-b border-slate-200 pb-3">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 border-b border-slate-200/80 pb-2.5 sm:pb-3">
           <p className="text-sm text-slate-600" aria-live="polite">
             {searchTerm.trim() || activeCategories.size > 0 ? "Showing " : ""}
             <strong className="text-slate-800 tabular-nums">{filteredAndSortedAcronyms.length}</strong>
@@ -719,19 +812,37 @@ export default function Directory() {
             {filteredAndSortedAcronyms.length === 1 ? " acronym" : " acronyms"}
           </p>
 
-          {(searchTerm || activeCategories.size > 0) && (
+          <div className="flex items-center gap-1.5 sm:gap-2 -mr-2">
             <button
               type="button"
-              onClick={() => {
-                setSearchTerm("");
-                setActiveCategories(new Set());
-              }}
-              className="min-h-[36px] inline-flex items-center rounded-md px-2.5 py-1 -mr-2.5 text-sm font-bold text-[#2a4d69] hover:text-[#1d354b] hover:bg-[#f0f4f8] transition active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40"
-              id="clear-all-filters-btn"
+              onClick={() => setShowCategoryHelp((prev) => !prev)}
+              aria-expanded={showCategoryHelp}
+              aria-controls="category-help"
+              id="category-help-btn"
+              className={`min-h-[36px] inline-flex items-center gap-1.5 rounded-md pl-2 pr-2.5 py-1 text-xs font-bold transition-[background-color,color,transform] duration-150 active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 ${
+                showCategoryHelp
+                  ? "bg-[#f0f4f8] text-[#2a4d69]"
+                  : "text-slate-600 hover:bg-[#f0f4f8] hover:text-[#2a4d69]"
+              }`}
             >
-              Clear filters
+              <Info aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+              Category guide
             </button>
-          )}
+
+            {(searchTerm || activeCategories.size > 0) && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchTerm("");
+                  setActiveCategories(new Set());
+                }}
+                className="min-h-[36px] inline-flex items-center rounded-md px-2.5 py-1 text-xs sm:text-sm font-bold text-[#2a4d69] hover:text-[#1d354b] hover:bg-[#f0f4f8] transition-[background-color,color,transform] duration-150 active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40"
+                id="clear-all-filters-btn"
+              >
+                Clear filters
+              </button>
+            )}
+          </div>
         </div>
 
         {/* Compact A–Z Quick-Jump Bar */}
@@ -739,39 +850,45 @@ export default function Directory() {
           <nav
             aria-label="Jump to letter"
             id="alpha-jump-bar"
-            className="w-full overflow-x-auto rounded-xl border border-[#e0e0e0] bg-white px-2 py-1.5 shadow-2xs"
+            className="relative surface-card rounded-xl py-1 px-1.5"
           >
-            <div className="flex items-center gap-0.5 w-max mx-auto">
-              {ALPHABET.map((letter) => {
-                const hasMatch = letterFirstIndex.has(letter);
-                return (
-                  <button
-                    key={letter}
-                    type="button"
-                    disabled={!hasMatch}
-                    onClick={() => handleJumpToLetter(letter)}
-                    aria-label={
-                      hasMatch
-                        ? `Jump to acronyms starting with ${letter}`
-                        : `No acronyms starting with ${letter}`
-                    }
-                    className={`min-h-[38px] min-w-[32px] sm:min-h-[34px] sm:min-w-[28px] lg:min-w-[32px] shrink-0 rounded-md font-mono text-xs font-bold tabular-nums transition ${
-                      hasMatch
-                        ? "text-[#2a4d69] hover:bg-[#f0f4f8] hover:text-[#1d354b] active:scale-[0.94] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40"
-                        : "text-slate-300 cursor-default"
-                    }`}
-                  >
-                    {letter}
-                  </button>
-                );
-              })}
+            <div className="w-full overflow-x-auto no-scrollbar">
+              <div className="flex items-center gap-0.5 w-max mx-auto pr-6 sm:pr-0">
+                {ALPHABET.map((letter) => {
+                  const hasMatch = letterFirstIndex.has(letter);
+                  return (
+                    <button
+                      key={letter}
+                      type="button"
+                      disabled={!hasMatch}
+                      onClick={() => handleJumpToLetter(letter)}
+                      aria-label={
+                        hasMatch
+                          ? `Jump to acronyms starting with ${letter}`
+                          : `No acronyms starting with ${letter}`
+                      }
+                      className={`min-h-[36px] min-w-[32px] sm:min-h-[34px] sm:min-w-[28px] lg:min-w-[32px] shrink-0 rounded-lg font-mono text-xs font-bold tabular-nums transition-[background-color,color,transform] duration-150 ${
+                        hasMatch
+                          ? "text-[#2a4d69] hover:bg-[#f0f4f8] hover:text-[#1d354b] active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40"
+                          : "text-slate-300 cursor-default"
+                      }`}
+                    >
+                      {letter}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-1 right-1 w-8 rounded-r-lg bg-gradient-to-l from-white to-transparent sm:hidden"
+            />
           </nav>
         )}
 
         {filteredAndSortedAcronyms.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-[#adc2d2] bg-white p-12 text-center" id="empty-state-view">
-            <AlertCircle className="mx-auto h-12 w-12 text-slate-500" />
+          <div className="rounded-2xl border border-dashed border-[#adc2d2] bg-white px-6 py-10 sm:p-12 text-center" id="empty-state-view">
+            <AlertCircle aria-hidden="true" className="mx-auto h-12 w-12 text-slate-500" />
             <h3 className="mt-4 text-base font-bold text-slate-800 text-balance">
               {searchTerm.trim() ? <>No results for &ldquo;{searchTerm.trim()}&rdquo;</> : "No Acronyms Found"}
             </h3>
@@ -779,13 +896,40 @@ export default function Directory() {
               Try a different keyword, or clear the search to browse the full list. If an
               acronym is missing, you can propose it for the directory.
             </p>
+            {suggestions.length > 0 && (
+              <div
+                id="did-you-mean-suggestions"
+                className="mt-6 mx-auto max-w-2xl border-t border-slate-100 pt-5"
+              >
+                <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider font-mono">
+                  Did you mean?
+                </p>
+                <div className="mt-2.5 flex flex-wrap items-center justify-center gap-2">
+                  {suggestions.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => handleSelectSuggestion(item)}
+                      className="min-h-[38px] max-w-full inline-flex items-center gap-2 rounded-lg border border-[#adc2d2] bg-[#fcfdfd] px-3 py-1.5 text-left text-sm transition-[background-color,border-color,transform] duration-150 hover:border-[#2a4d69]/60 hover:bg-[#f0f4f8] active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40"
+                    >
+                      <strong className="font-display font-black tracking-tight text-[#2a4d69] shrink-0">
+                        {item.acronym}
+                      </strong>
+                      <span className="min-w-0 truncate text-xs text-slate-600 max-w-[200px] sm:max-w-[260px]">
+                        {item.fullName}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
             <div className="mt-5 flex flex-col sm:flex-row items-center justify-center gap-3">
               {activeCategories.size === 0 && (
                 <a
                   href={proposeUrlFor(searchTerm, siteConfig.proposeUrl, siteConfig.proposeAcronymField)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="min-h-[40px] inline-flex items-center rounded-lg bg-[#2a4d69] px-4 py-2 text-sm font-bold text-white hover:bg-[#1d354b] transition active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 focus-visible:ring-offset-2"
+                  className="min-h-[40px] inline-flex items-center rounded-lg bg-[#2a4d69] px-4 py-2 text-sm font-bold text-white hover:bg-[#1d354b] transition-[background-color,transform] duration-150 active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 focus-visible:ring-offset-2"
                   id="empty-state-propose-link"
                 >
                   Propose this acronym
@@ -797,7 +941,7 @@ export default function Directory() {
                   setSearchTerm("");
                   setActiveCategories(new Set());
                 }}
-                className="min-h-[40px] inline-flex items-center rounded-lg border border-slate-200 px-4 py-2 text-sm font-bold text-slate-700 hover:border-[#adc2d2] hover:bg-slate-50 transition active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40"
+                className="min-h-[40px] inline-flex items-center rounded-lg border border-slate-200 px-4 py-2 text-sm font-bold text-slate-700 hover:border-[#adc2d2] hover:bg-slate-50 transition-[background-color,border-color,transform] duration-150 active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40"
                 id="reset-empty-filters-btn"
               >
                 Show All Acronyms
@@ -809,8 +953,8 @@ export default function Directory() {
             ref={gridRef}
             className={
               viewMode === "grid"
-                ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"
-                : "flex flex-col gap-2"
+                ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"
+                : "flex flex-col gap-2.5"
             }
             id="acronyms-items-container"
           >
@@ -823,10 +967,8 @@ export default function Directory() {
                 return (
                   <div
                     key={item.id}
-                    className={`group relative scroll-mt-20 flex items-center justify-between gap-3 sm:gap-4 px-4 py-3 rounded-xl border transition cursor-pointer has-[[data-card-index]:focus-visible]:ring-2 has-[[data-card-index]:focus-visible]:ring-[#2a4d69]/40 ${
-                      isSelected
-                        ? "bg-[#f0f4f8] border-[#adc2d2] ring-2 ring-[#2a4d69]/10 shadow-xs"
-                        : "bg-white border-[#e0e0e0] hover:border-[#adc2d2] hover:bg-slate-50/50 hover:shadow-xs"
+                    className={`group relative scroll-mt-20 flex items-center justify-between gap-3 sm:gap-4 px-4 py-3 surface-card surface-card-interactive rounded-2xl cursor-pointer has-[[data-card-index]:focus-visible]:ring-2 has-[[data-card-index]:focus-visible]:ring-[#2a4d69]/40 ${
+                      isSelected ? "bg-[#f0f5f7] ring-2 ring-[#2a4d69]/30" : ""
                     }`}
                     id={`acronym-card-${item.id}`}
                   >
@@ -838,7 +980,7 @@ export default function Directory() {
                           aria-label={`View details for ${item.acronym} — ${item.fullName}`}
                           onClick={() => handleSelectCard(item.id)}
                           onKeyDown={(e) => handleCardKeyDown(e, idx)}
-                          className="text-lg sm:text-xl font-black font-display tracking-tight text-slate-900 text-left focus:outline-none after:absolute after:inset-0 after:rounded-xl cursor-pointer"
+                          className="text-lg sm:text-xl font-black font-display tracking-tight text-slate-900 text-left focus:outline-none after:absolute after:inset-0 after:rounded-2xl cursor-pointer"
                         >
                           {highlightMatch(item.acronym, searchTerm)}
                         </button>
@@ -864,7 +1006,7 @@ export default function Directory() {
                         </span>
                         {item.established && (
                           <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-semibold text-slate-600 font-mono tabular-nums inline-flex items-center gap-0.5 whitespace-nowrap">
-                            <Clock className="h-2.5 w-2.5" />
+                            <Clock aria-hidden="true" className="h-2.5 w-2.5" />
                             {item.established}
                           </span>
                         )}
@@ -878,7 +1020,7 @@ export default function Directory() {
                           onClick={(e) => {
                             handleCopyText(item.id, buildShareUrl(item.id), e, "Link copied to clipboard");
                           }}
-                          className="min-h-[38px] min-w-[38px] inline-flex items-center justify-center rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-700 transition active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40"
+                          className="min-h-[38px] min-w-[38px] inline-flex items-center justify-center rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-700 transition-[background-color,color,transform] duration-150 active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40"
                           title="Copy link"
                           aria-label={`Copy link to ${item.acronym}`}
                           id={`copy-btn-${item.id}`}
@@ -888,7 +1030,7 @@ export default function Directory() {
                       </div>
                       <ChevronRight
                         aria-hidden="true"
-                        className="h-4 w-4 text-slate-400 group-hover:text-[#2a4d69] group-hover:translate-x-0.5 transition-all"
+                        className="h-4 w-4 text-slate-400 group-hover:text-[#2a4d69] group-hover:translate-x-0.5 transition-[color,transform] duration-150"
                       />
                     </div>
                   </div>
@@ -898,10 +1040,8 @@ export default function Directory() {
               return (
                 <div
                   key={item.id}
-                  className={`group relative scroll-mt-20 flex flex-col justify-between p-5 rounded-xl border transition cursor-pointer has-[[data-card-index]:focus-visible]:ring-2 has-[[data-card-index]:focus-visible]:ring-[#2a4d69]/40 ${
-                    isSelected
-                      ? "bg-[#f0f4f8] border-[#adc2d2] ring-2 ring-[#2a4d69]/10 shadow-xs"
-                      : "bg-white border-[#e0e0e0] hover:border-[#adc2d2] hover:shadow-xs"
+                  className={`group relative scroll-mt-20 flex flex-col justify-between p-4 sm:p-5 surface-card surface-card-interactive rounded-2xl cursor-pointer has-[[data-card-index]:focus-visible]:ring-2 has-[[data-card-index]:focus-visible]:ring-[#2a4d69]/40 ${
+                    isSelected ? "bg-[#f0f5f7] ring-2 ring-[#2a4d69]/30" : ""
                   }`}
                   id={`acronym-card-${item.id}`}
                 >
@@ -915,7 +1055,7 @@ export default function Directory() {
                           aria-label={`View details for ${item.acronym} — ${item.fullName}`}
                           onClick={() => handleSelectCard(item.id)}
                           onKeyDown={(e) => handleCardKeyDown(e, idx)}
-                          className="text-2xl font-black font-display tracking-tight text-slate-900 text-left focus:outline-none after:absolute after:inset-0 after:rounded-xl cursor-pointer"
+                          className="text-2xl font-black font-display tracking-tight text-slate-900 text-left focus:outline-none after:absolute after:inset-0 after:rounded-2xl cursor-pointer"
                         >
                           {highlightMatch(item.acronym, searchTerm)}
                         </button>
@@ -924,7 +1064,7 @@ export default function Directory() {
                         </span>
                         {item.established && (
                           <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-semibold text-slate-600 font-mono tabular-nums inline-flex items-center gap-0.5">
-                            <Clock className="h-2.5 w-2.5" />
+                            <Clock aria-hidden="true" className="h-2.5 w-2.5" />
                             {item.established}
                           </span>
                         )}
@@ -937,7 +1077,7 @@ export default function Directory() {
                           onClick={(e) => {
                             handleCopyText(item.id, buildShareUrl(item.id), e, "Link copied to clipboard");
                           }}
-                          className="min-h-[38px] min-w-[38px] inline-flex items-center justify-center rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-700 transition active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40"
+                          className="min-h-[38px] min-w-[38px] inline-flex items-center justify-center rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-700 transition-[background-color,color,transform] duration-150 active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40"
                           title="Copy link"
                           aria-label={`Copy link to ${item.acronym}`}
                           id={`copy-btn-${item.id}`}
@@ -968,10 +1108,10 @@ export default function Directory() {
                   </div>
 
                   {/* Card Bottom Indicator decoration */}
-                  <div className="mt-5 flex items-center justify-end pt-3 border-t border-slate-100/75">
-                    <span className="text-xs font-bold text-[#2a4d69] flex items-center gap-0.5 group-hover:translate-x-0.5 transition-transform">
+                  <div className="mt-4 sm:mt-5 flex items-center justify-end pt-3 border-t border-slate-100/80">
+                    <span className="text-xs font-bold text-[#2a4d69] inline-flex items-center gap-0.5 group-hover:translate-x-0.5 transition-transform duration-150">
                       Details
-                      <ChevronRight className="h-3 w-3" />
+                      <ChevronRight aria-hidden="true" className="h-3.5 w-3.5" />
                     </span>
                   </div>
                 </div>
@@ -984,7 +1124,7 @@ export default function Directory() {
       {/* PROFESSIONAL PROFILE INTEGRATED MODAL */}
       {isModalOpen && currentSelectedAcronym && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-fade-in"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs animate-fade-in"
           id="profile-detail-modal"
           onClick={() => closeModal()}
         >
@@ -994,7 +1134,7 @@ export default function Directory() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="profile-modal-title"
-            className="relative w-full max-w-xl bg-white rounded-2xl shadow-2xl overflow-hidden flex flex-col animate-scale-up border border-[#adc2d2]/45 focus:outline-none"
+            className="relative w-full max-w-xl bg-white rounded-2xl shadow-[var(--shadow-modal)] overflow-hidden flex flex-col animate-scale-up focus:outline-none"
             id="profile-modal-content"
             onClick={(e) => e.stopPropagation()}
           >
@@ -1025,7 +1165,30 @@ export default function Directory() {
                     </p>
                   )}
                 </div>
-                <div className="flex items-center gap-1 shrink-0 -mt-1 -mr-1">
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    id="modal-copy-text-btn"
+                    onClick={(e) => {
+                      handleCopyText(
+                        `text-${currentSelectedAcronym.id}`,
+                        `${currentSelectedAcronym.acronym} — ${currentSelectedAcronym.fullName}`,
+                        e,
+                        "Copied full name to clipboard",
+                        "Couldn't copy full name",
+                      );
+                    }}
+                    className="h-9 w-9 sm:w-auto sm:pl-2.5 sm:pr-3 inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200/90 bg-white text-xs font-bold text-slate-700 hover:border-[#adc2d2] hover:bg-slate-50 hover:text-[#2a4d69] transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40"
+                    title="Copy acronym and full name"
+                    aria-label={`Copy ${currentSelectedAcronym.acronym} full name`}
+                  >
+                    <CopyStateIcon
+                      copied={!!copiedStates[`text-${currentSelectedAcronym.id}`]}
+                      size="h-4 w-4"
+                      icon="copy"
+                    />
+                    <span className="hidden sm:inline">Copy text</span>
+                  </button>
                   <button
                     type="button"
                     onClick={(e) => {
@@ -1036,23 +1199,23 @@ export default function Directory() {
                         "Link copied to clipboard",
                       );
                     }}
-                    className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-700 transition active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40"
+                    className="h-9 w-9 inline-flex items-center justify-center rounded-lg border border-slate-200/90 bg-white text-slate-600 hover:border-[#adc2d2] hover:bg-slate-50 hover:text-[#2a4d69] transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40"
                     title="Copy link"
                     aria-label={`Copy link to ${currentSelectedAcronym.acronym}`}
                   >
                     <CopyStateIcon
                       copied={!!copiedStates[`share-${currentSelectedAcronym.id}`]}
-                      size="h-5 w-5"
+                      size="h-4 w-4"
                     />
                   </button>
                   <button
                     type="button"
                     onClick={() => closeModal()}
-                    className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-700 transition active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40"
+                    className="h-9 w-9 inline-flex items-center justify-center rounded-lg border border-slate-200/90 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40"
                     id="close-modal-x-btn"
                     aria-label="Close"
                   >
-                    <X className="h-5 w-5" />
+                    <X aria-hidden="true" className="h-4 w-4" />
                   </button>
                 </div>
               </div>
@@ -1061,7 +1224,7 @@ export default function Directory() {
                 <div>
                   <span className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">Established</span>
                   <span className="mt-1.5 inline-flex items-center gap-1 text-sm font-semibold text-slate-700 tabular-nums">
-                    <Calendar className="h-3.5 w-3.5 text-[#2a4d69] shrink-0" />
+                    <Calendar aria-hidden="true" className="h-3.5 w-3.5 text-[#2a4d69] shrink-0" />
                     {currentSelectedAcronym.established || "N/A"}
                   </span>
                 </div>
@@ -1071,7 +1234,7 @@ export default function Directory() {
                     type="button"
                     onClick={() => handleFilterByCategoryFromModal(currentSelectedAcronym.category)}
                     title={`Filter directory by ${CATEGORY_META[currentSelectedAcronym.category].label}`}
-                    className={`mt-1 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold ring-1 transition hover:opacity-85 active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 focus-visible:ring-offset-1 ${CATEGORY_META[currentSelectedAcronym.category].badge}`}
+                    className={`mt-1 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold ring-1 transition-[opacity,transform] duration-150 hover:opacity-85 active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 focus-visible:ring-offset-1 ${CATEGORY_META[currentSelectedAcronym.category].badge}`}
                   >
                     {CATEGORY_META[currentSelectedAcronym.category].label}
                     <ChevronRight aria-hidden="true" className="h-3 w-3 opacity-75" />
@@ -1090,11 +1253,11 @@ export default function Directory() {
                     href={currentSelectedAcronym.website}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-3 inline-flex items-center gap-1.5 rounded-md text-sm font-bold text-[#2a4d69] hover:text-[#1d354b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40"
+                    className="mt-3 inline-flex items-center gap-1.5 rounded-md text-sm font-bold text-[#2a4d69] hover:text-[#1d354b] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40"
                     id="modal-website-link"
                   >
                     Official website
-                    <ExternalLink className="h-3.5 w-3.5" />
+                    <ExternalLink aria-hidden="true" className="h-3.5 w-3.5" />
                   </a>
                 )}
               </div>
@@ -1111,7 +1274,7 @@ export default function Directory() {
                         key={refItem.id}
                         type="button"
                         onClick={() => handleSwitchModalEntry(refItem.id)}
-                        className="group inline-flex min-h-[38px] items-center gap-2 rounded-lg border border-[#e0e0e0] bg-[#fcfdfd] px-3 py-1.5 text-left transition hover:border-[#adc2d2] hover:bg-[#f0f4f8] active:scale-[0.97] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40"
+                        className="group inline-flex min-h-[38px] items-center gap-2 rounded-lg border border-slate-200/90 bg-[#fcfdfd] px-3 py-1.5 text-left transition-[background-color,border-color,transform] duration-150 hover:border-[#adc2d2] hover:bg-[#f0f4f8] active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40"
                       >
                         <span className="font-display text-sm font-black tracking-tight text-[#2a4d69]">
                           {refItem.acronym}
@@ -1121,7 +1284,7 @@ export default function Directory() {
                         </span>
                         <ChevronRight
                           aria-hidden="true"
-                          className="h-3.5 w-3.5 shrink-0 text-slate-400 group-hover:text-[#2a4d69] group-hover:translate-x-0.5 transition-all"
+                          className="h-3.5 w-3.5 shrink-0 text-slate-400 group-hover:text-[#2a4d69] group-hover:translate-x-0.5 transition-[color,transform] duration-150"
                         />
                       </button>
                     ))}
@@ -1131,12 +1294,12 @@ export default function Directory() {
             </div>
 
             {/* Modal Bottom Actions Footer */}
-            <div className="bg-slate-50 border-t border-slate-100 px-6 py-4 flex items-center justify-between gap-4 shrink-0">
+            <div className="bg-[#f6f7f5] border-t border-slate-200/75 px-6 py-4 flex items-center justify-between gap-4 shrink-0">
               <a
                 href={correctionUrlFor(currentSelectedAcronym.acronym, currentSelectedAcronym.fullName)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded text-sm sm:text-xs font-bold text-slate-600 hover:text-slate-800 underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40"
+                className="rounded text-sm sm:text-xs font-bold text-slate-600 hover:text-slate-800 underline underline-offset-2 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40"
                 id="modal-report-link"
               >
                 Report a mistake
@@ -1144,7 +1307,7 @@ export default function Directory() {
               <button
                 type="button"
                 onClick={() => closeModal()}
-                className="min-h-[38px] rounded-lg bg-[#2a4d69] px-6 py-2 text-sm sm:text-xs font-bold text-white hover:bg-[#1d354b] transition active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 focus-visible:ring-offset-2"
+                className="min-h-[38px] rounded-lg bg-[#2a4d69] px-6 py-2 text-sm sm:text-xs font-bold text-white hover:bg-[#1d354b] transition-[background-color,transform] duration-150 active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 focus-visible:ring-offset-2"
                 id="modal-close-action-btn"
               >
                 Close
@@ -1161,9 +1324,9 @@ export default function Directory() {
           className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white px-6 py-3 rounded-full shadow-lg text-sm font-medium flex items-center gap-2 animate-fade-in-up"
         >
           {toast.ok ? (
-            <Check className="h-4 w-4 text-emerald-400" />
+            <Check aria-hidden="true" className="h-4 w-4 text-emerald-400" />
           ) : (
-            <AlertCircle className="h-4 w-4 text-amber-400" />
+            <AlertCircle aria-hidden="true" className="h-4 w-4 text-amber-400" />
           )}
           {toast.message}
         </div>

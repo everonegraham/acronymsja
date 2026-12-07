@@ -92,4 +92,64 @@ describe("acronymsData integrity", () => {
     );
     expect(factualAcronyms.length).toBeGreaterThan(0);
   });
+
+  it("uses consistent Jamaican/British English spellings in descriptions", () => {
+    const usSpelling =
+      /\b(?:organizations?|organizes?|organized|organizing|programs?|labor|centers?|analyzes?|analyzed|analyzing|mobilizes?|mobilized|mobilizing|standardization|formalization|utilization|monetization|emphasizes?|emphasized|emphasizing|defense)\b/i;
+    for (const entry of acronymsData) {
+      expect(entry.description, `${entry.id}.description`).not.toMatch(usSpelling);
+    }
+  });
+
+  it("includes the expanded everyday Jamaican directory without self-spoiling descriptions", () => {
+    expect(acronymsData.length).toBeGreaterThanOrEqual(164);
+    const addedIds = [
+      "miic",
+      "megjc",
+      "mafm",
+      "jis",
+      "eoj",
+      "ecj",
+      "ksamc",
+      "dpp",
+      "dcs",
+      "ta",
+      "exim",
+      "bglc",
+      "jdic",
+      "oca",
+      "kph",
+      "serha",
+      "nerha",
+      "srha",
+      "wrha",
+      "cxc",
+      "csec",
+      "cape",
+      "case",
+      "ucc",
+      "issa",
+      "bitu",
+      "nwu",
+      "jctu",
+      "naj",
+      "maj",
+      "jgra",
+      "caricom",
+      "csme",
+      "ccj",
+    ];
+    const byId = new Map(acronymsData.map((a) => [a.id, a]));
+    for (const id of addedIds) {
+      const entry = byId.get(id);
+      expect(entry, `missing entry ${id}`).toBeDefined();
+      const escaped = entry!.acronym.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      expect(entry!.description, `${id} spoils acronym`).not.toMatch(
+        new RegExp(`\\b${escaped}\\b`),
+      );
+      expect(entry!.description.toLowerCase(), `${id} spoils fullName`).not.toContain(
+        entry!.fullName.toLowerCase(),
+      );
+    }
+  });
 });

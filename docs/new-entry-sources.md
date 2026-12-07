@@ -24,3 +24,44 @@ Where each entry's description and year came from. A blank year means sources di
 | JHTA | 1961 | https://jhta.org/about-us/ | Founded on November 1, 1961 |
 | JFLL |  | https://jis.gov.jm/heart-nta-better-positioned-to-drive-human-capital-development/ | the merger of the entity with the Jamaican Foundation for Lifelong Learning (JFLL), National Youth Service (NYS) and the Apprenticeship Board |
 | SARA | 2014 | https://www.jamaicatax.gov.jm/corporate-profile | TAJ subsequently became a Semi-Autonomous Revenue Authority (SARA), effective November 3, 2014 |
+
+## Entries added on 2026-12-07
+
+Official domains and primary sources recorded for the 34 entries added in this batch. A blank year means no single uncontested founding year was recorded.
+
+| Acronym | Year | Source |
+|---|---|---|
+| MIIC | 2001 | https://www.miic.gov.jm/ |
+| MEGJC | 2016 | Government of Jamaica — Ministry of Economic Growth and Job Creation |
+| MAFM |  | https://www.moa.gov.jm/ |
+| JIS | 1956 | https://jis.gov.jm/ |
+| EOJ | 1943 | Electoral Office of Jamaica / Electoral Commission of Jamaica |
+| ECJ | 2006 | Electoral Commission of Jamaica |
+| KSAMC | 1923 | Kingston and St. Andrew Municipal Corporation |
+| DPP | 1962 | https://www.dpp.gov.jm/ |
+| DCS | 1975 | https://www.dcs.gov.jm/ |
+| TA | 1987 | https://www.ta.org.jm/ |
+| EXIM | 1986 | https://eximbankja.com/ |
+| BGLC | 1975 | https://www.bglc.gov.jm/ |
+| JDIC | 1998 | https://www.jdic.org/ |
+| OCA | 2006 | https://www.oca.gov.jm/ |
+| KPH | 1776 | South-East Regional Health Authority (https://serha.gov.jm/) |
+| SERHA | 1997 | https://serha.gov.jm/ |
+| NERHA | 1997 | https://www.nerha.gov.jm/ |
+| SRHA | 1997 | https://www.srha.gov.jm/ |
+| WRHA | 1997 | https://www.wrha.gov.jm/ |
+| CXC | 1972 | https://www.cxc.org/ |
+| CSEC |  | https://www.cxc.org/ |
+| CAPE |  | https://www.cxc.org/ |
+| CASE | 1995 | https://case.edu.jm/ |
+| UCC | 2004 | https://www.ucc.edu.jm/ |
+| ISSA | 1910 | https://issasports.com/ |
+| BITU | 1938 | https://www.bitujamaica.org/ |
+| NWU | 1952 | https://www.nationalworkersunion.org/ |
+| JCTU | 1994 | Jamaica Confederation of Trade Unions |
+| NAJ | 1946 | https://najtrevennion.org/ |
+| MAJ | 1965 | https://www.majdoctors.com/ |
+| JGRA | 1951 | Jamaica Gasolene Retailers Association |
+| CARICOM | 1973 | https://caricom.org/ |
+| CSME |  | https://caricom.org/ |
+| CCJ | 2001 | https://ccj.org/ |

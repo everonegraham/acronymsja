@@ -138,9 +138,14 @@ export function pageMetadata(input: {
   title: string;
   description: string;
   path: string;
+  image?: string;
+  twitterImage?: string;
+  imageAlt?: string;
 }): Metadata {
   const fullTitle = `${input.title} · ${siteConfig.name}`;
-  const imageAlt = `${siteConfig.name} — ${siteConfig.tagline}`;
+  const image = input.image ?? "/opengraph-image";
+  const twitterImage = input.twitterImage ?? "/twitter-image";
+  const imageAlt = input.imageAlt ?? `${siteConfig.name} — ${siteConfig.tagline}`;
   return {
     title: input.title,
     description: input.description,
@@ -154,7 +159,7 @@ export function pageMetadata(input: {
       description: input.description,
       images: [
         {
-          url: "/opengraph-image",
+          url: image,
           width: 1200,
           height: 630,
           alt: imageAlt,
@@ -167,7 +172,7 @@ export function pageMetadata(input: {
       description: input.description,
       images: [
         {
-          url: "/twitter-image",
+          url: twitterImage,
           alt: imageAlt,
         },
       ],

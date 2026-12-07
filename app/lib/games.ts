@@ -9,6 +9,7 @@ export interface QuizOption {
 }
 
 export interface QuizQuestion {
+  id: string;
   acronym: string;
   fullName: string;
   description: string;
@@ -274,11 +275,22 @@ function lookalikeDistractors(target: Acronym, pool: Acronym[], n: number): stri
 // Build a fresh quiz round: pick up to `count` distinct acronyms as targets,
 // and for each assemble four options — the real answer plus three same-acronym
 // distractors (generated where possible, real lookalikes otherwise) — shuffled
-// so the answer isn't always first.
-export function buildQuizRound(pool: Acronym[], count: number): QuizQuestion[] {
+// so the answer isn't always first. Pass a broader `vocabPool` when `pool` is
+// category-filtered so distractor vocabulary stays rich.
+export function buildQuizRound(
+  pool: Acronym[],
+  count: number,
+  vocabPool: Acronym[] = pool,
+): QuizQuestion[] {
   const targets = pickDistinctTargets(pool, count);
   if (targets.length === 0) return [];
-  const index = buildPoolIndex(pool);
+  const distractorPool =
+    vocabPool === pool || vocabPool.length === 0
+      ? pool
+      : Array.from(
+          new Map([...vocabPool, ...pool].map((entry) => [entry.id, entry])).values(),
+        );
+  const index = buildPoolIndex(distractorPool);
 
   return targets.map((target) => {
     const need = OPTIONS_PER_QUESTION - 1;
@@ -289,7 +301,7 @@ export function buildQuizRound(pool: Acronym[], count: number): QuizQuestion[] {
     // lookalikes — deduping by normalized name so options never repeat.
     for (const name of [
       ...generateDistractors(target, index, need),
-      ...lookalikeDistractors(target, pool, need * 2),
+      ...lookalikeDistractors(target, distractorPool, need * 2),
     ]) {
       if (distractors.length >= need) break;
       const key = wordKey(splitWords(name));
@@ -304,6 +316,7 @@ export function buildQuizRound(pool: Acronym[], count: number): QuizQuestion[] {
     ]);
 
     return {
+      id: target.id,
       acronym: target.acronym,
       fullName: target.fullName,
       description: target.description,

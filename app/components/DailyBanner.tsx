@@ -54,7 +54,11 @@ function useDailySummary(): DailySummary | null {
   return summary;
 }
 
-export function DailyStatusBadge() {
+interface DailyStatusBadgeProps {
+  variant?: "light" | "dark";
+}
+
+export function DailyStatusBadge({ variant = "light" }: DailyStatusBadgeProps) {
   const summary = useDailySummary();
 
   if (!summary) return null;
@@ -65,21 +69,41 @@ export function DailyStatusBadge() {
 
   if (!showSolved && !showPlayed && !showStreak) return null;
 
+  const isDark = variant === "dark";
+
   return (
     <span className="inline-flex flex-wrap items-center gap-1.5">
       {showSolved && (
-        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-800 ring-1 ring-emerald-600/20">
+        <span
+          className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold ring-1 ${
+            isDark
+              ? "bg-[#81b29a]/25 text-[#e6f5ed] ring-[#81b29a]/45"
+              : "bg-[#eef5f1] text-[#245a44] ring-[#81b29a]/40"
+          }`}
+        >
           <Check className="h-3 w-3" aria-hidden="true" />
           Solved today
         </span>
       )}
       {showPlayed && (
-        <span className="inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-700 ring-1 ring-slate-300">
+        <span
+          className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-bold ring-1 ${
+            isDark
+              ? "bg-white/15 text-white ring-white/25"
+              : "bg-slate-100 text-slate-700 ring-slate-300"
+          }`}
+        >
           Played today
         </span>
       )}
       {showStreak && (
-        <span className="inline-flex items-center rounded-full bg-[#2a4d69]/10 px-2 py-0.5 text-[11px] font-bold text-[#2a4d69] tabular-nums">
+        <span
+          className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums ${
+            isDark
+              ? "bg-white/15 text-white ring-1 ring-white/25"
+              : "bg-[#2a4d69]/10 text-[#2a4d69]"
+          }`}
+        >
           {summary.streak}-day streak
         </span>
       )}
@@ -112,14 +136,14 @@ export default function DailyBanner() {
     <Link
       href="/games/daily"
       id="home-daily-banner"
-      className="group inline-flex w-full sm:w-auto min-h-[44px] items-center justify-between sm:justify-start gap-3 rounded-xl border border-[#e0e0e0] bg-white px-3.5 py-2.5 text-left shadow-xs transition hover:border-[#adc2d2] hover:bg-[#f8fafc] active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40"
+      className="surface-card surface-card-interactive group inline-flex w-full sm:w-auto min-h-[44px] items-center justify-between sm:justify-start gap-3 rounded-xl px-3.5 py-2.5 sm:px-4 sm:py-3 ring-1 ring-[#2a4d69]/10 shadow-[var(--shadow-card)] pointer-fine:hover:shadow-[var(--shadow-card-hover)] text-left transition-[transform,translate,scale,box-shadow,background-color] duration-150 ease-[var(--ease-ui)] active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40"
     >
       <span className="flex items-center gap-2.5 min-w-0">
         <span
-          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors ${
+          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg shadow-xs transition-[background-color,color] duration-150 ${
             solved
-              ? "bg-emerald-50 text-emerald-700"
-              : "bg-[#2a4d69]/10 text-[#2a4d69]"
+              ? "bg-[#eef5f1] text-[#245a44] ring-1 ring-[#81b29a]/40"
+              : "bg-gradient-to-tr from-[#2a4d69] to-[#1a354c] text-[#81b29a]"
           }`}
         >
           {solved ? (
@@ -129,7 +153,7 @@ export default function DailyBanner() {
           )}
         </span>
         <span className="flex flex-col min-w-0">
-          <span className="text-xs font-bold text-slate-900 leading-tight">
+          <span className="font-display text-xs font-bold tracking-tight text-slate-900 leading-tight">
             Daily Puzzle
           </span>
           <span className="text-xs text-slate-600 leading-snug tabular-nums text-pretty">
@@ -138,7 +162,7 @@ export default function DailyBanner() {
         </span>
       </span>
       <ChevronRight
-        className="h-4 w-4 shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-[#2a4d69]"
+        className="h-4 w-4 -mr-0.5 shrink-0 text-slate-400 transition-[transform,translate,color] duration-150 ease-[var(--ease-ui)] group-hover:translate-x-0.5 group-hover:text-[#2a4d69]"
         aria-hidden="true"
       />
     </Link>

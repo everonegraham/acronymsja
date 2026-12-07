@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, Space_Grotesk, JetBrains_Mono } from "next/font/google";
 import Script from "next/script";
 import { siteConfig } from "./lib/site";
@@ -27,6 +27,10 @@ const lastUpdated = new Intl.DateTimeFormat("en-GB", {
   year: "numeric",
   timeZone: "America/Jamaica",
 }).format(new Date());
+
+export const viewport: Viewport = {
+  themeColor: "#2a4d69",
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
@@ -91,6 +95,14 @@ export default function RootLayout({
       lang="en-JM"
       className={`${inter.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
+      <head>
+        <link
+          rel="search"
+          type="application/opensearchdescription+xml"
+          title={siteConfig.name}
+          href="/opensearch.xml"
+        />
+      </head>
       <body className="min-h-full flex flex-col">
         <a
           href="#main-content"
@@ -99,20 +111,20 @@ export default function RootLayout({
           Skip to content
         </a>
         <div
-          className="min-h-screen bg-[#fcfdfd] text-slate-800 flex flex-col font-sans selection:bg-[#adc2d2]/40 selection:text-[#1a1a1a]"
+          className="min-h-screen bg-[#f6f7f5] text-slate-800 flex flex-col font-sans selection:bg-[#adc2d2]/40 selection:text-[#1a1a1a]"
           id="app-layout-root"
         >
           <Header />
 
           <main
             id="main-content"
-            className="flex-1 w-full mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 flex flex-col gap-8"
+            className="flex-1 w-full mx-auto max-w-7xl px-4 py-5 sm:px-6 sm:py-8 lg:px-8 flex flex-col gap-5 sm:gap-7"
           >
             {children}
           </main>
 
           {/* Footer Disclaimer */}
-          <footer className="w-full border-t border-[#e0e0e0] py-5 mt-auto shrink-0 bg-[#fcfdfd]">
+          <footer className="w-full border-t border-slate-900/[0.08] py-5 mt-auto shrink-0 bg-[#f6f7f5]">
             <p className="text-xs text-slate-600 text-center leading-relaxed px-4 text-pretty">
               Disclaimer: The information listed in this acronym directory represents public reference material gathered for educational purposes.
             </p>
@@ -125,7 +137,7 @@ export default function RootLayout({
                 href={siteConfig.correctionUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="py-1.5 inline-block underline underline-offset-2 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 focus-visible:rounded"
+                className="py-1.5 inline-block underline underline-offset-2 hover:text-slate-900 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 focus-visible:rounded"
               >
                 Report a mistake
               </a>
@@ -133,7 +145,7 @@ export default function RootLayout({
                 href={siteConfig.repoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="py-1.5 inline-block underline underline-offset-2 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 focus-visible:rounded"
+                className="py-1.5 inline-block underline underline-offset-2 hover:text-slate-900 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 focus-visible:rounded"
               >
                 Source on GitHub
               </a>

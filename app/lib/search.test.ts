@@ -1,6 +1,12 @@
 import { describe, it, expect } from "vitest";
 import { acronymsData, type Acronym } from "./acronyms";
-import { matchTier, missQueryToLog, proposeUrlFor, queryTokens } from "./search";
+import {
+  fuzzySuggestions,
+  matchTier,
+  missQueryToLog,
+  proposeUrlFor,
+  queryTokens,
+} from "./search";
 
 const entry = (over: Partial<Acronym>): Acronym => ({
   id: "x",
@@ -80,6 +86,72 @@ describe("real directory searches", () => {
     expect(hits("JMMB Group")).toContain("JMMB");
     expect(hits("HEART Trust")).toContain("HEART/NSTA");
     expect(hits("CDA")).toContain("CPFSA");
+  });
+
+  it("finds newly added everyday Jamaican entries and their aliases", () => {
+    expect(hits("JIS")).toContain("JIS");
+    expect(hits("KSAMC")).toContain("KSAMC");
+    expect(hits("MOAF")).toContain("MAFM");
+    expect(hits("Champs")).toContain("ISSA");
+    expect(hits("KSAC")).toContain("KSAMC");
+  });
+});
+
+describe("fuzzySuggestions", () => {
+  const suggest = (query: string, limit?: number) =>
+    fuzzySuggestions(acronymsData, query, limit).map((a) => a.acronym);
+
+  it("suggests close acronym typos including missing letters and adjacent swaps", () => {
+    expect(suggest("INDCOM")).toContain("INDECOM");
+    expect(suggest("ODPM")).toContain("ODPEM");
+    expect(suggest("STTAIN")).toContain("STATIN");
+    expect(suggest("NTH")).toContain("NHT");
+  });
+
+  it("suggests entries for single-word typos in full names", () => {
+    expect(suggest("housng")).toContain("NHT");
+    expect(suggest("constablary")).toContain("JCF");
+  });
+
+  it("returns empty results for short queries, gibberish, and zero limit", () => {
+    expect(suggest("a")).toEqual([]);
+    expect(suggest("xy")).toEqual([]);
+    expect(suggest("zzzzzzzz")).toEqual([]);
+    expect(suggest("INDCOM", 0)).toEqual([]);
+  });
+
+  it("excludes entries that already match normally", () => {
+    expect(suggest("NHT")).not.toContain("NHT");
+    expect(suggest("STATIN")).not.toContain("STATIN");
+  });
+
+  it("ranks acronym and alias typos ahead of full-name word typos and honours limit", () => {
+    const sample: Acronym[] = [
+      entry({
+        id: "word_hit",
+        acronym: "XYZ",
+        fullName: "Alpha Housing Board",
+        description: "Test.",
+      }),
+      entry({
+        id: "acro_hit",
+        acronym: "HOUSGN",
+        fullName: "Something Unrelated",
+        description: "Test.",
+      }),
+      entry({
+        id: "alias_hit",
+        acronym: "ZZZ",
+        fullName: "Unrelated Name",
+        aliases: ["HOUSING"],
+        description: "Test.",
+      }),
+    ];
+    const ranked = fuzzySuggestions(sample, "housng", 2).map((a) => a.id);
+    expect(ranked).toHaveLength(2);
+    // Both acronym/alias matches (kind 0, distance 1) rank ahead of fullName word hit (kind 1),
+    // and tie-break by shortest length delta / alphabetical acronym.
+    expect(ranked).toEqual(["acro_hit", "alias_hit"]);
   });
 });
 

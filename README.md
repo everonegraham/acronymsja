@@ -41,6 +41,12 @@ npm run build      # Production static build
 | `NEXT_PUBLIC_UMAMI_SRC` | Optional Umami analytics script URL |
 | `NEXT_PUBLIC_UMAMI_WEBSITE_ID` | Optional Umami website ID |
 
+## Open data & browser search
+
+- [`/api/acronyms.json`](app/api/acronyms.json/route.ts) — statically generated JSON export of the full acronym directory with CORS enabled for reuse with attribution
+- [`/manifest.webmanifest`](app/manifest.ts) — web app manifest for installing Acronyms JA as a standalone app
+- [`/opensearch.xml`](public/opensearch.xml) — OpenSearch descriptor so browsers can add Acronyms JA as an address-bar search engine
+
 ## Contributing data
 
 Entries live in [`app/lib/acronyms.json`](app/lib/acronyms.json) and are validated by [`app/lib/acronyms.test.ts`](app/lib/acronyms.test.ts). To propose a new acronym or report an error, open an issue using the templates in `.github/ISSUE_TEMPLATE/`.

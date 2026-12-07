@@ -72,6 +72,7 @@ describe("buildQuizRound", () => {
     expect(questions).toHaveLength(distinctAcronymCount);
 
     for (const q of questions) {
+      expect(q.id, q.acronym).toBeTruthy();
       expect(q.options, q.acronym).toHaveLength(4);
       const correctOptions = q.options.filter((o) => o.correct);
       expect(correctOptions, q.acronym).toHaveLength(1);
@@ -81,6 +82,40 @@ describe("buildQuizRound", () => {
       expect(new Set(labels).size, q.acronym).toBe(4);
       const keys = q.options.map((o) => o.key);
       expect(new Set(keys).size, q.acronym).toBe(4);
+    }
+  });
+
+  it("sets QuizQuestion.id from the matching target entry", () => {
+    const byId = new Map(factualAcronyms.map((a) => [a.id, a]));
+    const questions = buildQuizRound(factualAcronyms, factualAcronyms.length);
+    for (const q of questions) {
+      const entry = byId.get(q.id);
+      expect(entry, q.id).toBeDefined();
+      expect(entry!.acronym).toBe(q.acronym);
+      expect(entry!.fullName).toBe(q.fullName);
+    }
+  });
+
+  it("supports category-filtered rounds with a full vocabPool and scales small pools", () => {
+    const privatePool = factualAcronyms.filter((a) => a.category === "private");
+    const privateIds = new Set(privatePool.map((a) => a.id));
+    const round = buildQuizRound(privatePool, 10, factualAcronyms);
+    expect(round).toHaveLength(Math.min(10, privatePool.length));
+    for (const q of round) {
+      expect(privateIds.has(q.id), q.id).toBe(true);
+      expect(q.options, q.acronym).toHaveLength(4);
+      expect(q.options.filter((o) => o.correct)).toHaveLength(1);
+    }
+
+    // Even a tiny filtered subset (smaller than ROUND_LENGTH) scales to its unique size
+    // and still produces 4 distinct options using vocabPool.
+    const tinySubset = privatePool.slice(0, 3);
+    const tinyRound = buildQuizRound(tinySubset, 10, factualAcronyms);
+    expect(tinyRound).toHaveLength(3);
+    for (const q of tinyRound) {
+      expect(tinySubset.some((a) => a.id === q.id)).toBe(true);
+      expect(q.options, q.acronym).toHaveLength(4);
+      expect(new Set(q.options.map((o) => o.label)).size).toBe(4);
     }
   });
 
@@ -215,5 +250,15 @@ describe("buildGuessRound", () => {
     expect(jca).toBeDefined();
     expect(jca!.blanks).toHaveLength(1);
     expect([0, 1, 2]).toContain(jca!.blanks[0]);
+  });
+
+  it("scales cleanly when passed a smaller category-filtered subset", () => {
+    const privateSubset = factualAcronyms.filter((a) => a.category === "private").slice(0, 4);
+    const round = buildGuessRound(privateSubset, 10);
+    expect(round).toHaveLength(4);
+    for (const { entry, blanks } of round) {
+      expect(entry.category).toBe("private");
+      expect(blanks.length).toBeGreaterThanOrEqual(1);
+    }
   });
 });

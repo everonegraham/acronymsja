@@ -28,6 +28,30 @@ export function dayKeyFromNumber(n: number): string {
   return new Date(n * 86_400_000).toISOString().slice(0, 10);
 }
 
+const MS_PER_DAY = 86_400_000;
+const JAMAICA_UTC_OFFSET_MS = 5 * 3_600_000; // America/Jamaica is UTC-5 year-round (no DST)
+const DAY_KEY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
+// Exact milliseconds from `now` until the next 00:00:00 in America/Jamaica
+// (05:00:00 UTC year-round). Always returns a value in (0, 86_400_000].
+export function msUntilNextJamaicaDay(now: Date): number {
+  const elapsed =
+    (((now.getTime() - JAMAICA_UTC_OFFSET_MS) % MS_PER_DAY) + MS_PER_DAY) % MS_PER_DAY;
+  return MS_PER_DAY - elapsed;
+}
+
+// Format non-negative milliseconds as zero-padded "HH:MM:SS". Non-positive or
+// non-finite values clamp to "00:00:00"; partial seconds round up so a live
+// countdown never displays "00:00:00" before rollover actually occurs.
+export function formatCountdown(ms: number): string {
+  if (!Number.isFinite(ms) || ms <= 0) return "00:00:00";
+  const totalSeconds = Math.ceil(ms / 1000);
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+  return [hours, minutes, seconds].map((n) => String(n).padStart(2, "0")).join(":");
+}
+
 // FNV-1a with a final mix. Similar inputs ("3|7|nht", "3|8|nht") must produce
 // unrelated scores, otherwise the schedule falls back into a visible order.
 function hash(s: string): number {
@@ -111,6 +135,20 @@ export function buildShareText(input: {
 
 export type DailyStatus = "playing" | "won" | "lost";
 
+export interface DailyStats {
+  played: number;
+  won: number;
+  winRate: number;
+  currentStreak: number;
+  bestStreak: number;
+  distribution: [number, number, number];
+}
+
+export interface SavedDailySummary {
+  status: DailyStatus;
+  guessCount: number;
+}
+
 // Consecutive days won, ending today. If today is not finished yet the count ends
 // yesterday, so an open puzzle doesn't break a streak.
 export function computeStreak(
@@ -126,4 +164,52 @@ export function computeStreak(
     day -= 1;
   }
   return streak;
+}
+
+// Aggregate lifetime Daily Puzzle stats across saved day records ("YYYY-MM-DD").
+// Only finished days ("won" | "lost") count toward played/winRate/distribution.
+export function computeDailyStats(
+  todayKey: string,
+  records: Record<string, SavedDailySummary>,
+): DailyStats {
+  let played = 0;
+  let won = 0;
+  const distribution: [number, number, number] = [0, 0, 0];
+  const wonDays: number[] = [];
+
+  for (const [key, record] of Object.entries(records)) {
+    if (!DAY_KEY_PATTERN.test(key)) continue;
+    const n = dayNumber(key);
+    if (!Number.isFinite(n) || dayKeyFromNumber(n) !== key) continue;
+    if (record.status !== "won" && record.status !== "lost") continue;
+
+    played += 1;
+    if (record.status === "won") {
+      won += 1;
+      wonDays.push(n);
+      const rawCount = Number.isFinite(record.guessCount) ? Math.round(record.guessCount) : 1;
+      const clamped = Math.min(3, Math.max(1, rawCount));
+      distribution[clamped - 1] += 1;
+    }
+  }
+
+  wonDays.sort((a, b) => a - b);
+  let bestStreak = 0;
+  let run = 0;
+  for (let i = 0; i < wonDays.length; i++) {
+    run = i > 0 && wonDays[i] === wonDays[i - 1] + 1 ? run + 1 : 1;
+    if (run > bestStreak) bestStreak = run;
+  }
+
+  const currentStreak = computeStreak(todayKey, (key) => records[key]?.status ?? null);
+  const winRate = played ? Math.round((won / played) * 100) : 0;
+
+  return {
+    played,
+    won,
+    winRate,
+    currentStreak,
+    bestStreak,
+    distribution,
+  };
 }

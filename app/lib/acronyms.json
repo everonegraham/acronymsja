@@ -80,7 +80,7 @@
     "acronym": "MLSS",
     "category": "government",
     "fullName": "Ministry of Labour and Social Security",
-    "description": "Manages public welfare programs, national insurance pensions, labor relations, employment programs, and social security safety nets.",
+    "description": "Manages public welfare programmes, national insurance pensions, labour relations, employment programmes, and social security safety nets.",
     "established": "1962"
   },
   {
@@ -139,7 +139,7 @@
     "acronym": "STATIN",
     "category": "public",
     "fullName": "Statistical Institute of Jamaica",
-    "description": "National statistical agency with the authority to collect, compile, analyze, abstract, and publish demographic, social, and economic data.",
+    "description": "National statistical agency with the authority to collect, compile, analyse, abstract, and publish demographic, social, and economic data.",
     "established": "1984",
     "website": "https://statinja.gov.jm/"
   },
@@ -167,7 +167,7 @@
     "acronym": "JADCO",
     "category": "public",
     "fullName": "Jamaica Anti-Doping Commission",
-    "description": "Executes anti-doping programs in compliance with the World Anti-Doping Agency (WADA) Code to preserve athletic integrity.",
+    "description": "Executes anti-doping programmes in compliance with the World Anti-Doping Agency (WADA) Code to preserve athletic integrity.",
     "established": "2008"
   },
   {
@@ -233,7 +233,7 @@
     "acronym": "JSIF",
     "category": "public",
     "fullName": "Jamaica Social Investment Fund",
-    "description": "Mobilizes funding from international development partners to finance community-driven socio-economic development and poverty alleviation projects.",
+    "description": "Mobilises funding from international development partners to finance community-driven socio-economic development and poverty alleviation projects.",
     "established": "1996"
   },
   {
@@ -310,7 +310,7 @@
     "acronym": "SRC",
     "category": "public",
     "fullName": "Scientific Research Council",
-    "description": "Coordinates and executes scientific research to support the sustainable commercial utilization of Jamaica's natural resources.",
+    "description": "Coordinates and executes scientific research to support the sustainable commercial utilisation of Jamaica's natural resources.",
     "established": "1960"
   },
   {
@@ -335,7 +335,7 @@
     "acronym": "NHT",
     "category": "public",
     "fullName": "National Housing Trust",
-    "description": "Mobilizes mandatory payroll contributions to construct affordable housing and provide low-interest mortgages to contributors.",
+    "description": "Mobilises mandatory payroll contributions to construct affordable housing and provide low-interest mortgages to contributors.",
     "established": "1976",
     "website": "https://www.nht.gov.jm/"
   },
@@ -384,7 +384,7 @@
     "acronym": "JTB",
     "category": "public",
     "fullName": "Jamaica Tourist Board",
-    "description": "The national tourism marketing organization, promoting the country globally as a preferred travel and leisure destination.",
+    "description": "The national tourism marketing organisation, promoting the country globally as a preferred travel and leisure destination.",
     "aliases": ["Visit Jamaica"],
     "established": "1955",
     "website": "https://www.visitjamaica.com/"
@@ -412,7 +412,7 @@
     "acronym": "PSOJ",
     "category": "private",
     "fullName": "The Private Sector Organisation of Jamaica",
-    "description": "Umbrella business advocacy organization lobbying for corporate-friendly economic, regulatory, and developmental policies.",
+    "description": "Umbrella business advocacy organisation lobbying for corporate-friendly economic, regulatory, and developmental policies.",
     "established": "1976"
   },
   {
@@ -436,7 +436,7 @@
     "acronym": "SBAJ",
     "category": "private",
     "fullName": "Small Business Association of Jamaica",
-    "description": "Lobbies for micro and small enterprises, working to secure microfinance options and business formalization training.",
+    "description": "Lobbies for micro and small enterprises, working to secure microfinance options and business formalisation training.",
     "established": "1974"
   },
   {
@@ -487,7 +487,7 @@
     "acronym": "JACAP",
     "category": "civic",
     "fullName": "Jamaica Association of Composers, Authors and Publishers Limited",
-    "description": "Collective management organization licensing public performances and distributing royalties to music creators and publishers.",
+    "description": "Collective management organisation licensing public performances and distributing royalties to music creators and publishers.",
     "established": "1998"
   },
   {
@@ -503,7 +503,7 @@
     "acronym": "JCDC",
     "category": "public",
     "fullName": "Jamaica Cultural Development Commission",
-    "description": "Organizes national festivals, independence celebrations, and talent competitions to preserve and develop cultural heritage.",
+    "description": "Organises national festivals, independence celebrations, and talent competitions to preserve and develop cultural heritage.",
     "established": "1963"
   },
   {
@@ -535,7 +535,7 @@
     "acronym": "CCIAJ",
     "category": "civic",
     "fullName": "Cultural & Creative Industries Association of Jamaica",
-    "description": "Umbrella creative association advocating for intellectual property monetization, business formalization, and artist registry benefits.",
+    "description": "Umbrella creative association advocating for intellectual property monetisation, business formalisation, and artist registry benefits.",
     "established": "2020"
   },
   {
@@ -567,7 +567,7 @@
     "acronym": "DOJ",
     "category": "civic",
     "fullName": "Diocese of Jamaica and the Cayman Islands",
-    "description": "Historic Anglican body managing national parish networks, secondary colleges, and civic community centers.",
+    "description": "Historic Anglican body managing national parish networks, secondary colleges, and civic community centres.",
     "established": "1824"
   },
   {
@@ -583,7 +583,7 @@
     "acronym": "JTA",
     "category": "civic",
     "fullName": "Jamaica Teachers' Association",
-    "description": "The largest professional trade union for public school educators, negotiating civil labor contracts and school improvements.",
+    "description": "The largest professional trade union for public school educators, negotiating civil labour contracts and school improvements.",
     "established": "1964"
   },
   {
@@ -610,7 +610,7 @@
     "acronym": "JFJ",
     "category": "civic",
     "fullName": "Jamaicans for Justice",
-    "description": "Non-governmental human rights organization providing pro-bono legal support and monitoring state enforcement actions.",
+    "description": "Non-governmental human rights organisation providing pro-bono legal support and monitoring state enforcement actions.",
     "established": "1999"
   },
   {
@@ -618,7 +618,7 @@
     "acronym": "CVSS",
     "category": "civic",
     "fullName": "Council of Voluntary Social Services",
-    "description": "The oldest and largest coordinating body for voluntary agencies and non-profit charitable organizations in Jamaica.",
+    "description": "The oldest and largest coordinating body for voluntary agencies and non-profit charitable organisations in Jamaica.",
     "established": "1940"
   },
   {
@@ -626,7 +626,7 @@
     "acronym": "JCCUL",
     "category": "private",
     "fullName": "Jamaica Co-operative Credit Union League",
-    "description": "Trade organization offering administrative, deposit insurance, and regulatory services to credit unions.",
+    "description": "Trade organisation offering administrative, deposit insurance, and regulatory services to credit unions.",
     "established": "1942"
   },
   {
@@ -634,7 +634,7 @@
     "acronym": "JAS",
     "category": "civic",
     "fullName": "Jamaica Agricultural Society",
-    "description": "The oldest democratic agrarian organization in the Caribbean, advocating for farming infrastructure and credits.",
+    "description": "The oldest democratic agrarian organisation in the Caribbean, advocating for farming infrastructure and credits.",
     "established": "1895"
   },
   {
@@ -692,7 +692,7 @@
     "acronym": "PATH",
     "category": "public",
     "fullName": "Programme of Advancement Through Health and Education",
-    "description": "National conditional cash transfer (CCT) program delivering financial grants to highly vulnerable families.",
+    "description": "National conditional cash transfer (CCT) programme delivering financial grants to highly vulnerable families.",
     "established": "2002"
   },
   {
@@ -708,7 +708,7 @@
     "acronym": "ROOFS",
     "category": "public",
     "fullName": "Restoration of Owner or Occupant Family Shelters Programme",
-    "description": "Graduated post-hurricane housing financial rebuilding grant program managed by the Ministry of Labour.",
+    "description": "Graduated post-hurricane housing financial rebuilding grant programme managed by the Ministry of Labour.",
     "established": "2026"
   },
   {
@@ -748,7 +748,7 @@
     "acronym": "JFF",
     "category": "civic",
     "fullName": "Jamaica Football Federation",
-    "description": "Governing body for football, organizing national leagues and managing the Reggae Boyz and Reggae Girlz squads.",
+    "description": "Governing body for football, organising national leagues and managing the Reggae Boyz and Reggae Girlz squads.",
     "established": "1910"
   },
   {
@@ -842,7 +842,7 @@
     "acronym": "JACRA",
     "category": "public",
     "fullName": "Jamaica Agricultural Commodities Regulatory Authority",
-    "description": "A statutory body under the Ministry of Agriculture, Fisheries and Mining responsible for the development, regulation, and standardization of Jamaica's coffee, cocoa, coconut, and spices industries. It sets quality standards and provides quality assurance and certification services governing trade in these commodities.",
+    "description": "A statutory body under the Ministry of Agriculture, Fisheries and Mining responsible for the development, regulation, and standardisation of Jamaica's coffee, cocoa, coconut, and spices industries. It sets quality standards and provides quality assurance and certification services governing trade in these commodities.",
     "established": "2017"
   },
   {
@@ -850,7 +850,7 @@
     "acronym": "TODSS",
     "category": "civic",
     "fullName": "Transport Operators Development Sustainable Services",
-    "description": "A membership organization representing roughly 11,000 bus and taxi operators across Jamaica's public passenger transport sector. Led by president Egerton Newman, it advocates for operators' interests on matters such as fares and ticket amnesties while promoting culture change and road safety through initiatives like its 'Spot The Good Driva' award campaign to reduce fatal crashes.",
+    "description": "A membership organisation representing roughly 11,000 bus and taxi operators across Jamaica's public passenger transport sector. Led by president Egerton Newman, it advocates for operators' interests on matters such as fares and ticket amnesties while promoting culture change and road safety through initiatives like its 'Spot The Good Driva' award campaign to reduce fatal crashes.",
     "established": "2018"
   },
   {
@@ -858,7 +858,7 @@
     "acronym": "OGT",
     "category": "public",
     "fullName": "Office of the Government Trustee",
-    "description": "A government agency under the Ministry of Industry, Investment and Commerce that provides insolvency administration services in Jamaica. Established under the Insolvency Act, it assesses debtors' financial situations, prepares insolvency proposals and bankruptcy administrations, verifies creditor claims, manages and disposes of assets, and processes dividend payments. Successor to the Office of the Trustee in Bankruptcy, it emphasizes rehabilitating debtors and preserving viable businesses while protecting creditor rights.",
+    "description": "A government agency under the Ministry of Industry, Investment and Commerce that provides insolvency administration services in Jamaica. Established under the Insolvency Act, it assesses debtors' financial situations, prepares insolvency proposals and bankruptcy administrations, verifies creditor claims, manages and disposes of assets, and processes dividend payments. Successor to the Office of the Trustee in Bankruptcy, it emphasises rehabilitating debtors and preserving viable businesses while protecting creditor rights.",
     "aliases": ["Trustee in Bankruptcy"],
     "established": "2014"
   },
@@ -1082,5 +1082,305 @@
     "category": "public",
     "fullName": "Jamaican Foundation for Lifelong Learning",
     "description": "A former state adult-education body offering literacy and non-formal programmes, merged with the national skills-training agency, HEART, and other entities by 2019."
+  },
+  {
+    "id": "miic",
+    "acronym": "MIIC",
+    "category": "government",
+    "fullName": "Ministry of Industry, Investment and Commerce",
+    "description": "Jamaica's business ministry, driving private-sector growth, domestic commerce, investment facilitation, trade standards, and micro, small and medium-sized enterprise development.",
+    "established": "2001",
+    "website": "https://www.miic.gov.jm/"
+  },
+  {
+    "id": "megjc",
+    "acronym": "MEGJC",
+    "category": "government",
+    "fullName": "Ministry of Economic Growth and Job Creation",
+    "description": "Central government ministry formed to coordinate national infrastructure, housing, water, land, environment, and investment portfolios aimed at accelerating economic growth and employment.",
+    "established": "2016"
+  },
+  {
+    "id": "mafm",
+    "acronym": "MAFM",
+    "category": "government",
+    "fullName": "Ministry of Agriculture, Fisheries and Mining",
+    "description": "Central ministry responsible for food security, agricultural policy, fisheries management, forestry, and mining oversight across Jamaica.",
+    "aliases": ["MOAF", "MOA"],
+    "website": "https://www.moa.gov.jm/"
+  },
+  {
+    "id": "jis",
+    "acronym": "JIS",
+    "category": "public",
+    "fullName": "Jamaica Information Service",
+    "description": "The executive agency responsible for gathering and disseminating official government news, policies, and public-education programmes across print, radio, television, and digital media.",
+    "established": "1956",
+    "website": "https://jis.gov.jm/"
+  },
+  {
+    "id": "eoj",
+    "acronym": "EOJ",
+    "category": "public",
+    "fullName": "Electoral Office of Jamaica",
+    "description": "The operational arm of the ECJ responsible for voter registration, issuing voter identification cards, maintaining the voters' list, and administering national and local elections.",
+    "established": "1943"
+  },
+  {
+    "id": "ecj",
+    "acronym": "ECJ",
+    "category": "public",
+    "fullName": "Electoral Commission of Jamaica",
+    "description": "Independent statutory body tasked with setting electoral policy, supervising parliamentary and municipal elections, demarcating constituency boundaries, and regulating campaign financing.",
+    "established": "2006"
+  },
+  {
+    "id": "ksamc",
+    "acronym": "KSAMC",
+    "category": "public",
+    "fullName": "Kingston and St. Andrew Municipal Corporation",
+    "description": "Local government authority responsible for municipal administration, building approvals, markets, parochial roads, and civic services across Kingston and St. Andrew.",
+    "aliases": ["KSAC"],
+    "established": "1923"
+  },
+  {
+    "id": "dpp",
+    "acronym": "DPP",
+    "category": "government",
+    "fullName": "Office of the Director of Public Prosecutions",
+    "description": "Independent constitutional office with authority to institute, take over, or discontinue criminal prosecutions in Jamaica's courts.",
+    "established": "1962",
+    "website": "https://www.dpp.gov.jm/"
+  },
+  {
+    "id": "dcs",
+    "acronym": "DCS",
+    "category": "government",
+    "fullName": "Department of Correctional Services",
+    "description": "Agency within the security ministry responsible for operating Jamaica's adult correctional centres, juvenile remand and rehabilitation facilities, and community probation and parole services.",
+    "established": "1975",
+    "website": "https://www.dcs.gov.jm/"
+  },
+  {
+    "id": "ta",
+    "acronym": "TA",
+    "category": "public",
+    "fullName": "Transport Authority",
+    "description": "Statutory body responsible for licensing, regulating, and monitoring public passenger vehicles and commercial carriers across the island to uphold road transport standards.",
+    "established": "1987",
+    "website": "https://www.ta.org.jm/"
+  },
+  {
+    "id": "exim",
+    "acronym": "EXIM",
+    "category": "public",
+    "fullName": "National Export-Import Bank of Jamaica Limited",
+    "description": "State trade-financing institution providing loans, working capital, and credit insurance to Jamaican exporters and productive small and medium-sized enterprises.",
+    "aliases": ["EXIM Bank"],
+    "established": "1986",
+    "website": "https://eximbankja.com/"
+  },
+  {
+    "id": "bglc",
+    "acronym": "BGLC",
+    "category": "public",
+    "fullName": "Betting, Gaming and Lotteries Commission",
+    "description": "Statutory regulator overseeing betting, gaming lounges, lotteries, and prize competitions in Jamaica to protect players and uphold industry integrity.",
+    "established": "1975",
+    "website": "https://www.bglc.gov.jm/"
+  },
+  {
+    "id": "jdic",
+    "acronym": "JDIC",
+    "category": "public",
+    "fullName": "Jamaica Deposit Insurance Corporation",
+    "description": "Statutory corporation managing the national Deposit Insurance Scheme to protect depositors at insured banks and financial institutions and bolster financial stability.",
+    "established": "1998",
+    "website": "https://www.jdic.org/"
+  },
+  {
+    "id": "oca",
+    "acronym": "OCA",
+    "category": "public",
+    "fullName": "Office of the Children's Advocate",
+    "description": "Independent parliamentary commission mandated to protect, enforce, and promote the rights and best interests of children across Jamaica.",
+    "established": "2006",
+    "website": "https://www.oca.gov.jm/"
+  },
+  {
+    "id": "kph",
+    "acronym": "KPH",
+    "category": "public",
+    "fullName": "Kingston Public Hospital",
+    "description": "Jamaica's oldest and largest multidisciplinary public hospital and principal trauma referral centre, operated under SERHA in downtown Kingston.",
+    "established": "1776"
+  },
+  {
+    "id": "serha",
+    "acronym": "SERHA",
+    "category": "public",
+    "fullName": "South-East Regional Health Authority",
+    "description": "Regional statutory health body delivering public hospital and primary healthcare services across Kingston, St. Andrew, St. Catherine, and St. Thomas.",
+    "established": "1997",
+    "website": "https://serha.gov.jm/"
+  },
+  {
+    "id": "nerha",
+    "acronym": "NERHA",
+    "category": "public",
+    "fullName": "North-East Regional Health Authority",
+    "description": "Regional statutory health body overseeing public hospitals and health centres across St. Ann, St. Mary, and Portland.",
+    "established": "1997",
+    "website": "https://www.nerha.gov.jm/"
+  },
+  {
+    "id": "srha",
+    "acronym": "SRHA",
+    "category": "public",
+    "fullName": "Southern Regional Health Authority",
+    "description": "Regional statutory health body administering public hospitals and community health centres across Clarendon, Manchester, and St. Elizabeth.",
+    "established": "1997",
+    "website": "https://www.srha.gov.jm/"
+  },
+  {
+    "id": "wrha",
+    "acronym": "WRHA",
+    "category": "public",
+    "fullName": "Western Regional Health Authority",
+    "description": "Regional statutory health body managing public hospitals and clinics across Trelawny, St. James, Hanover, and Westmoreland.",
+    "established": "1997",
+    "website": "https://www.wrha.gov.jm/"
+  },
+  {
+    "id": "cxc",
+    "acronym": "CXC",
+    "category": "public",
+    "fullName": "Caribbean Examinations Council",
+    "description": "Regional examining body established by participating Commonwealth Caribbean governments to develop syllabuses and administer secondary and post-secondary examinations.",
+    "established": "1972",
+    "website": "https://www.cxc.org/"
+  },
+  {
+    "id": "csec",
+    "acronym": "CSEC",
+    "category": "public",
+    "fullName": "Caribbean Secondary Education Certificate",
+    "description": "Regional secondary-school exit examination administered by CXC across Jamaica and the Caribbean, widely taken in fifth form to qualify for work or further study.",
+    "website": "https://www.cxc.org/"
+  },
+  {
+    "id": "cape",
+    "acronym": "CAPE",
+    "category": "public",
+    "fullName": "Caribbean Advanced Proficiency Examination",
+    "description": "Post-secondary sixth-form examination administered by CXC, preparing Caribbean students for university entry and advanced professional study.",
+    "website": "https://www.cxc.org/"
+  },
+  {
+    "id": "case",
+    "acronym": "CASE",
+    "category": "public",
+    "fullName": "College of Agriculture, Science and Education",
+    "description": "Multidisciplinary public tertiary college in Passley Gardens, Portland, offering diplomas and degrees in agriculture, natural sciences, and teacher education.",
+    "aliases": ["JSA", "College of Agriculture"],
+    "established": "1995",
+    "website": "https://case.edu.jm/"
+  },
+  {
+    "id": "ucc",
+    "acronym": "UCC",
+    "category": "private",
+    "fullName": "University of the Commonwealth Caribbean",
+    "description": "Private Jamaican university offering undergraduate, graduate, and executive programmes in business, technology, law, and applied sciences.",
+    "established": "2004",
+    "website": "https://www.ucc.edu.jm/"
+  },
+  {
+    "id": "issa",
+    "acronym": "ISSA",
+    "category": "civic",
+    "fullName": "Inter-Secondary Schools Sports Association",
+    "description": "Governing body for high school sports in Jamaica, best known for organising the annual Boys' and Girls' Athletics Championships and Manning and daCosta Cup football.",
+    "aliases": ["Champs"],
+    "established": "1910",
+    "website": "https://issasports.com/"
+  },
+  {
+    "id": "bitu",
+    "acronym": "BITU",
+    "category": "civic",
+    "fullName": "Bustamante Industrial Trade Union",
+    "description": "One of Jamaica's oldest and largest labour unions, founded by National Hero Alexander Bustamante to represent workers across agriculture, industry, and the public sector.",
+    "established": "1938",
+    "website": "https://www.bitujamaica.org/"
+  },
+  {
+    "id": "nwu",
+    "acronym": "NWU",
+    "category": "civic",
+    "fullName": "National Workers Union",
+    "description": "Major Jamaican trade union affiliated with the labour movement, negotiating wages, workplace rights, and collective bargaining agreements across public and private industries.",
+    "established": "1952",
+    "website": "https://www.nationalworkersunion.org/"
+  },
+  {
+    "id": "jctu",
+    "acronym": "JCTU",
+    "category": "civic",
+    "fullName": "Jamaica Confederation of Trade Unions",
+    "description": "Umbrella body uniting Jamaica's major trade unions to represent public-sector and private-sector workers in national wage and policy negotiations.",
+    "established": "1994"
+  },
+  {
+    "id": "naj",
+    "acronym": "NAJ",
+    "category": "civic",
+    "fullName": "Nurses Association of Jamaica",
+    "description": "Professional association and bargaining body representing registered nurses and midwives across Jamaica, advocating for healthcare standards and working conditions.",
+    "established": "1946",
+    "website": "https://najtrevennion.org/"
+  },
+  {
+    "id": "maj",
+    "acronym": "MAJ",
+    "category": "civic",
+    "fullName": "Medical Association of Jamaica",
+    "description": "National professional body representing medical doctors across Jamaica, promoting clinical ethics, continuing medical education, and public health advocacy.",
+    "established": "1965",
+    "website": "https://www.majdoctors.com/"
+  },
+  {
+    "id": "jgra",
+    "acronym": "JGRA",
+    "category": "private",
+    "fullName": "Jamaica Gasolene Retailers Association",
+    "description": "Trade association representing petrol station dealers and service station operators across Jamaica on fuel retail standards, margins, and industry policy.",
+    "established": "1951"
+  },
+  {
+    "id": "caricom",
+    "acronym": "CARICOM",
+    "category": "public",
+    "fullName": "Caribbean Community",
+    "description": "Regional integration grouping of Caribbean member states, including Jamaica, promoting economic cooperation, foreign policy coordination, and functional collaboration.",
+    "established": "1973",
+    "website": "https://caricom.org/"
+  },
+  {
+    "id": "csme",
+    "acronym": "CSME",
+    "category": "public",
+    "fullName": "CARICOM Single Market and Economy",
+    "description": "Regional economic arrangement under CARICOM enabling the free movement of goods, services, capital, and skilled nationals across participating member states.",
+    "website": "https://caricom.org/"
+  },
+  {
+    "id": "ccj",
+    "acronym": "CCJ",
+    "category": "public",
+    "fullName": "Caribbean Court of Justice",
+    "description": "Regional judicial tribunal serving as the authoritative interpreter of CARICOM treaty law and as the final appellate court for participating Caribbean states.",
+    "established": "2001",
+    "website": "https://ccj.org/"
   }
 ]

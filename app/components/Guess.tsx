@@ -1,16 +1,61 @@
 "use client";
 
-import { useState, useCallback, useRef, useEffect } from "react";
-import { factualAcronyms } from "../lib/acronyms";
+import { useState, useCallback, useRef, useEffect, useMemo, useSyncExternalStore } from "react";
+import {
+  factualAcronyms,
+  CATEGORY_META,
+  CATEGORY_ORDER,
+  type Category,
+} from "../lib/acronyms";
 import { buildGuessRound, type GuessRound } from "../lib/games";
-import RoundComplete from "./RoundComplete";
+import RoundComplete, { type MissedEntry } from "./RoundComplete";
 import { Puzzle, Check, X, ChevronRight, Lightbulb } from "lucide-react";
 
 const ROUND_LENGTH = 10;
 
 type Status = "idle" | "playing" | "finished";
+type GameCategory = "all" | Exclude<Category, "other">;
+
+const GAME_CATEGORIES = CATEGORY_ORDER.filter(
+  (c): c is Exclude<Category, "other"> => c !== "other",
+);
+
+function getPoolForCategory(category: GameCategory) {
+  return category === "all"
+    ? factualAcronyms
+    : factualAcronyms.filter((a) => a.category === category);
+}
+
+function getUniqueCount(pool: typeof factualAcronyms): number {
+  return new Set(pool.map((a) => a.acronym.toUpperCase())).size;
+}
+
+function readPersonalBest(key: string): number | null {
+  try {
+    const raw = localStorage.getItem(key);
+    if (raw === null) return null;
+    const parsed = Number(raw);
+    return Number.isInteger(parsed) && parsed >= 0 ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function writePersonalBest(key: string, value: number): void {
+  try {
+    localStorage.setItem(key, String(value));
+  } catch {
+    /* storage may be unavailable (private mode) */
+  }
+}
+
+function subscribeStorage(callback: () => void): () => void {
+  window.addEventListener("storage", callback);
+  return () => window.removeEventListener("storage", callback);
+}
 
 export default function Guess() {
+  const [category, setCategory] = useState<GameCategory>("all");
   const [status, setStatus] = useState<Status>("idle");
   const [rounds, setRounds] = useState<GuessRound[]>([]);
   const [current, setCurrent] = useState(0);
@@ -18,19 +63,49 @@ export default function Guess() {
   const [answered, setAnswered] = useState(false);
   const [showFullName, setShowFullName] = useState(false);
   const [score, setScore] = useState(0);
+  const [missed, setMissed] = useState<MissedEntry[]>([]);
+  const [bestScore, setBestScore] = useState<number | null>(null);
+  const [isNewBest, setIsNewBest] = useState(false);
   const inputRefs = useRef<Record<number, HTMLInputElement | null>>({});
+
+  const categoryCounts = useMemo(() => {
+    const counts: Record<GameCategory, number> = {
+      all: factualAcronyms.length,
+      government: 0,
+      public: 0,
+      private: 0,
+      civic: 0,
+    };
+    for (const a of factualAcronyms) {
+      if (a.category !== "other") counts[a.category] += 1;
+    }
+    return counts;
+  }, []);
+
+  const activePool = useMemo(() => getPoolForCategory(category), [category]);
+  const roundSize = Math.min(ROUND_LENGTH, getUniqueCount(activePool));
+  const bestKey = `acronyms-guess-best-${category}`;
+  const savedBest = useSyncExternalStore(
+    subscribeStorage,
+    () => readPersonalBest(bestKey),
+    () => null,
+  );
 
   // Built in an event handler (never during render) so the random picks can't
   // cause an SSR/client hydration mismatch.
   const startRound = useCallback(() => {
-    setRounds(buildGuessRound(factualAcronyms, ROUND_LENGTH));
+    const pool = getPoolForCategory(category);
+    setRounds(buildGuessRound(pool, ROUND_LENGTH));
     setCurrent(0);
     setInputs({});
     setAnswered(false);
     setShowFullName(false);
     setScore(0);
+    setMissed([]);
+    setBestScore(null);
+    setIsNewBest(false);
     setStatus("playing");
-  }, []);
+  }, [category]);
 
   const round = rounds[current];
 
@@ -51,13 +126,31 @@ export default function Guess() {
     : false;
 
   const handleCheck = () => {
-    if (answered || !allFilled) return;
+    if (answered || !allFilled || !round) return;
     setAnswered(true);
-    if (isCorrect) setScore((s) => s + 1);
+    if (isCorrect) {
+      setScore((s) => s + 1);
+    } else {
+      setMissed((prev) => [
+        ...prev,
+        {
+          id: round.entry.id,
+          acronym: round.entry.acronym,
+          fullName: round.entry.fullName,
+        },
+      ]);
+    }
   };
 
   const handleNext = useCallback(() => {
     if (current + 1 >= rounds.length) {
+      const key = `acronyms-guess-best-${category}`;
+      const prevBest = readPersonalBest(key);
+      const beaten = prevBest === null ? score > 0 : score > prevBest;
+      const nextBest = prevBest === null ? score : Math.max(prevBest, score);
+      writePersonalBest(key, nextBest);
+      setBestScore(nextBest);
+      setIsNewBest(beaten);
       setStatus("finished");
       return;
     }
@@ -65,7 +158,7 @@ export default function Guess() {
     setInputs({});
     setAnswered(false);
     setShowFullName(false);
-  }, [current, rounds.length]);
+  }, [current, rounds.length, category, score]);
 
   // Once a question is answered, pressing Enter anywhere advances to the next one.
   useEffect(() => {
@@ -147,7 +240,7 @@ export default function Guess() {
   if (status === "idle") {
     return (
       <div className="animate-fade-in w-full max-w-xl mx-auto py-8 text-center space-y-6">
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#2a4d69]/10 text-[#2a4d69]">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#eef5f1] text-[#245a44] ring-1 ring-[#81b29a]/35">
           <Puzzle className="h-7 w-7" aria-hidden="true" />
         </div>
         <div className="space-y-3">
@@ -155,15 +248,66 @@ export default function Guess() {
             Fill in the Blanks
           </h1>
           <p className="text-sm text-slate-600 leading-relaxed max-w-md mx-auto text-pretty">
-            {ROUND_LENGTH} acronyms, each missing a letter or two. Read the clue
-            and fill in what&apos;s missing — with the full name available if you
-            get stuck.
+            Each acronym is missing a letter or two. Read the clue and fill in
+            what&apos;s missing — with the full name available if you get stuck.
           </p>
         </div>
+
+        {/* Category selector */}
+        <div className="space-y-2.5">
+          <div
+            role="group"
+            aria-label="Filter game by category"
+            className="flex flex-wrap items-center justify-center gap-2"
+          >
+            <button
+              type="button"
+              onClick={() => setCategory("all")}
+              aria-pressed={category === "all"}
+              className={`min-h-[38px] inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition-[background-color,color,box-shadow,transform,scale] duration-150 active:scale-[0.96] ring-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 ${
+                category === "all"
+                  ? "bg-[#2a4d69] text-white ring-[#2a4d69]"
+                  : "bg-white text-slate-600 ring-slate-200 hover:ring-[#adc2d2] hover:text-slate-800"
+              }`}
+            >
+              All
+              <span className="text-[11px] font-mono tabular-nums opacity-80">
+                {categoryCounts.all}
+              </span>
+            </button>
+            {GAME_CATEGORIES.map((cat) => {
+              const active = category === cat;
+              return (
+                <button
+                  type="button"
+                  key={cat}
+                  onClick={() => setCategory(cat)}
+                  aria-pressed={active}
+                  className={`min-h-[38px] inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition-[background-color,color,box-shadow,transform,scale] duration-150 active:scale-[0.96] ring-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 ${
+                    active
+                      ? CATEGORY_META[cat].badge
+                      : "bg-white text-slate-600 ring-slate-200 hover:ring-[#adc2d2] hover:text-slate-800"
+                  }`}
+                >
+                  {CATEGORY_META[cat].label}
+                  <span className="text-[11px] font-mono tabular-nums opacity-80">
+                    {categoryCounts[cat]}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+          <p className="font-mono text-xs font-semibold text-slate-600 tabular-nums">
+            {roundSize} {roundSize === 1 ? "question" : "questions"}
+            {category !== "all" ? ` · ${CATEGORY_META[category].label}` : ""}
+            {savedBest != null ? ` · Best ${savedBest}/${roundSize}` : ""}
+          </p>
+        </div>
+
         <button
           type="button"
           onClick={startRound}
-          className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[#2a4d69] px-6 py-2.5 text-xs font-bold text-white hover:bg-[#1d354b] transition active:scale-[0.96] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40"
+          className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[#2a4d69] px-6 py-2.5 text-xs font-bold text-white hover:bg-[#1d354b] transition-[background-color,transform,scale,box-shadow] duration-150 active:scale-[0.96] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40"
           id="guess-start-btn"
         >
           Start Game
@@ -180,6 +324,9 @@ export default function Guess() {
         total={rounds.length}
         onRestart={startRound}
         restartId="guess-restart-btn"
+        missed={missed}
+        bestScore={bestScore}
+        isNewBest={isNewBest}
       />
     );
   }
@@ -205,6 +352,7 @@ export default function Guess() {
         <div className="flex items-center justify-between text-xs font-semibold">
           <span className="font-mono text-slate-600 uppercase tracking-widest tabular-nums">
             Question {current + 1} / {rounds.length}
+            {category !== "all" ? ` · ${CATEGORY_META[category].label}` : ""}
           </span>
           <span className="text-slate-600 tabular-nums">
             Score: <strong className="text-[#2a4d69]">{score}</strong>
@@ -219,7 +367,7 @@ export default function Guess() {
           aria-label="Round progress"
         >
           <div
-            className="h-full rounded-full bg-[#2a4d69] transition-[width] duration-300 ease-out"
+            className="h-full rounded-full bg-[#2a4d69] transition-[width] duration-300 ease-[var(--ease-ui)]"
             style={{
               width: `${((current + (answered ? 1 : 0)) / rounds.length) * 100}%`,
             }}
@@ -228,7 +376,7 @@ export default function Guess() {
       </div>
 
       {/* Acronym with blanks */}
-      <div className="rounded-xl border border-[#e0e0e0] bg-white p-6 text-center shadow-xs">
+      <div className="surface-card rounded-2xl p-6 text-center">
         <p className="text-[11px] font-bold text-slate-600 uppercase tracking-wider font-mono">
           Fill in the missing letter{round.blanks.length > 1 ? "s" : ""}
         </p>
@@ -259,7 +407,7 @@ export default function Guess() {
                   onChange={(e) => setLetter(i, e.target.value)}
                   onKeyDown={(e) => onKeyDown(i, e)}
                   aria-label={`Missing letter ${round.blanks.indexOf(i) + 1}`}
-                  className={`h-14 w-12 rounded-lg border-2 text-center text-3xl font-black uppercase text-slate-900 outline-none transition ${ring}`}
+                  className={`h-14 w-12 rounded-xl border-2 text-center text-3xl font-black uppercase text-slate-900 outline-none transition-[background-color,border-color,color,box-shadow] duration-150 ${ring}`}
                 />
               );
             }
@@ -293,7 +441,7 @@ export default function Guess() {
       </div>
 
       {/* Clue shown upfront by default, with an optional full-name reveal */}
-      <div className="rounded-xl border border-[#adc2d2]/30 bg-slate-50/60 p-4 space-y-3">
+      <div className="surface-card rounded-2xl p-5 space-y-3">
         <div>
           <p className="text-[11px] font-bold text-slate-600 uppercase tracking-wider font-mono">
             Clue
@@ -316,7 +464,7 @@ export default function Guess() {
             <button
               type="button"
               onClick={() => setShowFullName(true)}
-              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md px-1 -mx-1 text-xs font-bold text-[#2a4d69] hover:text-[#1d354b] transition active:scale-[0.96] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40"
+              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md px-1 -mx-1 text-xs font-bold text-[#2a4d69] hover:text-[#1d354b] transition-[color,transform,scale] duration-150 active:scale-[0.96] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40"
               id="guess-fullname-btn"
             >
               <Lightbulb className="h-3.5 w-3.5" aria-hidden="true" />
@@ -331,18 +479,21 @@ export default function Guess() {
           <button
             type="button"
             onClick={handleNext}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-[#2a4d69] px-6 py-2.5 text-xs font-bold text-white hover:bg-[#1d354b] transition active:scale-[0.96] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40"
+            className="group inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[#2a4d69] pl-5 pr-4 py-2.5 text-xs font-bold text-white hover:bg-[#1d354b] transition-[background-color,transform,scale,box-shadow] duration-150 active:scale-[0.96] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40"
             id="guess-next-btn"
           >
             {current + 1 >= rounds.length ? "See Results" : "Next"}
-            <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+            <ChevronRight
+              className="h-3.5 w-3.5 transition-[transform,translate] duration-150 ease-[var(--ease-ui)] group-hover:translate-x-0.5"
+              aria-hidden="true"
+            />
           </button>
         ) : (
           <button
             type="button"
             onClick={handleCheck}
             disabled={!allFilled}
-            className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-[#2a4d69] px-6 py-2.5 text-xs font-bold text-white transition active:scale-[0.96] enabled:hover:bg-[#1d354b] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 disabled:opacity-40 disabled:cursor-not-allowed"
+            className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[#2a4d69] px-6 py-2.5 text-xs font-bold text-white transition-[background-color,color,transform,scale,box-shadow] duration-150 enabled:active:scale-[0.96] enabled:hover:bg-[#1d354b] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 disabled:bg-slate-200 disabled:text-slate-500 disabled:opacity-100 disabled:cursor-not-allowed"
             id="guess-check-btn"
           >
             Check

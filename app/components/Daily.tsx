@@ -6,11 +6,15 @@ import { acronymsData, CATEGORY_META } from "../lib/acronyms";
 import type { Acronym } from "../lib/acronyms";
 import {
   buildShareText,
-  computeStreak,
+  computeDailyStats,
+  formatCountdown,
   getDailyPool,
   jamaicaDayKey,
+  msUntilNextJamaicaDay,
   pickDailyEntry,
+  type DailyStats,
   type DailyStatus,
+  type SavedDailySummary,
 } from "../lib/daily";
 import { siteConfig } from "../lib/site";
 import Confetti from "./Confetti";
@@ -18,7 +22,7 @@ import {
   Target,
   Check,
   X,
-  Lock,
+  Clock,
   Calendar,
   CornerDownLeft,
   Share2,
@@ -26,8 +30,19 @@ import {
 } from "lucide-react";
 
 const MAX_GUESSES = 3;
+const DAILY_KEY_PREFIX = "acronyms-daily-v2-";
+const DAY_KEY_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 const POOL = getDailyPool(acronymsData);
+
+const EMPTY_STATS: DailyStats = {
+  played: 0,
+  won: 0,
+  winRate: 0,
+  currentStreak: 0,
+  bestStreak: 0,
+  distribution: [0, 0, 0],
+};
 
 // Compare ignoring case and any non-alphanumerics, so "HEART/NSTA" matches
 // "heart nsta", "heartnsta", etc.
@@ -73,14 +88,52 @@ function parseSavedState(raw: string | null): SavedState | null {
   return null;
 }
 
-// Read one day's saved result. Returns null when storage is blocked or malformed.
-function readSavedStatus(dayKey: string): DailyStatus | null {
+// Read every saved daily record from localStorage. Safely returns an empty map
+// when storage is unavailable or entries are malformed.
+function readAllDailyRecords(): Record<string, SavedDailySummary> {
+  const records: Record<string, SavedDailySummary> = {};
   try {
-    const saved = parseSavedState(localStorage.getItem(`acronyms-daily-v2-${dayKey}`));
-    return saved ? saved.status : null;
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (!key || !key.startsWith(DAILY_KEY_PREFIX)) continue;
+      const dayKey = key.slice(DAILY_KEY_PREFIX.length);
+      if (!DAY_KEY_RE.test(dayKey)) continue;
+      const saved = parseSavedState(localStorage.getItem(key));
+      if (!saved) continue;
+      records[dayKey] = {
+        status: saved.status,
+        guessCount: saved.guesses.length,
+      };
+    }
   } catch {
-    return null;
+    /* ignore blocked storage */
   }
+  return records;
+}
+
+function loadDailyForDay(dayKey: string): {
+  entry: Acronym;
+  storageKey: string;
+  guesses: string[];
+  status: Status;
+  stats: DailyStats;
+} {
+  const lsKey = `${DAILY_KEY_PREFIX}${dayKey}`;
+  let saved: SavedState | null = null;
+  try {
+    saved = parseSavedState(localStorage.getItem(lsKey));
+  } catch {
+    /* ignore blocked storage */
+  }
+  // A player who has started keeps their puzzle, even if a data update would now
+  // pick a different answer for today. Progress for a removed entry is dropped.
+  const started = saved ? POOL.find((a) => a.id === saved.entryId) : undefined;
+  const entry = started ?? pickDailyEntry(dayKey, POOL);
+  const guesses = saved && started ? saved.guesses : [];
+  const status: Status = saved && started ? saved.status : "playing";
+  const records = readAllDailyRecords();
+  const stats = computeDailyStats(dayKey, records);
+  return { entry, storageKey: lsKey, guesses, status, stats };
 }
 
 export default function Daily() {
@@ -93,36 +146,67 @@ export default function Daily() {
   const [ready, setReady] = useState(false);
   const [storageKey, setStorageKey] = useState("");
   const [today, setToday] = useState("");
+  const [stats, setStats] = useState<DailyStats>(EMPTY_STATS);
+  const [countdownMs, setCountdownMs] = useState<number>(0);
   const [shareState, setShareState] = useState<"idle" | "copied" | "failed">("idle");
   const shareTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Resolve today's puzzle and restore any saved progress — done after mount so
   // the date-dependent pick can't cause an SSR/client hydration mismatch.
   useEffect(() => {
-    const key = jamaicaDayKey(new Date());
-    const lsKey = `acronyms-daily-v2-${key}`;
-    let saved: SavedState | null = null;
-    try {
-      saved = parseSavedState(localStorage.getItem(lsKey));
-    } catch {
-      /* ignore blocked storage */
-    }
-    // A player who has started keeps their puzzle, even if a data update would now
-    // pick a different answer for today. Progress for a removed entry is dropped.
-    const started = saved ? POOL.find((a) => a.id === saved.entryId) : undefined;
+    const now = new Date();
+    const key = jamaicaDayKey(now);
+    const loaded = loadDailyForDay(key);
     // Date- and storage-derived state is only knowable on the client, so it must
     // be set here after mount — the static prerender has no date or localStorage.
     /* eslint-disable react-hooks/set-state-in-effect */
-    setEntry(started ?? pickDailyEntry(key, POOL));
-    setStorageKey(lsKey);
+    setEntry(loaded.entry);
+    setStorageKey(loaded.storageKey);
     setToday(key);
-    if (saved && started) {
-      setGuesses(saved.guesses);
-      setStatus(saved.status);
-    }
+    setGuesses(loaded.guesses);
+    setStatus(loaded.status);
+    setStats(loaded.stats);
+    setCountdownMs(msUntilNextJamaicaDay(now));
     setReady(true);
     /* eslint-enable react-hooks/set-state-in-effect */
   }, []);
+
+  // Tick the countdown every second while finished, and seamlessly roll over to
+  // the new day's puzzle if midnight Jamaica time passes while the tab is open.
+  useEffect(() => {
+    if (!ready || !today) return;
+    const tick = () => {
+      const now = new Date();
+      const currentKey = jamaicaDayKey(now);
+      if (currentKey !== today) {
+        const loaded = loadDailyForDay(currentKey);
+        setEntry(loaded.entry);
+        setStorageKey(loaded.storageKey);
+        setToday(currentKey);
+        setGuesses(loaded.guesses);
+        setStatus(loaded.status);
+        setStats(loaded.stats);
+        setInput("");
+        setFeedback("");
+        setShareState("idle");
+        setCountdownMs(msUntilNextJamaicaDay(now));
+        setAnnouncement("A new Daily Puzzle is ready.");
+        return;
+      }
+      if (status !== "playing") {
+        setCountdownMs(msUntilNextJamaicaDay(now));
+      }
+    };
+    const interval = setInterval(tick, 1000);
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "visible") tick();
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    };
+  }, [ready, today, status]);
 
   useEffect(() => {
     return () => {
@@ -175,6 +259,15 @@ export default function Daily() {
     setInput("");
     persist({ entryId: entry.id, guesses: nextGuesses, status: nextStatus });
 
+    if (nextStatus !== "playing") {
+      setCountdownMs(msUntilNextJamaicaDay(new Date()));
+      const records = readAllDailyRecords();
+      if (today) {
+        records[today] = { status: nextStatus, guessCount: nextGuesses.length };
+        setStats(computeDailyStats(today, records));
+      }
+    }
+
     if (nextStatus === "won") {
       const count = nextGuesses.length;
       setAnnouncement(
@@ -223,7 +316,10 @@ export default function Daily() {
 
   const finished = status !== "playing";
   const remaining = MAX_GUESSES - guesses.length;
-  const streak = today ? computeStreak(today, readSavedStatus) : 0;
+  const streak = stats.currentStreak;
+  const maxDistribution = Math.max(1, ...stats.distribution);
+  const todayWinningBucket =
+    status === "won" ? Math.min(MAX_GUESSES, Math.max(1, guesses.length)) : null;
 
   return (
     <div className="animate-fade-in w-full max-w-xl mx-auto py-4 space-y-6">
@@ -236,7 +332,7 @@ export default function Daily() {
 
       {/* Header — always rendered immediately during SSR */}
       <div className="text-center space-y-3">
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#2a4d69]/10 text-[#2a4d69]">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-tr from-[#2a4d69] to-[#1a354c] text-[#81b29a] shadow-xs ring-4 ring-[#2a4d69]/5">
           <Target className="h-7 w-7" aria-hidden="true" />
         </div>
         <div className="space-y-1.5">
@@ -252,13 +348,13 @@ export default function Daily() {
 
       {!ready || !entry ? (
         <div className="space-y-4" aria-busy="true" aria-label="Loading today's puzzle">
-          <div className="h-40 rounded-xl border border-[#e0e0e0] bg-white animate-pulse" />
-          <div className="h-12 rounded-lg border border-[#e0e0e0] bg-white animate-pulse" />
+          <div className="surface-card h-40 rounded-2xl animate-pulse" />
+          <div className="surface-card h-12 rounded-xl animate-pulse" />
         </div>
       ) : (
         <>
           {/* Clue card */}
-          <div className="rounded-xl border border-[#e0e0e0] bg-white p-6 shadow-xs space-y-4">
+          <div className="surface-card rounded-2xl p-6 space-y-4">
             <div className="flex flex-wrap items-center gap-2">
               <span
                 className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-bold ring-1 ${CATEGORY_META[entry.category].badge}`}
@@ -306,14 +402,14 @@ export default function Daily() {
                   placeholder="Type the acronym…"
                   aria-label="Your guess"
                   aria-describedby={feedback ? "daily-feedback" : undefined}
-                  className="flex-1 min-w-0 min-h-[44px] rounded-lg border border-[#e0e0e0] bg-[#fdfdfd] px-4 py-3 text-base sm:text-sm font-bold uppercase tracking-wide text-slate-900 placeholder:font-normal placeholder:normal-case placeholder:tracking-normal placeholder:text-slate-500 focus:bg-white focus:border-[#2a4d69] focus:ring-2 focus:ring-[#adc2d2]/30 focus:outline-none transition"
+                  className="flex-1 min-w-0 min-h-[44px] rounded-xl border border-[#e0e0e0] bg-white px-4 py-3 text-base sm:text-sm font-bold uppercase tracking-wide text-slate-900 placeholder:font-normal placeholder:normal-case placeholder:tracking-normal placeholder:text-slate-500 focus:bg-white focus:border-[#2a4d69] focus:ring-2 focus:ring-[#adc2d2]/30 focus:outline-none transition-[background-color,border-color,color,box-shadow] duration-150"
                   id="daily-input"
                 />
                 <button
                   type="button"
                   onClick={submitGuess}
                   disabled={!input.trim()}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-[#2a4d69] px-5 text-xs font-bold text-white transition active:scale-[0.96] enabled:hover:bg-[#1d354b] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[#2a4d69] pl-5 pr-4 text-xs font-bold text-white transition-[background-color,border-color,color,transform,scale,box-shadow] duration-150 enabled:active:scale-[0.96] enabled:hover:bg-[#1d354b] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 disabled:bg-slate-200 disabled:text-slate-500 disabled:opacity-100 disabled:cursor-not-allowed"
                   id="daily-submit-btn"
                 >
                   Guess
@@ -345,7 +441,7 @@ export default function Daily() {
               </div>
             </div>
           ) : (
-            <div className="rounded-xl border border-[#e0e0e0] bg-slate-50/60 p-6 text-center space-y-2">
+            <div className="surface-card rounded-2xl p-6 text-center space-y-2">
               {status === "won" ? (
                 <p className="inline-flex items-center gap-1.5 text-sm font-bold text-emerald-700">
                   <Check className="h-4 w-4" aria-hidden="true" /> Solved in{" "}
@@ -373,7 +469,7 @@ export default function Daily() {
                 <button
                   type="button"
                   onClick={handleShare}
-                  className="inline-flex w-full sm:w-auto min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white hover:border-[#adc2d2] hover:bg-slate-50 text-slate-700 font-bold text-xs px-5 py-2.5 transition duration-150 active:scale-[0.96] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40"
+                  className="inline-flex w-full sm:w-auto min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#e0e0e0] bg-white hover:border-[#adc2d2] hover:bg-slate-50 text-slate-700 font-bold text-xs pl-4 pr-5 py-2.5 transition-[background-color,border-color,color,transform,scale,box-shadow] duration-150 active:scale-[0.96] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40"
                   id="daily-share-btn"
                 >
                   <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -386,15 +482,29 @@ export default function Daily() {
                 <Link
                   href={`/?id=${encodeURIComponent(entry.id)}`}
                   id="daily-entry-link"
-                  className="inline-flex w-full sm:w-auto min-h-[44px] items-center justify-center gap-1 rounded-lg px-4 py-2.5 text-xs font-bold text-[#2a4d69] hover:bg-[#2a4d69]/5 hover:text-[#1d354b] transition active:scale-[0.96] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40"
+                  className="group inline-flex w-full sm:w-auto min-h-[44px] items-center justify-center gap-1 rounded-xl pl-4 pr-3 py-2.5 text-xs font-bold text-[#2a4d69] hover:bg-[#2a4d69]/5 hover:text-[#1d354b] transition-[background-color,border-color,color,transform,scale,box-shadow] duration-150 active:scale-[0.96] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40"
                 >
                   View full entry
-                  <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  <ChevronRight
+                    className="h-3.5 w-3.5 transition-[transform,translate] duration-150 ease-[var(--ease-ui)] group-hover:translate-x-0.5"
+                    aria-hidden="true"
+                  />
                 </Link>
               </div>
-              <p className="flex items-center justify-center gap-1.5 pt-2 text-xs text-slate-600 font-mono">
-                <Lock className="h-3 w-3" aria-hidden="true" />
-                New puzzle at midnight Jamaica time
+              <p
+                className="flex items-center justify-center gap-1.5 pt-2 text-xs text-slate-600 font-mono tabular-nums"
+                id="daily-countdown"
+              >
+                <Clock className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
+                <span>
+                  Next puzzle in{" "}
+                  <time
+                    dateTime={`PT${Math.max(0, Math.ceil(countdownMs / 1000))}S`}
+                    className="font-bold text-slate-800"
+                  >
+                    {formatCountdown(countdownMs)}
+                  </time>
+                </span>
               </p>
             </div>
           )}
@@ -426,6 +536,95 @@ export default function Daily() {
                   </span>
                 );
               })}
+            </div>
+          )}
+
+          {/* Lifetime daily stats — shown once today's puzzle is complete */}
+          {finished && (
+            <div
+              className="surface-card rounded-2xl p-5 sm:p-6 space-y-5"
+              id="daily-stats-card"
+            >
+              <div className="space-y-3">
+                <h2 className="text-[11px] font-bold text-slate-600 uppercase tracking-wider font-mono">
+                  Your Daily Stats
+                </h2>
+                <dl className="grid grid-cols-4 gap-2 text-center">
+                  {[
+                    { label: "Played", value: String(stats.played) },
+                    { label: "Win %", value: `${stats.winRate}%` },
+                    { label: "Streak", value: String(stats.currentStreak) },
+                    { label: "Best", value: String(stats.bestStreak) },
+                  ].map((kpi) => (
+                    <div
+                      key={kpi.label}
+                      className="flex flex-col-reverse rounded-xl border border-slate-200/70 bg-slate-50/80 px-2 py-2.5"
+                    >
+                      <dt className="mt-0.5 text-[11px] font-semibold text-slate-600">
+                        {kpi.label}
+                      </dt>
+                      <dd className="font-display text-xl sm:text-2xl font-black tracking-tight text-slate-900 tabular-nums">
+                        {kpi.value}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+
+              <div className="space-y-2 border-t border-slate-100 pt-4">
+                <h3 className="text-[11px] font-bold text-slate-600 uppercase tracking-wider font-mono">
+                  Guess distribution
+                </h3>
+                <div className="space-y-1.5">
+                  {([1, 2, 3] as const).map((guessNum) => {
+                    const count = stats.distribution[guessNum - 1];
+                    const isTodayWin = todayWinningBucket === guessNum;
+                    const widthPct =
+                      count > 0
+                        ? Math.max(8, Math.round((count / maxDistribution) * 100))
+                        : 0;
+                    return (
+                      <div key={guessNum} className="flex items-center gap-2.5 text-xs">
+                        <span
+                          className={`w-4 shrink-0 text-right font-mono font-bold tabular-nums ${
+                            isTodayWin ? "text-emerald-700" : "text-slate-600"
+                          }`}
+                        >
+                          {guessNum}
+                        </span>
+                        <div className="h-6 flex-1 overflow-hidden rounded-md bg-slate-100">
+                          {count > 0 && (
+                            <div
+                              className={`h-full rounded-md transition-[width] duration-500 ease-[var(--ease-ui)] ${
+                                isTodayWin
+                                  ? "bg-emerald-600"
+                                  : todayWinningBucket !== null
+                                    ? "bg-[#2a4d69]/75"
+                                    : "bg-[#2a4d69]"
+                              }`}
+                              style={{ width: `${widthPct}%` }}
+                              aria-hidden="true"
+                            />
+                          )}
+                        </div>
+                        <span
+                          className={`w-7 shrink-0 text-right font-mono font-bold tabular-nums ${
+                            isTodayWin ? "text-emerald-700" : "text-slate-700"
+                          }`}
+                        >
+                          {count}
+                          <span className="sr-only">
+                            {" "}
+                            {count === 1 ? "win" : "wins"} in {guessNum}{" "}
+                            {guessNum === 1 ? "guess" : "guesses"}
+                            {isTodayWin ? " (today)" : ""}
+                          </span>
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
           )}
         </>

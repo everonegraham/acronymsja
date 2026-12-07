@@ -44,6 +44,118 @@ export function matchTier(entry: Acronym, query: string): number | null {
   return null;
 }
 
+// Optimal String Alignment (restricted Damerau-Levenshtein) distance:
+// insertions, deletions, substitutions, and adjacent transpositions each cost 1.
+function damerauDistance(a: string, b: string): number {
+  const m = a.length;
+  const n = b.length;
+  if (m === 0) return n;
+  if (n === 0) return m;
+
+  const d: number[][] = Array.from({ length: m + 1 }, () => new Array<number>(n + 1).fill(0));
+  for (let i = 0; i <= m; i++) d[i][0] = i;
+  for (let j = 0; j <= n; j++) d[0][j] = j;
+
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      let best = Math.min(
+        d[i - 1][j] + 1,
+        d[i][j - 1] + 1,
+        d[i - 1][j - 1] + cost,
+      );
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+        best = Math.min(best, d[i - 2][j - 2] + 1);
+      }
+      d[i][j] = best;
+    }
+  }
+  return d[m][n];
+}
+
+interface FuzzyScore {
+  // 0 = acronym/alias typo, 1 = fullName/alias word typo
+  kind: 0 | 1;
+  distance: number;
+  lenDelta: number;
+}
+
+interface FuzzyCandidate extends FuzzyScore {
+  entry: Acronym;
+}
+
+function isBetterScore(next: FuzzyScore, current: FuzzyScore | null): boolean {
+  if (!current) return true;
+  if (next.kind !== current.kind) return next.kind < current.kind;
+  if (next.distance !== current.distance) return next.distance < current.distance;
+  return next.lenDelta < current.lenDelta;
+}
+
+// Typo-tolerant suggestions for queries that do not match normally.
+// Adjacent swaps (e.g. NTH -> NHT, STTAIN -> STATIN) count as one edit.
+export function fuzzySuggestions(
+  entries: Acronym[],
+  query: string,
+  limit = 4,
+): Acronym[] {
+  if (limit <= 0) return [];
+  const tokens = queryTokens(query);
+  const joined = tokens.join("");
+  if (joined.length < 3) return [];
+
+  const singleWord = tokens.length === 1 && tokens[0].length >= 4 ? tokens[0] : null;
+  const candidates: FuzzyCandidate[] = [];
+
+  for (const entry of entries) {
+    if (matchTier(entry, query) !== null) continue;
+
+    let best: FuzzyScore | null = null;
+    const aliases = entry.aliases ?? [];
+    const acronymTargets = [compact(entry.acronym), ...aliases.map(compact)];
+
+    for (const target of acronymTargets) {
+      if (target.length < 3) continue;
+      const maxDist = target.length <= 4 ? 1 : 2;
+      const lenDelta = Math.abs(joined.length - target.length);
+      if (lenDelta > maxDist) continue;
+      const distance = damerauDistance(joined, target);
+      if (distance <= maxDist) {
+        const score: FuzzyScore = { kind: 0, distance, lenDelta };
+        if (isBetterScore(score, best)) best = score;
+      }
+    }
+
+    if (singleWord && !best) {
+      const words = [...queryTokens(entry.fullName), ...aliases.flatMap(queryTokens)];
+      for (const word of words) {
+        if (word.length < 4) continue;
+        const lenDelta = Math.abs(singleWord.length - word.length);
+        if (lenDelta > 1) continue;
+        const distance = damerauDistance(singleWord, word);
+        if (distance <= 1) {
+          const score: FuzzyScore = { kind: 1, distance, lenDelta };
+          if (isBetterScore(score, best)) best = score;
+        }
+      }
+    }
+
+    if (best) {
+      candidates.push({ entry, ...best });
+    }
+  }
+
+  candidates.sort((a, b) => {
+    if (a.kind !== b.kind) return a.kind - b.kind;
+    if (a.distance !== b.distance) return a.distance - b.distance;
+    if (a.lenDelta !== b.lenDelta) return a.lenDelta - b.lenDelta;
+    const acroCmp = a.entry.acronym.localeCompare(b.entry.acronym);
+    if (acroCmp !== 0) return acroCmp;
+    return a.entry.fullName.localeCompare(b.entry.fullName);
+  });
+
+  return candidates.slice(0, limit).map((c) => c.entry);
+}
+
 // The propose form URL, with the acronym field filled in when the failed search
 // looks like an acronym. Works with both Google Forms (`entry.XXXX`) and the
 // default GitHub form (`acronym` in new-acronym.yml).
