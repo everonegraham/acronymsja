@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertCircle } from "lucide-react";
+import { AlertCircle, Bookmark } from "lucide-react";
 import type { Acronym } from "../../lib/acronyms";
 import { proposeUrlFor } from "../../lib/search";
 import { siteConfig } from "../../lib/site";
@@ -8,6 +8,8 @@ import { siteConfig } from "../../lib/site";
 interface EmptyStateProps {
   searchTerm: string;
   hasCategoryFilter: boolean;
+  savedOnly: boolean;
+  savedCount: number;
   suggestions: Acronym[];
   onSelectSuggestion: (item: Acronym) => void;
   onResetFilters: () => void;
@@ -16,10 +18,45 @@ interface EmptyStateProps {
 export default function EmptyState({
   searchTerm,
   hasCategoryFilter,
+  savedOnly,
+  savedCount,
   suggestions,
   onSelectSuggestion,
   onResetFilters,
 }: EmptyStateProps) {
+  const isSavedEmpty = savedOnly && savedCount === 0 && !searchTerm.trim();
+
+  if (isSavedEmpty) {
+    return (
+      <div
+        className="rounded-2xl border border-dashed border-[#adc2d2] bg-white dark:border-white/15 dark:bg-[#15202b] px-6 py-10 sm:p-12 text-center"
+        id="empty-state-view"
+      >
+        <Bookmark
+          aria-hidden="true"
+          className="mx-auto h-12 w-12 text-amber-500/80 dark:text-amber-400/80"
+        />
+        <h3 className="mt-4 text-base font-bold text-slate-800 dark:text-slate-100 text-balance">
+          No saved acronyms yet
+        </h3>
+        <p className="mt-2 text-sm text-slate-600 dark:text-slate-300 max-w-md mx-auto text-pretty">
+          Tap the bookmark icon on any acronym card or detail popup to save it
+          here for quick reference and custom Quiz or Guess practice.
+        </p>
+        <div className="mt-5 flex items-center justify-center">
+          <button
+            type="button"
+            onClick={onResetFilters}
+            className="min-h-[44px] sm:min-h-[40px] inline-flex items-center rounded-lg bg-[#2a4d69] px-4 py-2 text-sm font-bold text-white hover:bg-[#1d354b] dark:bg-[#2a4d69] dark:hover:bg-[#355f80] transition-[background-color,transform] duration-150 active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 focus-visible:ring-offset-2 dark:focus-visible:ring-[#81b29a]/60 dark:focus-visible:ring-offset-[#15202b]"
+            id="reset-empty-filters-btn"
+          >
+            Browse All Acronyms
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div
       className="rounded-2xl border border-dashed border-[#adc2d2] bg-white dark:border-white/15 dark:bg-[#15202b] px-6 py-10 sm:p-12 text-center"
@@ -31,14 +68,20 @@ export default function EmptyState({
       />
       <h3 className="mt-4 text-base font-bold text-slate-800 dark:text-slate-100 text-balance">
         {searchTerm.trim() ? (
-          <>No results for &ldquo;{searchTerm.trim()}&rdquo;</>
+          <>
+            No {savedOnly ? "saved " : ""}results for &ldquo;{searchTerm.trim()}
+            &rdquo;
+          </>
+        ) : savedOnly ? (
+          "No Matching Saved Acronyms"
         ) : (
           "No Acronyms Found"
         )}
       </h3>
       <p className="mt-2 text-sm text-slate-600 dark:text-slate-300 max-w-md mx-auto text-pretty">
-        Try a different keyword, or clear the search to browse the full list. If
-        an acronym is missing, you can propose it for the directory.
+        {savedOnly
+          ? "None of your saved acronyms match the active search or category filter. Clear filters to view the full directory."
+          : "Try a different keyword, or clear the search to browse the full list. If an acronym is missing, you can propose it for the directory."}
       </p>
       {suggestions.length > 0 && (
         <div
@@ -68,7 +111,7 @@ export default function EmptyState({
         </div>
       )}
       <div className="mt-5 flex flex-col sm:flex-row items-center justify-center gap-3">
-        {!hasCategoryFilter && (
+        {!hasCategoryFilter && !savedOnly && (
           <a
             href={proposeUrlFor(
               searchTerm,

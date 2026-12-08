@@ -1,12 +1,24 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef } from "react";
-import { Calendar, ChevronRight, ExternalLink, X } from "lucide-react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import {
+  Bookmark,
+  Calendar,
+  ChevronRight,
+  ExternalLink,
+  ImageDown,
+  Loader2,
+  X,
+} from "lucide-react";
 import {
   CATEGORY_META,
   type Acronym,
   type Category,
 } from "../../lib/acronyms";
+import {
+  shareOrDownloadAcronymCard,
+  type ShareCardTheme,
+} from "../../lib/share-card";
 import { correctionUrlFor } from "../../lib/site";
 import {
   buildShareUrl,
@@ -23,6 +35,7 @@ interface AcronymModalProps {
   allAcronyms: Acronym[];
   searchTerm: string;
   copiedStates: Record<string, boolean>;
+  isSaved: boolean;
   onClose: () => void;
   onCopyText: (
     id: string,
@@ -31,6 +44,8 @@ interface AcronymModalProps {
     toastMsg?: string,
     errorMsg?: string,
   ) => void;
+  onToggleSaved: (item: Acronym, e: React.MouseEvent) => void;
+  onShowToast: (message: string, ok: boolean) => void;
   onSwitchEntry: (id: string) => void;
   onFilterByCategory: (cat: Category) => void;
 }
@@ -40,12 +55,16 @@ export default function AcronymModal({
   allAcronyms,
   searchTerm,
   copiedStates,
+  isSaved,
   onClose,
   onCopyText,
+  onToggleSaved,
+  onShowToast,
   onSwitchEntry,
   onFilterByCategory,
 }: AcronymModalProps) {
   const modalRef = useRef<HTMLDivElement>(null);
+  const [isSharingCard, setIsSharingCard] = useState(false);
 
   const mentionedAcronyms = useMemo(
     () => findMentionedAcronyms(acronym, allAcronyms),
@@ -106,6 +125,31 @@ export default function AcronymModal({
     modalRef.current?.focus();
   };
 
+  const handleShareCard = async () => {
+    if (isSharingCard) return;
+    setIsSharingCard(true);
+    try {
+      const theme: ShareCardTheme = document.documentElement.classList.contains(
+        "dark",
+      )
+        ? "dark"
+        : "light";
+      const outcome = await shareOrDownloadAcronymCard(acronym, theme);
+      if (outcome === "shared") {
+        onShowToast("Card shared", true);
+      } else if (outcome === "downloaded") {
+        onShowToast("Card saved as PNG", true);
+      }
+    } catch {
+      onShowToast("Couldn't create share card", false);
+    } finally {
+      setIsSharingCard(false);
+    }
+  };
+
+  const actionBtnClass =
+    "min-h-[44px] sm:min-h-[36px] inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200/90 bg-white px-3 py-2 sm:py-1.5 text-xs font-bold text-slate-700 hover:border-[#adc2d2] hover:bg-slate-50 hover:text-[#2a4d69] dark:border-white/12 dark:bg-[#0b1118] dark:text-slate-200 dark:hover:border-[#81b29a]/50 dark:hover:bg-[#1d2c3b] dark:hover:text-white transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 dark:focus-visible:ring-[#81b29a]/50";
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 dark:bg-black/70 backdrop-blur-xs animate-fade-in"
@@ -125,36 +169,98 @@ export default function AcronymModal({
         {/* Profile Content Body */}
         <div
           data-modal-scroll
-          className="p-5 sm:p-6 md:p-8 flex flex-col gap-6 overflow-y-auto max-h-[80vh]"
+          className="p-5 sm:p-6 md:p-8 flex flex-col gap-5 sm:gap-6 overflow-y-auto max-h-[80vh]"
         >
-          <div className="flex items-start justify-between gap-3 sm:gap-4">
-            <div className="min-w-0">
-              <h2
-                id="profile-modal-title"
-                className="text-3xl sm:text-4xl [overflow-wrap:anywhere] font-black font-display tracking-tight text-[#1a1a1a] dark:text-slate-100"
-              >
-                {acronym.acronym}
-              </h2>
-              <h3 className="mt-2 text-sm font-bold text-slate-700 dark:text-slate-200 leading-relaxed font-sans text-balance">
-                {acronym.fullName}
-              </h3>
-              {acronym.aliases && acronym.aliases.length > 0 && (
-                <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                  <span className="text-slate-500 dark:text-slate-400">
-                    Also known as:{" "}
-                  </span>
-                  <span className="font-medium text-slate-700 dark:text-slate-200">
-                    {acronym.aliases.map((alias, idx) => (
-                      <React.Fragment key={alias}>
-                        {idx > 0 && ", "}
-                        {highlightMatch(alias, searchTerm)}
-                      </React.Fragment>
-                    ))}
-                  </span>
-                </p>
-              )}
+          <div className="flex flex-col gap-4">
+            <div className="flex items-start justify-between gap-3 sm:gap-4">
+              <div className="min-w-0">
+                <h2
+                  id="profile-modal-title"
+                  className="text-3xl sm:text-4xl [overflow-wrap:anywhere] font-black font-display tracking-tight text-[#1a1a1a] dark:text-slate-100"
+                >
+                  {acronym.acronym}
+                </h2>
+                <h3 className="mt-2 text-sm font-bold text-slate-700 dark:text-slate-200 leading-relaxed font-sans text-balance">
+                  {acronym.fullName}
+                </h3>
+                {acronym.aliases && acronym.aliases.length > 0 && (
+                  <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                    <span className="text-slate-500 dark:text-slate-400">
+                      Also known as:{" "}
+                    </span>
+                    <span className="font-medium text-slate-700 dark:text-slate-200">
+                      {acronym.aliases.map((alias, idx) => (
+                        <React.Fragment key={alias}>
+                          {idx > 0 && ", "}
+                          {highlightMatch(alias, searchTerm)}
+                        </React.Fragment>
+                      ))}
+                    </span>
+                  </p>
+                )}
+              </div>
+
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  id="modal-save-btn"
+                  onClick={(e) => onToggleSaved(acronym, e)}
+                  aria-pressed={isSaved}
+                  aria-label={
+                    isSaved
+                      ? `Remove ${acronym.acronym} from saved`
+                      : `Save ${acronym.acronym}`
+                  }
+                  title={isSaved ? "Remove from saved" : "Save acronym"}
+                  className={`min-h-[44px] min-w-[44px] sm:min-h-[36px] sm:min-w-[36px] sm:h-9 sm:w-9 inline-flex items-center justify-center rounded-lg border transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 dark:focus-visible:ring-[#81b29a]/50 ${
+                    isSaved
+                      ? "border-amber-300/90 bg-amber-50 text-amber-700 hover:bg-amber-100/80 dark:border-amber-400/35 dark:bg-amber-500/15 dark:text-amber-300 dark:hover:bg-amber-500/25"
+                      : "border-slate-200/90 bg-white text-slate-600 hover:border-[#adc2d2] hover:bg-slate-50 hover:text-[#2a4d69] dark:border-white/12 dark:bg-[#0b1118] dark:text-slate-200 dark:hover:border-[#81b29a]/50 dark:hover:bg-[#1d2c3b] dark:hover:text-white"
+                  }`}
+                >
+                  <Bookmark
+                    aria-hidden="true"
+                    className={`h-4 w-4 ${isSaved ? "fill-current" : ""}`}
+                  />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onClose()}
+                  className="min-h-[44px] min-w-[44px] sm:min-h-[36px] sm:min-w-[36px] sm:h-9 sm:w-9 inline-flex items-center justify-center rounded-lg border border-slate-200/90 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 dark:border-white/12 dark:bg-[#0b1118] dark:text-slate-200 dark:hover:border-[#81b29a]/50 dark:hover:bg-[#1d2c3b] dark:hover:text-white transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 dark:focus-visible:ring-[#81b29a]/50"
+                  id="close-modal-x-btn"
+                  aria-label="Close"
+                >
+                  <X aria-hidden="true" className="h-4 w-4" />
+                </button>
+              </div>
             </div>
-            <div className="flex items-center gap-1.5 shrink-0">
+
+            {/* Share & Copy Actions */}
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                id="modal-share-card-btn"
+                onClick={handleShareCard}
+                disabled={isSharingCard}
+                aria-busy={isSharingCard}
+                title="Share or save definition card as PNG"
+                aria-label={`Share or save ${acronym.acronym} definition card as PNG`}
+                className={`${actionBtnClass} disabled:opacity-60 disabled:cursor-wait`}
+              >
+                {isSharingCard ? (
+                  <Loader2
+                    aria-hidden="true"
+                    className="h-4 w-4 animate-spin shrink-0 text-[#2a4d69] dark:text-[#81b29a]"
+                  />
+                ) : (
+                  <ImageDown
+                    aria-hidden="true"
+                    className="h-4 w-4 shrink-0 text-[#2a4d69] dark:text-[#81b29a]"
+                  />
+                )}
+                <span>{isSharingCard ? "Creating card…" : "Share card"}</span>
+              </button>
+
               <button
                 type="button"
                 id="modal-copy-text-btn"
@@ -167,7 +273,7 @@ export default function AcronymModal({
                     "Couldn't copy full name",
                   );
                 }}
-                className="min-h-[44px] min-w-[44px] sm:min-h-[36px] sm:min-w-0 sm:h-9 sm:w-auto sm:pl-2.5 sm:pr-3 inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200/90 bg-white text-xs font-bold text-slate-700 hover:border-[#adc2d2] hover:bg-slate-50 hover:text-[#2a4d69] dark:border-white/12 dark:bg-[#0b1118] dark:text-slate-200 dark:hover:border-[#81b29a]/50 dark:hover:bg-[#1d2c3b] dark:hover:text-white transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 dark:focus-visible:ring-[#81b29a]/50"
+                className={actionBtnClass}
                 title="Copy acronym and full name"
                 aria-label={`Copy ${acronym.acronym} full name`}
               >
@@ -176,8 +282,9 @@ export default function AcronymModal({
                   size="h-4 w-4"
                   icon="copy"
                 />
-                <span className="hidden sm:inline">Copy text</span>
+                <span>Copy text</span>
               </button>
+
               <button
                 type="button"
                 id="modal-copy-link-btn"
@@ -189,7 +296,7 @@ export default function AcronymModal({
                     "Link copied to clipboard",
                   );
                 }}
-                className="min-h-[44px] min-w-[44px] sm:min-h-[36px] sm:min-w-[36px] sm:h-9 sm:w-9 inline-flex items-center justify-center rounded-lg border border-slate-200/90 bg-white text-slate-600 hover:border-[#adc2d2] hover:bg-slate-50 hover:text-[#2a4d69] dark:border-white/12 dark:bg-[#0b1118] dark:text-slate-200 dark:hover:border-[#81b29a]/50 dark:hover:bg-[#1d2c3b] dark:hover:text-white transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 dark:focus-visible:ring-[#81b29a]/50"
+                className={actionBtnClass}
                 title="Copy link"
                 aria-label={`Copy link to ${acronym.acronym}`}
               >
@@ -197,15 +304,7 @@ export default function AcronymModal({
                   copied={!!copiedStates[`share-${acronym.id}`]}
                   size="h-4 w-4"
                 />
-              </button>
-              <button
-                type="button"
-                onClick={() => onClose()}
-                className="min-h-[44px] min-w-[44px] sm:min-h-[36px] sm:min-w-[36px] sm:h-9 sm:w-9 inline-flex items-center justify-center rounded-lg border border-slate-200/90 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 dark:border-white/12 dark:bg-[#0b1118] dark:text-slate-200 dark:hover:border-[#81b29a]/50 dark:hover:bg-[#1d2c3b] dark:hover:text-white transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 dark:focus-visible:ring-[#81b29a]/50"
-                id="close-modal-x-btn"
-                aria-label="Close"
-              >
-                <X aria-hidden="true" className="h-4 w-4" />
+                <span>Copy link</span>
               </button>
             </div>
           </div>
@@ -237,7 +336,10 @@ export default function AcronymModal({
                   className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold ring-1 transition-[opacity,transform] duration-150 group-hover:opacity-85 group-active:scale-[0.96] ${CATEGORY_META[acronym.category].badge}`}
                 >
                   {CATEGORY_META[acronym.category].label}
-                  <ChevronRight aria-hidden="true" className="h-3 w-3 opacity-75" />
+                  <ChevronRight
+                    aria-hidden="true"
+                    className="h-3 w-3 opacity-75"
+                  />
                 </span>
               </button>
             </div>

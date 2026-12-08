@@ -27,6 +27,17 @@ export function parseCategoriesParam(raw: string | null): Set<Category> {
   return new Set(valid);
 }
 
+export function parseSavedParam(params: URLSearchParams): boolean {
+  const saved = params.get("saved");
+  if (saved === "1" || saved === "true") return true;
+  const cat = params.get("cat");
+  if (!cat) return false;
+  return cat
+    .split(",")
+    .map((c) => c.trim().toLowerCase())
+    .includes("saved");
+}
+
 export function setsEqual<T>(a: Set<T>, b: Set<T>): boolean {
   if (a.size !== b.size) return false;
   for (const item of a) {
@@ -48,6 +59,7 @@ export function buildShareUrl(id: string): string {
 export function buildNextUrl(updates: {
   q?: string | null;
   cat?: Set<Category> | null;
+  saved?: boolean;
   id?: string | null;
 }): string {
   const params = new URLSearchParams(window.location.search);
@@ -63,6 +75,10 @@ export function buildNextUrl(updates: {
     if (cats.length > 0) params.set("cat", cats.join(","));
     else params.delete("cat");
   }
+  if ("saved" in updates) {
+    if (updates.saved) params.set("saved", "1");
+    else params.delete("saved");
+  }
   if ("id" in updates) {
     if (updates.id) params.set("id", updates.id);
     else params.delete("id");
@@ -71,15 +87,20 @@ export function buildNextUrl(updates: {
   return qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
 }
 
-// Filter by category and search query, then sort by match tier and chosen sort order.
+// Filter by saved list, category, and search query, then sort by match tier and chosen sort order.
 export function filterAndSortAcronyms(
   acronyms: Acronym[],
   searchTerm: string,
   sortBy: string,
   activeCategories: Set<Category>,
+  savedSet?: Set<string> | null,
 ): Acronym[] {
   const query = searchTerm.trim();
   let result = [...acronyms];
+
+  if (savedSet) {
+    result = result.filter((a) => savedSet.has(a.id.toLowerCase()));
+  }
 
   if (activeCategories.size > 0) {
     result = result.filter((a) => activeCategories.has(a.category));
@@ -135,21 +156,26 @@ export function filterAndSortAcronyms(
 }
 
 // Fuzzy "Did you mean?" suggestions when a 3+ character search yields no hits.
-// Prefers the active category pool when filtered, falling back to the full list.
+// Prefers the active filtered pool, falling back to the full directory list.
 export function computeSuggestions(
   acronyms: Acronym[],
   activeCategories: Set<Category>,
   searchTerm: string,
   matchCount: number,
+  savedSet?: Set<string> | null,
 ): Acronym[] {
   const trimmed = searchTerm.trim();
   if (matchCount > 0 || trimmed.length < 3) return [];
-  const pool =
-    activeCategories.size > 0
-      ? acronyms.filter((a) => activeCategories.has(a.category))
-      : acronyms;
+  const restricted = Boolean(savedSet || activeCategories.size > 0);
+  const pool = restricted
+    ? acronyms.filter(
+        (a) =>
+          (!savedSet || savedSet.has(a.id.toLowerCase())) &&
+          (activeCategories.size === 0 || activeCategories.has(a.category)),
+      )
+    : acronyms;
   const inPool = fuzzySuggestions(pool, trimmed, 4);
-  if (inPool.length > 0 || activeCategories.size === 0) return inPool;
+  if (inPool.length > 0 || !restricted) return inPool;
   return fuzzySuggestions(acronyms, trimmed, 4);
 }
 

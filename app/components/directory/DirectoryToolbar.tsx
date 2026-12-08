@@ -1,7 +1,15 @@
 "use client";
 
 import React from "react";
-import { ArrowUpDown, ChevronDown, Grid, List, Search, X } from "lucide-react";
+import {
+  ArrowUpDown,
+  Bookmark,
+  ChevronDown,
+  Grid,
+  List,
+  Search,
+  X,
+} from "lucide-react";
 import {
   CATEGORY_META,
   CATEGORY_ORDER,
@@ -18,7 +26,10 @@ interface DirectoryToolbarProps {
   viewMode: "grid" | "list";
   onViewModeChange: (mode: "grid" | "list") => void;
   activeCategories: Set<Category>;
+  savedOnly: boolean;
+  savedCount: number;
   onClearCategories: () => void;
+  onToggleSavedOnly: () => void;
   onToggleCategory: (cat: Category) => void;
   totalCount: number;
   categoryCounts: Record<Category, number>;
@@ -35,7 +46,10 @@ export default function DirectoryToolbar({
   viewMode,
   onViewModeChange,
   activeCategories,
+  savedOnly,
+  savedCount,
   onClearCategories,
+  onToggleSavedOnly,
   onToggleCategory,
   totalCount,
   categoryCounts,
@@ -192,17 +206,39 @@ export default function DirectoryToolbar({
                 type="button"
                 onClick={onClearCategories}
                 className={`shrink-0 min-h-[44px] min-w-[44px] sm:min-h-[38px] sm:min-w-0 inline-flex items-center justify-center gap-1.5 rounded-full px-3.5 py-2 sm:py-1.5 text-xs font-bold transition-[background-color,color,box-shadow,transform] duration-150 active:scale-[0.96] ring-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 dark:focus-visible:ring-[#81b29a]/50 ${
-                  activeCategories.size === 0
+                  activeCategories.size === 0 && !savedOnly
                     ? "bg-[#2a4d69] text-white ring-[#2a4d69] dark:bg-[#81b29a] dark:text-[#0e151d] dark:ring-[#81b29a]"
                     : "bg-white text-slate-600 ring-slate-200 hover:ring-[#adc2d2] hover:text-slate-800 dark:bg-[#0b1118] dark:text-slate-300 dark:ring-white/12 dark:hover:ring-[#81b29a]/40 dark:hover:bg-[#1d2c3b] dark:hover:text-slate-100"
                 }`}
                 id="category-chip-all"
-                aria-pressed={activeCategories.size === 0}
+                aria-pressed={activeCategories.size === 0 && !savedOnly}
               >
                 All
                 <span className="text-[11px] font-mono tabular-nums opacity-80">
                   {totalCount}
                 </span>
+              </button>
+              <button
+                type="button"
+                onClick={onToggleSavedOnly}
+                className={`shrink-0 min-h-[44px] min-w-[44px] sm:min-h-[38px] sm:min-w-0 inline-flex items-center justify-center gap-1.5 rounded-full px-3.5 py-2 sm:py-1.5 text-xs font-bold transition-[background-color,color,box-shadow,transform] duration-150 active:scale-[0.96] ring-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 dark:focus-visible:ring-[#81b29a]/50 ${
+                  savedOnly
+                    ? "bg-amber-50 text-amber-800 ring-amber-600/30 dark:bg-amber-950/60 dark:text-amber-300 dark:ring-amber-400/35"
+                    : "bg-white text-slate-600 ring-slate-200 hover:ring-[#adc2d2] hover:text-slate-800 dark:bg-[#0b1118] dark:text-slate-300 dark:ring-white/12 dark:hover:ring-[#81b29a]/40 dark:hover:bg-[#1d2c3b] dark:hover:text-slate-100"
+                }`}
+                id="category-chip-saved"
+                aria-pressed={savedOnly}
+              >
+                <Bookmark
+                  aria-hidden="true"
+                  className={`h-3.5 w-3.5 shrink-0 ${savedOnly ? "fill-current" : ""}`}
+                />
+                Saved
+                {savedCount > 0 && (
+                  <span className="text-[11px] font-mono tabular-nums opacity-85">
+                    {savedCount}
+                  </span>
+                )}
               </button>
               {CATEGORY_ORDER.map((cat) => {
                 const active = activeCategories.has(cat);
