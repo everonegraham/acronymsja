@@ -1,5 +1,23 @@
+"use client";
+
+import { useMemo, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { Brain, Puzzle, Target, ChevronRight, type LucideIcon } from "lucide-react";
+import {
+  Bookmark,
+  Brain,
+  Puzzle,
+  Target,
+  ChevronRight,
+  type LucideIcon,
+} from "lucide-react";
+import { acronymsData } from "../lib/acronyms";
+import { filterPlayableEntries } from "../lib/games";
+import {
+  filterSavedEntries,
+  getSavedIdsServerSnapshot,
+  getSavedIdsSnapshot,
+  subscribeSaved,
+} from "../lib/saved";
 import { DailyStatusBadge } from "./DailyBanner";
 
 interface GameMeta {
@@ -50,6 +68,15 @@ const PRACTICE_GAMES: PracticeGameMeta[] = [
 
 export default function Games() {
   const DailyIcon = DAILY_GAME.icon;
+  const savedIds = useSyncExternalStore(
+    subscribeSaved,
+    getSavedIdsSnapshot,
+    getSavedIdsServerSnapshot,
+  );
+  const savedCount = useMemo(
+    () => filterPlayableEntries(filterSavedEntries(acronymsData, savedIds)).length,
+    [savedIds],
+  );
 
   return (
     <div className="animate-fade-in w-full max-w-3xl mx-auto py-4 space-y-8">
@@ -140,6 +167,54 @@ export default function Games() {
             );
           })}
         </div>
+
+        {/* Quick-launch saved practice strip when the visitor has bookmarked acronyms */}
+        {savedCount > 0 && (
+          <section
+            aria-label="Practice saved acronyms"
+            id="games-saved-card"
+            className="surface-card rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
+          >
+            <div className="flex items-start gap-3.5 min-w-0">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#2a4d69]/10 text-[#2a4d69] dark:bg-[#81b29a]/15 dark:text-[#81b29a]">
+                <Bookmark className="h-5 w-5 fill-current" aria-hidden="true" />
+              </div>
+              <div className="space-y-1 min-w-0">
+                <h2 className="font-display text-base font-bold tracking-tight text-slate-900 dark:text-slate-100">
+                  Practice your {savedCount} saved{" "}
+                  {savedCount === 1 ? "acronym" : "acronyms"}
+                </h2>
+                <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed text-pretty">
+                  Run a focused round built from your bookmarked list.
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
+              <Link
+                href="/games/quiz?saved=1"
+                id="games-saved-quiz-link"
+                className="group inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-xl bg-[#2a4d69] pl-4 pr-3.5 py-2.5 text-xs font-bold text-white hover:bg-[#1d354b] dark:bg-[#2a4d69] dark:hover:bg-[#355f80] transition-[background-color,transform,scale,box-shadow] duration-150 active:scale-[0.96] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 dark:focus-visible:ring-[#8ab8dc]/60"
+              >
+                Quiz saved
+                <ChevronRight
+                  className="h-3.5 w-3.5 transition-[transform,translate] duration-150 ease-[var(--ease-ui)] group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
+              </Link>
+              <Link
+                href="/games/guess?saved=1"
+                id="games-saved-guess-link"
+                className="group inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#e0e0e0] bg-white pl-4 pr-3.5 py-2.5 text-xs font-bold text-slate-700 hover:border-[#adc2d2] hover:bg-slate-50 dark:border-white/12 dark:bg-[#0b1118] dark:text-slate-200 dark:hover:border-[#81b29a]/50 dark:hover:bg-[#1d2c3b] transition-[background-color,border-color,color,transform,scale,box-shadow] duration-150 active:scale-[0.96] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 dark:focus-visible:ring-[#81b29a]/50"
+              >
+                Guess saved
+                <ChevronRight
+                  className="h-3.5 w-3.5 transition-[transform,translate] duration-150 ease-[var(--ease-ui)] group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
+              </Link>
+            </div>
+          </section>
+        )}
       </div>
     </div>
   );
