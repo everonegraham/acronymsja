@@ -5,6 +5,7 @@
     "category": "government",
     "fullName": "Office of the Prime Minister",
     "description": "The primary administrative office assisting the Prime Minister in coordinating governance, leading policy development, and communicating state activities. It manages national portfolios such as digital transformation, information, and high-priority development strategies.",
+    "aliases": ["Jamaica House", "Prime Minister's Office"],
     "established": "1962",
     "website": "https://opm.gov.jm/"
   },
@@ -14,6 +15,7 @@
     "category": "government",
     "fullName": "Office of the Cabinet",
     "description": "Provides strategic administrative support, guidance, and policy coordination to the Cabinet of Jamaica—the highest decision-making executive body in the land.",
+    "aliases": ["Cabinet Office"],
     "established": "1962",
     "website": "https://cabinet.gov.jm/"
   },
@@ -23,6 +25,7 @@
     "category": "government",
     "fullName": "Ministry of Culture, Gender, Entertainment and Sport",
     "description": "Responsible for cultivating national identity, safeguarding cultural heritage, promoting gender equity, supporting sports development, and fostering the creative industries.",
+    "aliases": ["MCGES", "Culture Ministry", "Sports Ministry"],
     "established": "2016",
     "website": "https://mcges.gov.jm/"
   },
@@ -32,6 +35,7 @@
     "category": "government",
     "fullName": "Ministry of National Security",
     "description": "Charged with protecting Jamaica's national sovereignty, keeping public order, and supervising national law enforcement agencies (such as the Constabulary and Military), correctional systems, and border entry regulations.",
+    "aliases": ["National Security Ministry", "Security Ministry"],
     "established": "1962",
     "website": "https://www.mns.gov.jm/"
   },
@@ -41,6 +45,7 @@
     "category": "government",
     "fullName": "Ministry of Health and Wellness",
     "description": "Responsible for the overall management and delivery of public healthcare services in Jamaica, formulating policies and managing public clinical institutions.",
+    "aliases": ["MOH", "Health Ministry"],
     "established": "1962",
     "website": "https://www.moh.gov.jm/"
   },
@@ -50,6 +55,7 @@
     "category": "government",
     "fullName": "Ministry of Finance and the Public Service",
     "description": "Responsible for planning and executing the government's financial policies, managing the national budget, public debt, taxation, and public sector human resources.",
+    "aliases": ["MOF", "MOFP", "Finance Ministry"],
     "established": "1962",
     "website": "https://www.mof.gov.jm/"
   },
@@ -59,6 +65,7 @@
     "category": "government",
     "fullName": "Ministry of Education and Youth",
     "description": "Guides and regulates public education, early childhood through tertiary institutions, curriculum development, and youth empowerment initiatives.",
+    "aliases": ["MOE", "MOEYI", "Education Ministry"],
     "established": "1962",
     "website": "https://moey.gov.jm/"
   },
@@ -68,6 +75,7 @@
     "category": "government",
     "fullName": "Ministry of Justice",
     "description": "Formulates policies and administers services to support the courts, legal aid, restorative justice, victim support, and law reform.",
+    "aliases": ["Justice Ministry"],
     "established": "1962"
   },
   {
@@ -76,6 +84,7 @@
     "category": "government",
     "fullName": "Ministry of Foreign Affairs and Foreign Trade",
     "description": "Responsible for formulating and implementing Jamaica's foreign policy, foreign trade negotiations, and managing relations with international bodies.",
+    "aliases": ["Foreign Affairs"],
     "established": "1962",
     "website": "https://mfaft.gov.jm/"
   },
@@ -85,6 +94,7 @@
     "category": "government",
     "fullName": "Ministry of Labour and Social Security",
     "description": "Manages public welfare programmes, national insurance pensions, labour relations, employment programmes, and social security safety nets.",
+    "aliases": ["Labour Ministry", "Social Security"],
     "established": "1962",
     "website": "https://mlss.gov.jm/"
   },
@@ -94,6 +104,7 @@
     "category": "government",
     "fullName": "Ministry of Tourism",
     "description": "Coordinates tourism development, travel marketing, hospitality training, and legislative oversight to foster tourism sector growth.",
+    "aliases": ["Tourism Ministry"],
     "established": "1962",
     "website": "https://mot.gov.jm/"
   },
@@ -103,6 +114,7 @@
     "category": "government",
     "fullName": "Ministry of Local Government and Community Development",
     "description": "Coordinates local government administrations, municipal corporations, public sanitation, community projects, and disaster preparedness.",
+    "aliases": ["Local Government Ministry"],
     "established": "1962",
     "website": "https://www.localgovjamaica.gov.jm/"
   },
@@ -112,6 +124,7 @@
     "category": "government",
     "fullName": "Ministry of Science, Energy, Telecommunications and Transport",
     "description": "Restructured ministry responsible for national policies in information communications technology, public transport networks, and energy security.",
+    "aliases": ["MSET", "METT", "MTM", "Energy Ministry", "Transport Ministry"],
     "established": "2023",
     "website": "https://www.mset.gov.jm/"
   },
@@ -121,6 +134,7 @@
     "category": "public",
     "fullName": "Bank of Jamaica",
     "description": "The central bank of Jamaica, responsible for formulating monetary policy, maintaining price and exchange rate stability, and supervising deposit-taking institutions.",
+    "aliases": ["central bank"],
     "established": "1960",
     "website": "https://www.boj.org.jm/"
   },
@@ -130,6 +144,7 @@
     "category": "public",
     "fullName": "National Environment and Planning Agency",
     "description": "Tasked with natural resource protection, sustainable environmental management, physical town and country planning, and development permitting.",
+    "aliases": ["NRCA", "TCPA", "environment agency"],
     "established": "2001",
     "website": "https://nepa.gov.jm/"
   },
@@ -139,6 +154,7 @@
     "category": "public",
     "fullName": "National Works Agency",
     "description": "Responsible for planning, constructing, and maintaining Jamaica's main road network, bridges, flood control systems, and public civil works.",
+    "aliases": ["Public Works", "roads agency"],
     "established": "2001",
     "website": "https://nwa.gov.jm/"
   },
@@ -148,6 +164,7 @@
     "category": "public",
     "fullName": "Statistical Institute of Jamaica",
     "description": "National statistical agency with the authority to collect, compile, analyse, abstract, and publish demographic, social, and economic data.",
+    "aliases": ["census", "statistics office"],
     "established": "1984",
     "website": "https://statinja.gov.jm/"
   },
@@ -157,6 +174,7 @@
     "category": "public",
     "fullName": "Jamaica Urban Transit Corporation Limited",
     "description": "State-owned municipal bus company providing public transportation services within the Kingston Metropolitan Transport Region (KMTR).",
+    "aliases": ["bus company", "city bus"],
     "established": "1998",
     "website": "https://jutc.gov.jm/"
   },
@@ -166,7 +184,7 @@
     "category": "public",
     "fullName": "Human Employment and Resource Training / National Service Training Agency Trust",
     "description": "Jamaica's leading provider of technical and vocational education and training, offering certifications to build a highly skilled workforce.",
-    "aliases": ["HEART", "HEART Trust", "NTA"],
+    "aliases": ["HEART", "HEART Trust", "NTA", "NYS"],
     "established": "1982",
     "website": "https://www.heart-nsta.org/"
   },
@@ -176,6 +194,7 @@
     "category": "public",
     "fullName": "Jamaica Anti-Doping Commission",
     "description": "Executes anti-doping programmes in compliance with the World Anti-Doping Agency (WADA) Code to preserve athletic integrity.",
+    "aliases": ["anti-doping"],
     "established": "2008",
     "website": "https://jadco.gov.jm/"
   },
@@ -185,6 +204,7 @@
     "category": "public",
     "fullName": "Jamaica Intellectual Property Office",
     "description": "Administers and enforces laws related to intellectual property, including patents, trademarks, industrial designs, and copyrights.",
+    "aliases": ["trademarks", "patents", "copyright office"],
     "established": "2001",
     "website": "https://www.jipo.gov.jm/"
   },
@@ -194,6 +214,7 @@
     "category": "public",
     "fullName": "Jamaica Promotions Corporation",
     "description": "Government investment and export promotion agency, working to attract foreign direct investments and expand local trade markets.",
+    "aliases": ["Do Business Jamaica"],
     "established": "1988",
     "website": "https://dobusinessjamaica.com/"
   },
@@ -203,6 +224,7 @@
     "category": "public",
     "fullName": "Office of Utilities Regulation",
     "description": "Independent regulatory body of utility services, regulating electricity, water, sewerage, and telecommunication tariffs and standards.",
+    "aliases": ["utilities regulator"],
     "established": "1997",
     "website": "https://our.org.jm/"
   },
@@ -212,6 +234,7 @@
     "category": "public",
     "fullName": "Development Bank of Jamaica Limited",
     "description": "Provides development finance, grants, and technical capacity-building resources to private enterprises and MSMEs.",
+    "aliases": ["NIBJ", "NDB", "Development Bank"],
     "established": "2000",
     "website": "https://dbankjm.com/"
   },
@@ -221,6 +244,7 @@
     "category": "public",
     "fullName": "Independent Commission of Investigations",
     "description": "Independent parliamentary commission tasked with investigating human rights abuses and deaths caused by state security forces.",
+    "aliases": ["police oversight"],
     "established": "2010"
   },
   {
@@ -229,6 +253,7 @@
     "category": "public",
     "fullName": "Planning Institute of Jamaica",
     "description": "Foremost national planning agency coordinating development of social, economic, and environmental policies under Vision 2030.",
+    "aliases": ["Planning Institute", "Vision 2030"],
     "established": "1984",
     "website": "https://www.pioj.gov.jm/"
   },
@@ -238,6 +263,7 @@
     "category": "public",
     "fullName": "National Solid Waste Management Authority",
     "description": "Statutory body responsible for waste collection, sanitary transportation, landfill site management, and municipal regulatory enforcement.",
+    "aliases": ["garbage collection", "sanitation"],
     "established": "2001",
     "website": "https://www.nswma.gov.jm/"
   },
@@ -256,6 +282,7 @@
     "category": "public",
     "fullName": "Urban Development Corporation",
     "description": "Statutory body leading sustainable urban and rural real estate development, town planning, and public attractions management.",
+    "aliases": ["Urban Development"],
     "established": "1968",
     "website": "https://udcja.com/"
   },
@@ -274,6 +301,7 @@
     "category": "public",
     "fullName": "Passport, Immigration and Citizenship Agency",
     "description": "Executive agency issuing travel passports, administering border control protocols, and processing residency and citizenship applications.",
+    "aliases": ["passport office", "immigration"],
     "established": "2007",
     "website": "https://www.pica.gov.jm/"
   },
@@ -283,6 +311,7 @@
     "category": "government",
     "fullName": "Registrar General's Department",
     "description": "Sole national registry responsible for civil records of births, marriages, deaths, and vital demographic statistics.",
+    "aliases": ["Registrar General", "birth certificate", "birth paper"],
     "established": "1879",
     "website": "https://www.rgd.gov.jm/"
   },
@@ -292,6 +321,7 @@
     "category": "public",
     "fullName": "National Land Agency",
     "description": "Consolidates national land titles, geographic maps, evaluations, and estate management of public Crown lands.",
+    "aliases": ["Titles Office", "land titles", "Survey Department"],
     "established": "2001",
     "website": "https://www.nla.gov.jm/"
   },
@@ -310,7 +340,7 @@
     "category": "public",
     "fullName": "Tax Administration Jamaica",
     "description": "The Semi-Autonomous Revenue Authority (SARA) of Jamaica, responsible for domestic tax collection and revenue law enforcement.",
-    "aliases": ["Inland Revenue"],
+    "aliases": ["Inland Revenue", "tax office", "Collector of Taxes"],
     "established": "2011",
     "website": "https://www.jamaicatax.gov.jm/"
   },
@@ -320,6 +350,7 @@
     "category": "public",
     "fullName": "Financial Services Commission",
     "description": "Supervises and regulates non-deposit-taking financial entities, including insurance companies, securities brokers, and private pension funds.",
+    "aliases": ["Financial Services Regulator"],
     "established": "2001",
     "website": "https://www.fscjamaica.org/"
   },
@@ -338,6 +369,7 @@
     "category": "public",
     "fullName": "National Water Commission",
     "description": "The primary public utility provider of clean drinking water supply, catchment treatment, and wastewater sanitation services.",
+    "aliases": ["water commission", "water company"],
     "established": "1980",
     "website": "https://www.nwcjamaica.com/"
   },
@@ -347,6 +379,7 @@
     "category": "public",
     "fullName": "Rural Agricultural Development Authority",
     "description": "Jamaica's chief agricultural extension agency, providing technical training, agrarian resource management, and rural development support.",
+    "aliases": ["agricultural extension"],
     "established": "1990",
     "website": "https://www.rada.gov.jm/"
   },
@@ -356,6 +389,7 @@
     "category": "public",
     "fullName": "National Housing Trust",
     "description": "Mobilises mandatory payroll contributions to construct affordable housing and provide low-interest mortgages to contributors.",
+    "aliases": ["housing trust"],
     "established": "1976",
     "website": "https://www.nht.gov.jm/"
   },
@@ -373,6 +407,7 @@
     "category": "public",
     "fullName": "Jamaica Customs Agency",
     "description": "Executes border security checks, trade tariff assessment, import/export custom collections, and shipping container clearance.",
+    "aliases": ["customs", "Jamaica Customs"],
     "established": "1877",
     "website": "https://jca.gov.jm/"
   },
@@ -391,6 +426,7 @@
     "category": "public",
     "fullName": "Jamaica Fire Brigade",
     "description": "The national fire service responsible for firefighting, disaster search-and-rescues, and emergency medical services (EMS).",
+    "aliases": ["fire brigade", "fire department", "fire service"],
     "established": "1871",
     "website": "https://www.jfb.gov.jm/"
   },
@@ -419,7 +455,7 @@
     "category": "public",
     "fullName": "Companies Office of Jamaica",
     "description": "Executive agency administering the registrations, filings, and regulatory compliance of local/foreign corporations and LLCs.",
-    "aliases": ["ORC", "Office of the Registrar of Companies"],
+    "aliases": ["ORC", "Office of the Registrar of Companies", "company registration", "business registration"],
     "established": "1975",
     "website": "https://www.orcjamaica.com/"
   },
@@ -438,6 +474,7 @@
     "category": "private",
     "fullName": "The Private Sector Organisation of Jamaica",
     "description": "Umbrella business advocacy organisation lobbying for corporate-friendly economic, regulatory, and developmental policies.",
+    "aliases": ["Private Sector Organisation"],
     "established": "1976",
     "website": "https://www.psoj.org/"
   },
@@ -447,6 +484,7 @@
     "category": "private",
     "fullName": "Jamaica Chamber of Commerce",
     "description": "Member-supported mercantile association promoting domestic trade, business networking, and urban redevelopment.",
+    "aliases": ["Chamber of Commerce"],
     "established": "1779",
     "website": "https://jamaicachamber.org.jm/"
   },
@@ -456,6 +494,7 @@
     "category": "private",
     "fullName": "Jamaica Manufacturers and Exporters Association",
     "description": "Leading industrial voice promoting manufacturing growth, export market research, and local trade shows.",
+    "aliases": ["JMA", "JEA"],
     "established": "2018",
     "website": "https://jmea.org/"
   },
@@ -465,6 +504,7 @@
     "category": "private",
     "fullName": "Small Business Association of Jamaica",
     "description": "Lobbies for micro and small enterprises, working to secure microfinance options and business formalisation training.",
+    "aliases": ["Small Business Association"],
     "established": "1974",
     "website": "https://sba-jm.org/"
   },
@@ -474,6 +514,7 @@
     "category": "private",
     "fullName": "Jamaica Bankers Association",
     "description": "Representing the interests of licensed commercial and investment banks, coordinating industry security standards.",
+    "aliases": ["Bankers Association"],
     "established": "1973",
     "website": "https://jba.org.jm/"
   },
@@ -483,6 +524,7 @@
     "category": "private",
     "fullName": "Jamaica Stock Exchange Limited",
     "description": "Operates the principal stock exchanges, managing listing indexes and capital raises for public corporations.",
+    "aliases": ["stock exchange", "Jamstockex"],
     "established": "1968",
     "website": "https://www.jamstockex.com/"
   },
@@ -502,6 +544,7 @@
     "category": "private",
     "fullName": "Victoria Mutual Building Society",
     "description": "Mutual financial group offering savings accounts, residential mortgages, wealth management, and remittance services.",
+    "aliases": ["VM", "VM Group", "Victoria Mutual"],
     "established": "1878",
     "website": "https://www.myvmgroup.com/"
   },
@@ -511,6 +554,7 @@
     "category": "private",
     "fullName": "Jamaica National",
     "description": "Mutual banking and financial group offering retail bank accounts, general insurance, and international remittances.",
+    "aliases": ["JNBS", "JN Bank", "JN Group", "Jamaica National Building Society"],
     "established": "1874",
     "website": "https://www.jngroup.com/"
   },
@@ -520,6 +564,7 @@
     "category": "civic",
     "fullName": "Jamaica Association of Composers, Authors and Publishers Limited",
     "description": "Collective management organisation licensing public performances and distributing royalties to music creators and publishers.",
+    "aliases": ["music royalties"],
     "established": "1998"
   },
   {
@@ -528,6 +573,7 @@
     "category": "civic",
     "fullName": "Jamaica Music Society",
     "description": "Copyright licensing body collecting and distributing broadcast royalties for record producers and performance artists.",
+    "aliases": ["broadcast royalties"],
     "established": "2007",
     "website": "https://www.jammsonline.com/"
   },
@@ -537,6 +583,7 @@
     "category": "public",
     "fullName": "Jamaica Cultural Development Commission",
     "description": "Organises national festivals, independence celebrations, and talent competitions to preserve and develop cultural heritage.",
+    "aliases": ["Jamaica Festival"],
     "established": "1963",
     "website": "https://jcdc.gov.jm/"
   },
@@ -580,6 +627,7 @@
     "category": "civic",
     "fullName": "Jamaica Baptist Union",
     "description": "Denominational church union with a rich history in emancipation, coordinating school administrations and pastoral training.",
+    "aliases": ["Baptist Church", "Baptist Union"],
     "established": "1849",
     "website": "https://jbu.church/"
   },
@@ -589,6 +637,7 @@
     "category": "civic",
     "fullName": "United Church in Jamaica and the Cayman Islands",
     "description": "Reformed denomination managing high schools, youth development platforms, and theological outreach ministries.",
+    "aliases": ["United Church"],
     "established": "1965",
     "website": "https://www.ucjci.com/"
   },
@@ -598,6 +647,7 @@
     "category": "civic",
     "fullName": "Jamaica Council of Churches",
     "description": "Ecumenical body bringing together diverse Christian denominations to coordinate joint social initiatives and moral policies.",
+    "aliases": ["Council of Churches"],
     "established": "1941",
     "website": "https://jamaicacouncilofchurches.com/"
   },
@@ -607,6 +657,7 @@
     "category": "civic",
     "fullName": "Diocese of Jamaica and the Cayman Islands",
     "description": "Historic Anglican body managing national parish networks, secondary colleges, and civic community centres.",
+    "aliases": ["Anglican Church", "Anglican Diocese"],
     "established": "1824",
     "website": "https://www.anglicandioceseja.org/"
   },
@@ -616,6 +667,7 @@
     "category": "civic",
     "fullName": "Jamaica Union Conference of Seventh-day Adventists",
     "description": "Apex administrative body supervising Adventist health networks, universities, and regional educational districts.",
+    "aliases": ["SDA", "Seventh-day Adventist"],
     "established": "2010",
     "website": "https://jmunion.org/"
   },
@@ -625,6 +677,7 @@
     "category": "civic",
     "fullName": "Jamaica Teachers' Association",
     "description": "The largest professional trade union for public school educators, negotiating civil labour contracts and school improvements.",
+    "aliases": ["teachers union"],
     "established": "1964",
     "website": "https://www.jta.org.jm/"
   },
@@ -634,7 +687,7 @@
     "category": "public",
     "fullName": "The University of the West Indies",
     "description": "Premier regional tertiary research and educational institution, with its flagship campus located at Mona.",
-    "aliases": ["UWI Mona"],
+    "aliases": ["UWI Mona", "UCWI"],
     "established": "1948",
     "website": "https://www.uwi.edu/"
   },
@@ -644,6 +697,7 @@
     "category": "public",
     "fullName": "University of Technology, Jamaica",
     "description": "Leading public polytechnic university offering undergraduate and postgraduate degrees in science, engineering, and tech.",
+    "aliases": ["CAST", "College of Arts Science and Technology"],
     "established": "1958",
     "website": "https://www.utech.edu.jm/"
   },
@@ -671,6 +725,7 @@
     "category": "private",
     "fullName": "Jamaica Co-operative Credit Union League",
     "description": "Trade organisation offering administrative, deposit insurance, and regulatory services to credit unions.",
+    "aliases": ["Credit Union League", "credit unions"],
     "established": "1942",
     "website": "https://creditunionsofjamaica.com/"
   },
@@ -680,6 +735,7 @@
     "category": "civic",
     "fullName": "Jamaica Agricultural Society",
     "description": "The oldest democratic agrarian organisation in the Caribbean, advocating for farming infrastructure and credits.",
+    "aliases": ["Denbigh Show", "farmers association"],
     "established": "1895"
   },
   {
@@ -697,6 +753,7 @@
     "category": "civic",
     "fullName": "Jamaica Society for the Prevention of Cruelty to Animals",
     "description": "National charity running animal welfare shelters, veterinary clinics, stray rescue, and pet advocacy campaigns.",
+    "aliases": ["animal shelter", "SPCA"],
     "established": "1903"
   },
   {
@@ -705,6 +762,7 @@
     "category": "public",
     "fullName": "Bureau of Standards Jamaica",
     "description": "Establishes, promotes, and enforces quality guidelines and standards for commercial goods, imports, and services.",
+    "aliases": ["Bureau of Standards"],
     "established": "1969",
     "website": "https://www.bsj.org.jm/"
   },
@@ -714,6 +772,7 @@
     "category": "public",
     "fullName": "Jamaica Constabulary Force",
     "description": "The primary civil law enforcement agency responsible for public safety, crime detection, and national policing.",
+    "aliases": ["police", "constabulary", "Jamaica Police"],
     "established": "1867",
     "website": "https://jcf.gov.jm/"
   },
@@ -723,6 +782,7 @@
     "category": "public",
     "fullName": "Jamaica Defence Force",
     "description": "The national military forces of Jamaica, coordinates search-and-rescues, maritime border checks, and disaster logistics.",
+    "aliases": ["army", "military", "Coast Guard"],
     "established": "1962",
     "website": "https://www.jdfweb.com/"
   },
@@ -741,6 +801,7 @@
     "category": "public",
     "fullName": "Programme of Advancement Through Health and Education",
     "description": "National conditional cash transfer (CCT) programme delivering financial grants to highly vulnerable families.",
+    "aliases": ["PATH grant", "welfare programme"],
     "established": "2002"
   },
   {
@@ -749,6 +810,7 @@
     "category": "public",
     "fullName": "National Identification System",
     "description": "A secure national civil database registration system issuing unique nine-digit NIN identities.",
+    "aliases": ["NIRA", "National ID", "NIN"],
     "established": "2021",
     "website": "https://nidsfacts.com/"
   },
@@ -782,6 +844,7 @@
     "category": "civic",
     "fullName": "Jamaica Athletics Administrative Association",
     "description": "The governing body for national track and field, coordinating senior and junior national championship trials.",
+    "aliases": ["track and field"],
     "established": "1932",
     "website": "https://athleticsja.org/"
   },
@@ -791,6 +854,7 @@
     "category": "civic",
     "fullName": "Jamaica Olympic Association",
     "description": "National Olympic Committee responsible for financing and managing Jamaica's representation at global athletic games.",
+    "aliases": ["Olympics", "Olympic Committee"],
     "established": "1936",
     "website": "https://joa.org.jm/"
   },
@@ -800,6 +864,7 @@
     "category": "civic",
     "fullName": "Jamaica Football Federation",
     "description": "Governing body for football, organising national leagues and managing the Reggae Boyz and Reggae Girlz squads.",
+    "aliases": ["Reggae Boyz", "Reggae Girlz"],
     "established": "1910"
   },
   {
@@ -846,6 +911,7 @@
     "category": "public",
     "fullName": "Financial Investigations Division",
     "description": "A division within the Ministry of Finance and the Public Service that investigates financial crimes, money laundering, and tax-related matters. Operating under the Proceeds of Crime Act, it leads asset recovery and financial intelligence efforts. It was formed through the merger of the Financial Crimes Unit and the Revenue Protection Division.",
+    "aliases": ["RPD", "Revenue Protection Division", "Financial Crimes Unit"],
     "established": "2002",
     "website": "https://www.fid.gov.jm/"
   },
@@ -855,6 +921,7 @@
     "category": "public",
     "fullName": "Integrity Commission",
     "description": "An independent anti-corruption agency established under the Integrity Commission Act to combat corruption through the development, implementation, and enforcement of anti-corruption legislation, policy, and initiatives. It operates through statutory divisions responsible for corruption prevention, investigation, prosecution, and complaints handling.",
+    "aliases": ["OCG", "Contractor General", "CPC"],
     "established": "2018",
     "website": "https://integrity.gov.jm/"
   },
@@ -864,6 +931,7 @@
     "category": "civic",
     "fullName": "Jamaica Medical Doctors' Association",
     "description": "A registered trade union and professional body representing government-employed medical doctors across all levels (excluding consultants). Through advocacy, education, and community service, it promotes fair working conditions, professional development, and improved healthcare delivery throughout Jamaica.",
+    "aliases": ["doctors union", "junior doctors"],
     "established": "1976",
     "website": "https://jmdaunion.org/"
   },
@@ -898,6 +966,7 @@
     "category": "public",
     "fullName": "Jamaica Agricultural Commodities Regulatory Authority",
     "description": "A statutory body under the Ministry of Agriculture, Fisheries and Mining responsible for the development, regulation, and standardisation of Jamaica's coffee, cocoa, coconut, and spices industries. It sets quality standards and provides quality assurance and certification services governing trade in these commodities.",
+    "aliases": ["Coffee Industry Board", "Cocoa Industry Board"],
     "established": "2017"
   },
   {
@@ -923,6 +992,7 @@
     "category": "public",
     "fullName": "Island Traffic Authority",
     "description": "A statutory body established under Section 3 of the Road Traffic Act, operating under the Ministry of Transport and Mining, responsible for administering the provisions of Jamaica's Road Traffic Act to keep the nation's roadways safe. It oversees vehicle testing to ensure fitness and road-worthiness, conducts vehicle inspections, administers driver's licence testing, issues fitness certificates, and enforces general compliance with road safety standards.",
+    "aliases": ["examination depot", "fitness depot", "driver's licence"],
     "established": "1938"
   },
   {
@@ -931,6 +1001,7 @@
     "category": "public",
     "fullName": "Major Organised Crime & Anti-Corruption Agency",
     "description": "An independent, elite law enforcement agency dedicated to fighting corruption and bringing high-value criminals to justice. Through intelligence-led investigations and strategic partnerships, it targets serious organised crime, economic crime, cyber crime, corruption, and advanced fee fraud. Formed by merging the Anti-Corruption Branch and the Major Organised Crime & Anti-Corruption Taskforce, it became fully independent on 1 April 2021.",
+    "aliases": ["organised crime agency"],
     "established": "2014",
     "website": "https://moca.gov.jm/"
   },
@@ -940,6 +1011,7 @@
     "category": "government",
     "fullName": "Public Administration and Appropriations Committee",
     "description": "A sessional select committee of the Houses of Parliament that provides oversight of the public purse. It examines the budgetary expenditure of government agencies to ensure spending accords with parliamentary approval, monitors expenditure as it occurs, keeps Parliament informed of how the budget is being implemented, and enquires into the administration of Government to identify hindrances to efficiency. None of its members may be a minister or parliamentary secretary.",
+    "aliases": ["Appropriations Committee"],
     "established": "1996",
     "website": "https://japarliament.gov.jm/"
   },
@@ -957,6 +1029,7 @@
     "category": "public",
     "fullName": "Government of Jamaica Electronic Procurement System",
     "description": "The Government of Jamaica's online public procurement platform, administered by the Office of Public Procurement Policy in the Ministry of Finance and the Public Service. Ministries, departments and agencies use it to publish tender notices, distribute bidding documents, receive electronic bids and award contracts, while suppliers register on the portal to find and respond to government tenders. It was introduced to make public procurement more transparent, competitive and efficient, and its use is mandatory for procuring entities under the Public Procurement Act.",
+    "aliases": ["government tenders", "e-procurement"],
     "established": "2014",
     "website": "https://www.gojep.gov.jm/"
   },
@@ -966,6 +1039,7 @@
     "category": "public",
     "fullName": "Airports Authority of Jamaica",
     "description": "A statutory body under the Airports Authority Act responsible for the development, management and operation of Jamaica's public airports and aerodromes, falling under the Ministry of Transport. Its portfolio includes the Norman Manley International Airport in Kingston, the Sangster International Airport in Montego Bay, the Ian Fleming International Airport in St. Mary, and the Tinson Pen, Ken Jones and Negril aerodromes. The two main international airports are run by private concessionaires, with the AAJ overseeing the concession agreements on the Government's behalf.",
+    "aliases": ["Airports Authority"],
     "established": "1974",
     "website": "https://airportsauthorityjamaica.aero/"
   },
@@ -975,6 +1049,7 @@
     "category": "public",
     "fullName": "University Hospital of the West Indies",
     "description": "A regional tertiary-care teaching hospital located on the Mona campus of The University of the West Indies in St. Andrew. It is the principal teaching hospital for the UWI Faculty of Medical Sciences and one of the largest hospitals in the English-speaking Caribbean, providing specialist and referral services that are not widely available elsewhere in the region. It was opened as the University College Hospital of the West Indies and is funded mainly by the Government of Jamaica with contributions from other participating Caribbean territories.",
+    "aliases": ["UC Hospital", "University Hospital", "UCHWI"],
     "established": "1953",
     "website": "https://uhwi.gov.jm/"
   },
@@ -991,6 +1066,7 @@
     "category": "private",
     "fullName": "Jamaica Public Service Company Limited",
     "description": "The company holding Jamaica's all-island electricity licence, operating the transmission and distribution network and generating part of the country's power.",
+    "aliases": ["JPSCo", "light company", "power company"],
     "established": "1923",
     "website": "https://www.jpsco.com/"
   },
@@ -1000,7 +1076,7 @@
     "category": "private",
     "fullName": "National Commercial Bank Jamaica Limited",
     "description": "A Jamaican commercial bank offering personal and business accounts, loans, cards and online banking. It sits within a larger financial holding group formed in 2016.",
-    "aliases": ["JNCB"],
+    "aliases": ["JNCB", "NCBFG", "NCB Group"],
     "website": "https://www.jncb.com/"
   },
   {
@@ -1009,6 +1085,7 @@
     "category": "public",
     "fullName": "National Health Fund",
     "description": "A statutory body funding specified healthcare benefits, including help buying drugs for chronic illnesses, plus health promotion, health projects and pharmacy services.",
+    "aliases": ["NHF card", "health card", "JADEP"],
     "established": "2003",
     "website": "https://www.nhf.org.jm/"
   },
@@ -1018,6 +1095,7 @@
     "category": "public",
     "fullName": "National Insurance Scheme",
     "description": "A compulsory contributory social security programme protecting Jamaica's employed workers and families against lost income from injury, sickness, retirement or death.",
+    "aliases": ["national insurance", "NIS pension"],
     "established": "1966"
   },
   {
@@ -1026,6 +1104,7 @@
     "category": "public",
     "fullName": "Taxpayer Registration Number",
     "description": "A unique nine-digit number issued by Jamaica's tax authority to each individual, business or organisation that deals with it, and used across all tax types.",
+    "aliases": ["tax number", "taxpayer number"],
     "established": "1996",
     "website": "https://www.jamaicatax.gov.jm/taxpayer-registration-number"
   },
@@ -1035,6 +1114,7 @@
     "category": "public",
     "fullName": "Port Authority of Jamaica",
     "description": "A statutory corporation and Jamaica's principal maritime agency, developing and regulating the country's seaports and developing and protecting its shipping industry.",
+    "aliases": ["Port Authority", "seaports"],
     "established": "1972",
     "website": "https://www.portjam.com/"
   },
@@ -1044,6 +1124,7 @@
     "category": "public",
     "fullName": "Students' Loan Bureau",
     "description": "A statutory body that finances tertiary education for Jamaicans through affordable loans, running a revolving fund in which repayments support future students.",
+    "aliases": ["student loan", "student loans"],
     "established": "1971",
     "website": "https://www.slbja.com/"
   },
@@ -1053,6 +1134,7 @@
     "category": "public",
     "fullName": "Firearm Licensing Authority",
     "description": "A statutory body that regulates privately held firearms in Jamaica, overseeing the grant, renewal and revocation of licences and keeping a ballistic database of guns.",
+    "aliases": ["gun licence", "firearm licence"],
     "website": "https://fla.gov.jm/"
   },
   {
@@ -1061,6 +1143,7 @@
     "category": "public",
     "fullName": "Office of Disaster Preparedness and Emergency Management",
     "description": "Jamaica's national disaster organisation, responsible for coordinating disaster management across the island, from preparedness and public education to emergency relief.",
+    "aliases": ["disaster office", "ODIPERC"],
     "established": "1980",
     "website": "https://www.odpem.gov.jm/"
   },
@@ -1070,6 +1153,7 @@
     "category": "public",
     "fullName": "Caribbean Maritime University",
     "description": "A public Jamaican university specialising in maritime education and training, producing deck officers, marine engineers, port managers and logistics professionals.",
+    "aliases": ["CMI", "Caribbean Maritime Institute"],
     "established": "1980",
     "website": "https://cmu.edu.jm/"
   },
@@ -1079,6 +1163,7 @@
     "category": "civic",
     "fullName": "Northern Caribbean University",
     "description": "A private Seventh-day Adventist university headquartered in Mandeville, Manchester, with regional campuses in Kingston, Montego Bay and St Ann's Bay.",
+    "aliases": ["WIC", "West Indies College"],
     "established": "1907",
     "website": "https://www.ncu.edu.jm/"
   },
@@ -1088,6 +1173,7 @@
     "category": "private",
     "fullName": "GraceKennedy Limited",
     "description": "A Jamaican-founded corporation with a strong presence in food and finance, operating across the Caribbean, Canada, the USA, the UK and Europe.",
+    "aliases": ["Grace Kennedy", "GK Group", "GKFG"],
     "established": "1922",
     "website": "https://gracekennedy.com/"
   },
@@ -1124,7 +1210,7 @@
     "category": "public",
     "fullName": "Primary Exit Profile",
     "description": "The national exam taken at the end of Jamaican primary school, assessing academic and critical-thinking ability and used to place students in secondary school.",
-    "aliases": ["GSAT"],
+    "aliases": ["GSAT", "Common Entrance"],
     "established": "2019",
     "website": "https://pep.moey.gov.jm/"
   },
@@ -1134,6 +1220,7 @@
     "category": "private",
     "fullName": "Jamaica Hotel & Tourist Association",
     "description": "The trade association representing Jamaican hotels, other visitor accommodations and most suppliers of goods and services to the tourism industry.",
+    "aliases": ["Hotel Association"],
     "established": "1961",
     "website": "https://jhta.org/"
   },
@@ -1142,7 +1229,8 @@
     "acronym": "JFLL",
     "category": "public",
     "fullName": "Jamaican Foundation for Lifelong Learning",
-    "description": "A former state adult-education body offering literacy and non-formal programmes, merged with the national skills-training agency, HEART, and other entities by 2019."
+    "description": "A former state adult-education body offering literacy and non-formal programmes, merged with the national skills-training agency, HEART, and other entities by 2019.",
+    "aliases": ["JAMAL"]
   },
   {
     "id": "miic",
@@ -1150,6 +1238,7 @@
     "category": "government",
     "fullName": "Ministry of Industry, Investment and Commerce",
     "description": "Jamaica's business ministry, driving private-sector growth, domestic commerce, investment facilitation, trade standards, and micro, small and medium-sized enterprise development.",
+    "aliases": ["Commerce Ministry", "Industry Ministry"],
     "established": "2001",
     "website": "https://www.miic.gov.jm/"
   },
@@ -1159,6 +1248,7 @@
     "category": "government",
     "fullName": "Ministry of Economic Growth and Job Creation",
     "description": "Central government ministry formed to coordinate national infrastructure, housing, water, land, environment, and investment portfolios aimed at accelerating economic growth and employment.",
+    "aliases": ["Economic Growth Ministry"],
     "established": "2016"
   },
   {
@@ -1167,7 +1257,7 @@
     "category": "government",
     "fullName": "Ministry of Agriculture, Fisheries and Mining",
     "description": "Central ministry responsible for food security, agricultural policy, fisheries management, forestry, and mining oversight across Jamaica.",
-    "aliases": ["MOAF", "MOA"],
+    "aliases": ["MOAF", "MOA", "Agriculture Ministry"],
     "website": "https://www.moa.gov.jm/"
   },
   {
@@ -1176,6 +1266,7 @@
     "category": "public",
     "fullName": "Jamaica Information Service",
     "description": "The executive agency responsible for gathering and disseminating official government news, policies, and public-education programmes across print, radio, television, and digital media.",
+    "aliases": ["government news", "information service"],
     "established": "1956",
     "website": "https://jis.gov.jm/"
   },
@@ -1185,6 +1276,7 @@
     "category": "public",
     "fullName": "Electoral Office of Jamaica",
     "description": "The operational arm of the ECJ responsible for voter registration, issuing voter identification cards, maintaining the voters' list, and administering national and local elections.",
+    "aliases": ["voter ID", "voter registration", "electoral office"],
     "established": "1943",
     "website": "https://ecj.com.jm/"
   },
@@ -1194,6 +1286,7 @@
     "category": "public",
     "fullName": "Electoral Commission of Jamaica",
     "description": "Independent statutory body tasked with setting electoral policy, supervising parliamentary and municipal elections, demarcating constituency boundaries, and regulating campaign financing.",
+    "aliases": ["electoral commission"],
     "established": "2006",
     "website": "https://ecj.com.jm/"
   },
@@ -1213,6 +1306,7 @@
     "category": "government",
     "fullName": "Office of the Director of Public Prosecutions",
     "description": "Independent constitutional office with authority to institute, take over, or discontinue criminal prosecutions in Jamaica's courts.",
+    "aliases": ["Public Prosecutor"],
     "established": "1962",
     "website": "https://www.dpp.gov.jm/"
   },
@@ -1222,6 +1316,7 @@
     "category": "government",
     "fullName": "Department of Correctional Services",
     "description": "Agency within the security ministry responsible for operating Jamaica's adult correctional centres, juvenile remand and rehabilitation facilities, and community probation and parole services.",
+    "aliases": ["prisons", "Correctional Services", "probation"],
     "established": "1975",
     "website": "https://www.dcs.gov.jm/"
   },
@@ -1231,6 +1326,7 @@
     "category": "public",
     "fullName": "Transport Authority",
     "description": "Statutory body responsible for licensing, regulating, and monitoring public passenger vehicles and commercial carriers across the island to uphold road transport standards.",
+    "aliases": ["PPV", "route taxi", "public passenger"],
     "established": "1987",
     "website": "https://www.ta.org.jm/"
   },
@@ -1250,6 +1346,7 @@
     "category": "public",
     "fullName": "Betting, Gaming and Lotteries Commission",
     "description": "Statutory regulator overseeing betting, gaming lounges, lotteries, and prize competitions in Jamaica to protect players and uphold industry integrity.",
+    "aliases": ["gaming commission", "betting commission"],
     "established": "1975",
     "website": "https://www.bglc.gov.jm/"
   },
@@ -1259,6 +1356,7 @@
     "category": "public",
     "fullName": "Jamaica Deposit Insurance Corporation",
     "description": "Statutory corporation managing the national Deposit Insurance Scheme to protect depositors at insured banks and financial institutions and bolster financial stability.",
+    "aliases": ["deposit insurance"],
     "established": "1998",
     "website": "https://www.jdic.org/"
   },
@@ -1268,6 +1366,7 @@
     "category": "public",
     "fullName": "Office of the Children's Advocate",
     "description": "Independent parliamentary commission mandated to protect, enforce, and promote the rights and best interests of children across Jamaica.",
+    "aliases": ["Children's Advocate"],
     "established": "2006",
     "website": "https://www.oca.gov.jm/"
   },
@@ -1277,6 +1376,7 @@
     "category": "public",
     "fullName": "Kingston Public Hospital",
     "description": "Jamaica's oldest and largest multidisciplinary public hospital and principal trauma referral centre, operated under SERHA in downtown Kingston.",
+    "aliases": ["Public Hospital", "Kingston Public"],
     "established": "1776"
   },
   {
@@ -1330,6 +1430,7 @@
     "category": "public",
     "fullName": "Caribbean Secondary Education Certificate",
     "description": "Regional secondary-school exit examination administered by CXC across Jamaica and the Caribbean, widely taken in fifth form to qualify for work or further study.",
+    "aliases": ["O-Levels", "fifth form exam"],
     "website": "https://www.cxc.org/"
   },
   {
@@ -1338,6 +1439,7 @@
     "category": "public",
     "fullName": "Caribbean Advanced Proficiency Examination",
     "description": "Post-secondary sixth-form examination administered by CXC, preparing Caribbean students for university entry and advanced professional study.",
+    "aliases": ["A-Levels", "sixth form exam"],
     "website": "https://www.cxc.org/"
   },
   {
@@ -1375,6 +1477,7 @@
     "category": "civic",
     "fullName": "Bustamante Industrial Trade Union",
     "description": "One of Jamaica's oldest and largest labour unions, founded by National Hero Alexander Bustamante to represent workers across agriculture, industry, and the public sector.",
+    "aliases": ["Bustamante Union"],
     "established": "1938",
     "website": "https://www.bitujamaica.org/"
   },
@@ -1401,6 +1504,7 @@
     "category": "civic",
     "fullName": "Nurses Association of Jamaica",
     "description": "Professional association and bargaining body representing registered nurses and midwives across Jamaica, advocating for healthcare standards and working conditions.",
+    "aliases": ["nurses union", "nurses association"],
     "established": "1946",
     "website": "https://najtrevennion.org/"
   },
@@ -1410,6 +1514,7 @@
     "category": "civic",
     "fullName": "Medical Association of Jamaica",
     "description": "National professional body representing medical doctors across Jamaica, promoting clinical ethics, continuing medical education, and public health advocacy.",
+    "aliases": ["doctors association"],
     "established": "1965",
     "website": "https://www.majdoctors.com/"
   },
@@ -1419,6 +1524,7 @@
     "category": "private",
     "fullName": "Jamaica Gasolene Retailers Association",
     "description": "Trade association representing petrol station dealers and service station operators across Jamaica on fuel retail standards, margins, and industry policy.",
+    "aliases": ["gas station association", "petrol retailers"],
     "established": "1951"
   },
   {
@@ -1446,5 +1552,297 @@
     "description": "Regional judicial tribunal serving as the authoritative interpreter of CARICOM treaty law and as the final appellate court for participating Caribbean states.",
     "established": "2001",
     "website": "https://ccj.org/"
+  },
+  {
+    "id": "bns",
+    "acronym": "BNS",
+    "category": "private",
+    "fullName": "Bank of Nova Scotia Jamaica Limited",
+    "description": "One of Jamaica's oldest commercial banks, offering retail and corporate accounts, loans, mortgages, credit cards, and wealth services across the island.",
+    "aliases": ["Scotiabank", "Scotia", "Scotia Group", "SGJ"],
+    "established": "1889",
+    "website": "https://jm.scotiabank.com/"
+  },
+  {
+    "id": "fgb",
+    "acronym": "FGB",
+    "category": "private",
+    "fullName": "First Global Bank Limited",
+    "description": "Commercial bank within the GraceKennedy financial group providing personal and business banking, loans, foreign exchange, and digital payment services in Jamaica.",
+    "aliases": ["First Global", "Trafalgar Commercial Bank"],
+    "website": "https://firstglobal-bank.com/"
+  },
+  {
+    "id": "jcsd",
+    "acronym": "JCSD",
+    "category": "private",
+    "fullName": "Jamaica Central Securities Depository Limited",
+    "description": "Subsidiary of the local stock exchange that maintains electronic records of share ownership, clears and settles securities trades, and manages investor accounts.",
+    "aliases": ["Central Securities Depository"],
+    "established": "1998",
+    "website": "https://www.jamstockex.com/about/subsidiaries-divisions/jamaica-central-securities-depository-jcsd/"
+  },
+  {
+    "id": "cwjcu",
+    "acronym": "C&WJCU",
+    "category": "private",
+    "fullName": "Community & Workers of Jamaica Co-operative Credit Union Limited",
+    "description": "Jamaica's largest co-operative credit union, providing savings, loans, mortgages, and financial services to members nationwide after absorbing COK Sodality in 2024.",
+    "aliases": ["COK", "COK Sodality", "C&WJCCUL", "Community & Workers Credit Union"],
+    "established": "1961",
+    "website": "https://www.cwjcu.com/"
+  },
+  {
+    "id": "bcic",
+    "acronym": "BCIC",
+    "category": "private",
+    "fullName": "British Caribbean Insurance Company Limited",
+    "description": "General insurer in Jamaica underwriting motor, property, liability, and commercial coverage for individuals and businesses across the island.",
+    "aliases": ["British Caribbean Insurance"],
+    "established": "1962",
+    "website": "https://bciconline.com/"
+  },
+  {
+    "id": "icwi",
+    "acronym": "ICWI",
+    "category": "private",
+    "fullName": "Insurance Company of the West Indies Limited",
+    "description": "Jamaican-founded general insurance provider offering motor, home, and commercial policies across Jamaica and the wider Caribbean.",
+    "established": "1968",
+    "website": "https://icwi.com/"
+  },
+  {
+    "id": "iaj",
+    "acronym": "IAJ",
+    "category": "private",
+    "fullName": "Insurance Association of Jamaica",
+    "description": "Umbrella trade body representing life and general insurers operating in Jamaica, formed by amalgamating the life and general insurance associations.",
+    "aliases": ["LICA", "JAGIC"],
+    "established": "2005",
+    "website": "https://www.iaj-online.com/"
+  },
+  {
+    "id": "cw",
+    "acronym": "C&W",
+    "category": "private",
+    "fullName": "Cable & Wireless Jamaica Limited",
+    "description": "Major Jamaican telecommunications operator trading as Flow, providing mobile, broadband internet, landline, and cable television services; formerly branded LIME and TOJ.",
+    "aliases": ["Flow", "Flow Jamaica", "LIME", "C&WJ", "TOJ"],
+    "website": "https://discoverflow.co/jamaica/"
+  },
+  {
+    "id": "tvj",
+    "acronym": "TVJ",
+    "category": "private",
+    "fullName": "Television Jamaica Limited",
+    "description": "Leading free-to-air national television broadcaster in Jamaica, airing nightly news, local entertainment, school quiz shows, and major sporting events.",
+    "aliases": ["JBC", "SSTV"],
+    "website": "https://www.televisionjamaica.com/"
+  },
+  {
+    "id": "rjr",
+    "acronym": "RJR",
+    "category": "private",
+    "fullName": "Radio Jamaica Limited",
+    "description": "Historic commercial radio broadcaster and media group in Jamaica, operating 94 FM alongside television, print, and digital news outlets.",
+    "aliases": ["RJR 94 FM", "RJRGLEANER", "RJR News"],
+    "established": "1950",
+    "website": "https://radiojamaicanewsonline.com/"
+  },
+  {
+    "id": "svl",
+    "acronym": "SVL",
+    "category": "private",
+    "fullName": "Supreme Ventures Limited",
+    "description": "Stock-listed Jamaican gaming and entertainment group operating national lotteries, sports betting, horse racing at Caymanas Park, and fintech services.",
+    "aliases": ["Supreme Ventures", "Cash Pot", "JustBet", "SVREL"],
+    "established": "1995",
+    "website": "https://supremeventures.com/"
+  },
+  {
+    "id": "jbg",
+    "acronym": "JBG",
+    "category": "private",
+    "fullName": "Jamaica Broilers Group Limited",
+    "description": "Vertically integrated Jamaican agribusiness and food conglomerate producing poultry, animal feed, eggs, and agricultural supplies locally and abroad.",
+    "aliases": ["JBGL", "Best Dressed Chicken", "Hi-Pro"],
+    "established": "1958"
+  },
+  {
+    "id": "cccl",
+    "acronym": "CCCL",
+    "category": "private",
+    "fullName": "Caribbean Cement Company Limited",
+    "description": "Jamaica's sole manufacturer of Portland and blended cement, operating the Rockfort plant in Kingston and listed on the local stock exchange.",
+    "aliases": ["Carib Cement", "CCC"],
+    "established": "1947",
+    "website": "https://caribcement.com/"
+  },
+  {
+    "id": "cpj",
+    "acronym": "CPJ",
+    "category": "private",
+    "fullName": "Caribbean Producers (Jamaica) Limited",
+    "description": "Montego Bay-based food service, beverage, and hospitality distribution company supplying hotels, restaurants, and retail supermarkets across Jamaica.",
+    "aliases": ["Caribbean Producers"],
+    "established": "1994",
+    "website": "https://www.cpj.com/"
+  },
+  {
+    "id": "dg",
+    "acronym": "D&G",
+    "category": "private",
+    "fullName": "Desnoes & Geddes Limited",
+    "description": "Historic Jamaican beverage manufacturer and brewery, best known for producing Red Stripe beer, Dragon Stout, and local soft drinks.",
+    "aliases": ["Red Stripe", "D and G"],
+    "established": "1918",
+    "website": "https://www.redstripecorporate.com/"
+  },
+  {
+    "id": "jwn",
+    "acronym": "JWN",
+    "category": "private",
+    "fullName": "J. Wray & Nephew Limited",
+    "description": "Historic Jamaican rum distiller and spirits producer behind white overproof rum and aged estate rums, operating distilleries and ageing facilities across the island.",
+    "aliases": ["Wray & Nephew", "Appleton Estate"],
+    "established": "1825",
+    "website": "https://www.wrayandnephew.com/"
+  },
+  {
+    "id": "atl",
+    "acronym": "ATL",
+    "category": "private",
+    "fullName": "Appliance Traders Limited",
+    "description": "Jamaican retail, commercial equipment, and automotive group supplying home appliances, air-conditioning systems, and major vehicle brands nationwide.",
+    "aliases": ["ATL Group", "ATL Automotive"],
+    "established": "1968",
+    "website": "https://atljamaica.com/"
+  },
+  {
+    "id": "fesco",
+    "acronym": "FESCO",
+    "category": "private",
+    "fullName": "Future Energy Source Company Limited",
+    "description": "Jamaican fuel and energy retailer listed on the Junior Market of the stock exchange, supplying petrol, diesel, cooking gas, and lubricants across the island.",
+    "aliases": ["FESCO Gas"],
+    "established": "2013",
+    "website": "https://www.fescoja.com/"
+  },
+  {
+    "id": "jep",
+    "acronym": "JEP",
+    "category": "private",
+    "fullName": "Jamaica Energy Partners",
+    "description": "Independent power producer supplying electricity to Jamaica's national grid through heavy-fuel and dual-fuel generating stations in St. Catherine and Kingston.",
+    "aliases": ["JPPC", "Jamaica Private Power Company"],
+    "established": "1994",
+    "website": "https://www.jamenergy.com/"
+  },
+  {
+    "id": "kwl",
+    "acronym": "KWL",
+    "category": "private",
+    "fullName": "Kingston Wharves Limited",
+    "description": "Stock-listed multi-purpose port terminal and logistics operator on the Kingston waterfront handling containerised, bulk, automotive, and breakbulk cargo.",
+    "aliases": ["Kingston Wharves"],
+    "established": "1945",
+    "website": "https://kingstonwharves.com/"
+  },
+  {
+    "id": "kftl",
+    "acronym": "KFTL",
+    "category": "private",
+    "fullName": "Kingston Freeport Terminal Limited",
+    "description": "Private maritime concessionaire operating Jamaica's main container transshipment hub at the Port of Kingston under a long-term agreement with the state.",
+    "aliases": ["KCT", "Kingston Container Terminal"],
+    "established": "2015",
+    "website": "https://www.kingstonfreeport.com/"
+  },
+  {
+    "id": "saj",
+    "acronym": "SAJ",
+    "category": "private",
+    "fullName": "Shipping Association of Jamaica",
+    "description": "Trade association representing shipping agents, stevedoring firms, and terminal operators at Jamaican ports, coordinating maritime labour and industry advocacy.",
+    "aliases": ["Jamports"],
+    "established": "1939",
+    "website": "https://www.jamports.com/"
+  },
+  {
+    "id": "tjh",
+    "acronym": "TJH",
+    "category": "private",
+    "fullName": "TransJamaican Highway Limited",
+    "description": "Stock-listed toll-road concessionaire operating and maintaining the East-West leg of Highway 2000 linking Kingston, Portmore, Spanish Town, and Clarendon.",
+    "aliases": ["Highway 2000", "T-Tag"],
+    "established": "2001",
+    "website": "https://www.transjamhighways.com/"
+  },
+  {
+    "id": "jef",
+    "acronym": "JEF",
+    "category": "private",
+    "fullName": "Jamaica Employers' Federation",
+    "description": "Private-sector employers' organisation advising Jamaican businesses on industrial relations, workplace law, human resources, and national labour policy.",
+    "aliases": ["Employers Federation"],
+    "established": "1958",
+    "website": "https://jamaicaemployersfederation.com/"
+  },
+  {
+    "id": "jcaa",
+    "acronym": "JCAA",
+    "category": "public",
+    "fullName": "Jamaica Civil Aviation Authority",
+    "description": "Statutory regulator responsible for civil aviation safety, air navigation services, aircraft registration, and oversight of airspace and aerodromes in Jamaica.",
+    "aliases": ["Civil Aviation Authority", "Civil Aviation Department"],
+    "website": "https://www.jcaa.gov.jm/"
+  },
+  {
+    "id": "cac",
+    "acronym": "CAC",
+    "category": "public",
+    "fullName": "Consumer Affairs Commission",
+    "description": "Statutory agency protecting consumer rights in Jamaica by investigating complaints, monitoring market prices, and enforcing consumer protection laws.",
+    "aliases": ["Prices Commission", "Consumer Protection"],
+    "website": "https://www.cac.gov.jm/"
+  },
+  {
+    "id": "ftc",
+    "acronym": "FTC",
+    "category": "public",
+    "fullName": "Fair Trading Commission",
+    "description": "Independent competition regulator administering Jamaica's Fair Competition Act to prevent anti-competitive practices, misleading advertising, and market abuse.",
+    "aliases": ["JFTC"],
+    "established": "1993",
+    "website": "https://jftc.gov.jm/"
+  },
+  {
+    "id": "pbcj",
+    "acronym": "PBCJ",
+    "category": "public",
+    "fullName": "Public Broadcasting Corporation of Jamaica",
+    "description": "State-established public television and radio broadcaster airing parliamentary proceedings, educational content, cultural programmes, and civic affairs across Jamaica.",
+    "established": "1997",
+    "website": "https://pbcjamaica.org/"
+  },
+  {
+    "id": "jpf",
+    "acronym": "JPF",
+    "category": "civic",
+    "fullName": "Jamaica Police Federation",
+    "description": "Representative body advocating for the welfare, pay, and working conditions of rank-and-file constables, corporals, and sergeants in Jamaica's police force.",
+    "aliases": ["Police Federation"],
+    "established": "1944",
+    "website": "https://jpf.gov.jm/"
+  },
+  {
+    "id": "jcsa",
+    "acronym": "JCSA",
+    "category": "civic",
+    "fullName": "Jamaica Civil Service Association",
+    "description": "Historic public-sector staff association and trade union representing central government civil servants in wage bargaining and workplace advocacy.",
+    "aliases": ["Civil Service Association"],
+    "established": "1919",
+    "website": "https://jacisera.org/"
   }
 ]

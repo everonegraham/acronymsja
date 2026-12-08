@@ -95,6 +95,54 @@ describe("real directory searches", () => {
     expect(hits("Champs")).toContain("ISSA");
     expect(hits("KSAC")).toContain("KSAMC");
   });
+
+  it("finds organisations by everyday colloquial Jamaican search terms", () => {
+    const topMatch = (query: string) =>
+      acronymsData.filter((a) => matchTier(a, query) === 0).map((a) => a.acronym);
+
+    expect(topMatch("tax office")).toEqual(["TAJ"]);
+    expect(topMatch("passport office")).toEqual(["PICA"]);
+    expect(topMatch("light company")).toEqual(["JPS"]);
+    expect(topMatch("water commission")).toEqual(["NWC"]);
+    expect(topMatch("housing trust")).toEqual(["NHT"]);
+    expect(topMatch("police")).toEqual(["JCF"]);
+    expect(topMatch("constabulary")).toEqual(["JCF"]);
+    expect(topMatch("customs")).toEqual(["JCA"]);
+    expect(topMatch("Jamaica House")).toEqual(["OPM"]);
+    expect(topMatch("birth certificate")).toEqual(["RGD"]);
+    expect(topMatch("examination depot")).toEqual(["ITA"]);
+    expect(topMatch("UC Hospital")).toEqual(["UHWI"]);
+  });
+
+  it("finds organisations by legacy names and private-sector brand aliases", () => {
+    const topMatch = (query: string) =>
+      acronymsData.filter((a) => matchTier(a, query) === 0).map((a) => a.acronym);
+
+    expect(topMatch("JNBS")).toEqual(["JN"]);
+    expect(topMatch("VM")).toEqual(["VMBS"]);
+    expect(topMatch("VM Group")).toEqual(["VMBS"]);
+    expect(topMatch("LIME")).toEqual(["C&W"]);
+    expect(topMatch("Flow")).toEqual(["C&W"]);
+    expect(topMatch("TOJ")).toEqual(["C&W"]);
+    expect(topMatch("COK")).toEqual(["C&WJCU"]);
+    expect(topMatch("Scotiabank")).toEqual(["BNS"]);
+    expect(topMatch("Red Stripe")).toEqual(["D&G"]);
+    expect(topMatch("Cash Pot")).toEqual(["SVL"]);
+    expect(topMatch("Best Dressed Chicken")).toEqual(["JBG"]);
+    expect(topMatch("Carib Cement")).toEqual(["CCCL"]);
+    expect(topMatch("Highway 2000")).toEqual(["TJH"]);
+    expect(topMatch("JBC")).toEqual(["TVJ"]);
+    expect(topMatch("CAST")).toEqual(["UTech"]);
+    expect(topMatch("JAMAL")).toEqual(["JFLL"]);
+    expect(topMatch("OCG")).toEqual(["IC"]);
+    expect(topMatch("NRCA")).toEqual(["NEPA"]);
+    expect(topMatch("NIBJ")).toEqual(["DBJ"]);
+    expect(topMatch("JMA")).toEqual(["JMEA"]);
+    expect(topMatch("NIRA")).toEqual(["NIDS"]);
+    expect(topMatch("MCGES")).toEqual(["MCES"]);
+    expect(topMatch("JADEP")).toEqual(["NHF"]);
+    expect(topMatch("Common Entrance")).toEqual(["PEP"]);
+  });
 });
 
 describe("fuzzySuggestions", () => {
