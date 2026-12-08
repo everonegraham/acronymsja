@@ -332,14 +332,14 @@ export default function Daily() {
 
       {/* Header — always rendered immediately during SSR */}
       <div className="text-center space-y-3">
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-tr from-[#2a4d69] to-[#1a354c] text-[#81b29a] shadow-xs ring-4 ring-[#2a4d69]/5">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-tr from-[#2a4d69] to-[#1a354c] text-[#81b29a] shadow-xs ring-4 ring-[#2a4d69]/5 dark:ring-[#81b29a]/10">
           <Target className="h-7 w-7" aria-hidden="true" />
         </div>
         <div className="space-y-1.5">
-          <h1 className="text-3xl sm:text-4xl font-black font-display tracking-tight text-slate-900 text-balance">
+          <h1 className="text-3xl sm:text-4xl font-black font-display tracking-tight text-slate-900 dark:text-slate-100 text-balance">
             Daily Puzzle
           </h1>
-          <p className="text-sm text-slate-600 leading-relaxed max-w-md mx-auto text-pretty">
+          <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed max-w-md mx-auto text-pretty">
             One Jamaican acronym a day. Read the clue and name it in three guesses,
             with no letters or blanks to help you.
           </p>
@@ -362,22 +362,22 @@ export default function Daily() {
                 {CATEGORY_META[entry.category].label}
               </span>
               {entry.established && (
-                <span className="inline-flex items-center gap-1 rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-semibold text-slate-600 font-mono tabular-nums">
+                <span className="inline-flex items-center gap-1 rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300 font-mono tabular-nums">
                   <Calendar className="h-2.5 w-2.5" aria-hidden="true" />
                   Est. {entry.established}
                 </span>
               )}
               {!finished && streak >= 2 && (
-                <span className="sm:ml-auto inline-flex items-center rounded-full bg-[#2a4d69]/10 px-2.5 py-0.5 text-[11px] font-bold text-[#2a4d69] tabular-nums">
+                <span className="sm:ml-auto inline-flex items-center rounded-full bg-[#2a4d69]/10 px-2.5 py-0.5 text-[11px] font-bold text-[#2a4d69] dark:bg-[#81b29a]/15 dark:text-[#bfe0cf] tabular-nums">
                   {streak}-day streak — keep it going
                 </span>
               )}
             </div>
             <div>
-              <p className="text-[11px] font-bold text-slate-600 uppercase tracking-wider font-mono">
+              <p className="text-[11px] font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider font-mono">
                 The clue
               </p>
-              <p className="mt-1.5 text-sm leading-relaxed text-slate-700 text-pretty">
+              <p className="mt-1.5 text-sm leading-relaxed text-slate-700 dark:text-slate-200 text-pretty">
                 {entry.description}
               </p>
             </div>
@@ -402,14 +402,14 @@ export default function Daily() {
                   placeholder="Type the acronym…"
                   aria-label="Your guess"
                   aria-describedby={feedback ? "daily-feedback" : undefined}
-                  className="flex-1 min-w-0 min-h-[44px] rounded-xl border border-[#e0e0e0] bg-white px-4 py-3 text-base sm:text-sm font-bold uppercase tracking-wide text-slate-900 placeholder:font-normal placeholder:normal-case placeholder:tracking-normal placeholder:text-slate-500 focus:bg-white focus:border-[#2a4d69] focus:ring-2 focus:ring-[#adc2d2]/30 focus:outline-none transition-[background-color,border-color,color,box-shadow] duration-150"
+                  className="flex-1 min-w-0 min-h-[44px] rounded-xl border border-[#e0e0e0] bg-white px-4 py-3 text-base sm:text-sm font-bold uppercase tracking-wide text-slate-900 placeholder:font-normal placeholder:normal-case placeholder:tracking-normal placeholder:text-slate-500 focus:bg-white focus:border-[#2a4d69] focus:ring-2 focus:ring-[#adc2d2]/30 focus:outline-none dark:border-white/15 dark:bg-[#0b1118] dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:bg-[#15202b] dark:focus:border-[#81b29a] dark:focus:ring-[#81b29a]/25 transition-[background-color,border-color,color,box-shadow] duration-150"
                   id="daily-input"
                 />
                 <button
                   type="button"
                   onClick={submitGuess}
                   disabled={!input.trim()}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[#2a4d69] pl-5 pr-4 text-xs font-bold text-white transition-[background-color,border-color,color,transform,scale,box-shadow] duration-150 enabled:active:scale-[0.96] enabled:hover:bg-[#1d354b] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 disabled:bg-slate-200 disabled:text-slate-500 disabled:opacity-100 disabled:cursor-not-allowed"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[#2a4d69] pl-5 pr-4 text-xs font-bold text-white transition-[background-color,border-color,color,transform,scale,box-shadow] duration-150 enabled:active:scale-[0.96] enabled:hover:bg-[#1d354b] dark:bg-[#2a4d69] dark:enabled:hover:bg-[#355f80] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 dark:focus-visible:ring-[#8ab8dc]/60 disabled:bg-slate-200 disabled:text-slate-500 dark:disabled:bg-slate-800 dark:disabled:text-slate-500 disabled:opacity-100 disabled:cursor-not-allowed"
                   id="daily-submit-btn"
                 >
                   Guess
@@ -419,7 +419,7 @@ export default function Daily() {
               {feedback && (
                 <p
                   id="daily-feedback"
-                  className="text-center text-xs font-semibold text-red-700"
+                  className="text-center text-xs font-semibold text-red-700 dark:text-red-300"
                 >
                   {feedback}
                 </p>
@@ -431,11 +431,13 @@ export default function Daily() {
                     key={i}
                     aria-hidden="true"
                     className={`h-1.5 w-1.5 rounded-full transition-colors ${
-                      i < guesses.length ? "bg-red-400" : "bg-slate-200"
+                      i < guesses.length
+                        ? "bg-red-400 dark:bg-red-400"
+                        : "bg-slate-200 dark:bg-slate-700"
                     }`}
                   />
                 ))}
-                <span className="ml-1.5 text-xs text-slate-600 font-mono tabular-nums">
+                <span className="ml-1.5 text-xs text-slate-600 dark:text-slate-400 font-mono tabular-nums">
                   {remaining} left
                 </span>
               </div>
@@ -443,24 +445,24 @@ export default function Daily() {
           ) : (
             <div className="surface-card rounded-2xl p-6 text-center space-y-2">
               {status === "won" ? (
-                <p className="inline-flex items-center gap-1.5 text-sm font-bold text-emerald-700">
+                <p className="inline-flex items-center gap-1.5 text-sm font-bold text-emerald-700 dark:text-emerald-300">
                   <Check className="h-4 w-4" aria-hidden="true" /> Solved in{" "}
                   {guesses.length} {guesses.length === 1 ? "guess" : "guesses"}!
                 </p>
               ) : (
-                <p className="inline-flex items-center gap-1.5 text-sm font-bold text-red-700">
+                <p className="inline-flex items-center gap-1.5 text-sm font-bold text-red-700 dark:text-red-300">
                   <X className="h-4 w-4" aria-hidden="true" /> Out of guesses
                 </p>
               )}
-              <p className="text-2xl font-black font-display tracking-tight text-slate-900">
+              <p className="text-2xl font-black font-display tracking-tight text-slate-900 dark:text-slate-100">
                 {entry.acronym}
               </p>
-              <p className="text-sm font-bold text-slate-700 text-balance">
+              <p className="text-sm font-bold text-slate-700 dark:text-slate-200 text-balance">
                 {entry.fullName}
               </p>
               {streak >= 2 && (
                 <p className="pt-1">
-                  <span className="inline-flex items-center rounded-full bg-[#2a4d69]/10 px-2.5 py-0.5 text-xs font-bold text-[#2a4d69] tabular-nums">
+                  <span className="inline-flex items-center rounded-full bg-[#2a4d69]/10 px-2.5 py-0.5 text-xs font-bold text-[#2a4d69] dark:bg-[#81b29a]/15 dark:text-[#81b29a] tabular-nums">
                     {streak}-day streak
                   </span>
                 </p>
@@ -469,7 +471,7 @@ export default function Daily() {
                 <button
                   type="button"
                   onClick={handleShare}
-                  className="inline-flex w-full sm:w-auto min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#e0e0e0] bg-white hover:border-[#adc2d2] hover:bg-slate-50 text-slate-700 font-bold text-xs pl-4 pr-5 py-2.5 transition-[background-color,border-color,color,transform,scale,box-shadow] duration-150 active:scale-[0.96] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40"
+                  className="inline-flex w-full sm:w-auto min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#e0e0e0] bg-white hover:border-[#adc2d2] hover:bg-slate-50 text-slate-700 dark:border-white/12 dark:bg-[#0b1118] dark:text-slate-200 dark:hover:border-[#81b29a]/50 dark:hover:bg-[#1d2c3b] font-bold text-xs pl-4 pr-5 py-2.5 transition-[background-color,border-color,color,transform,scale,box-shadow] duration-150 active:scale-[0.96] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 dark:focus-visible:ring-[#81b29a]/50"
                   id="daily-share-btn"
                 >
                   <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -482,7 +484,7 @@ export default function Daily() {
                 <Link
                   href={`/?id=${encodeURIComponent(entry.id)}`}
                   id="daily-entry-link"
-                  className="group inline-flex w-full sm:w-auto min-h-[44px] items-center justify-center gap-1 rounded-xl pl-4 pr-3 py-2.5 text-xs font-bold text-[#2a4d69] hover:bg-[#2a4d69]/5 hover:text-[#1d354b] transition-[background-color,border-color,color,transform,scale,box-shadow] duration-150 active:scale-[0.96] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40"
+                  className="group inline-flex w-full sm:w-auto min-h-[44px] items-center justify-center gap-1 rounded-xl pl-4 pr-3 py-2.5 text-xs font-bold text-[#2a4d69] hover:bg-[#2a4d69]/5 hover:text-[#1d354b] dark:border dark:border-white/12 dark:bg-[#0b1118] dark:text-slate-200 dark:hover:border-[#81b29a]/50 dark:hover:bg-[#1d2c3b] dark:hover:text-slate-100 transition-[background-color,border-color,color,transform,scale,box-shadow] duration-150 active:scale-[0.96] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 dark:focus-visible:ring-[#81b29a]/50"
                 >
                   View full entry
                   <ChevronRight
@@ -492,15 +494,15 @@ export default function Daily() {
                 </Link>
               </div>
               <p
-                className="flex items-center justify-center gap-1.5 pt-2 text-xs text-slate-600 font-mono tabular-nums"
+                className="flex items-center justify-center gap-1.5 pt-2 text-xs text-slate-600 dark:text-slate-400 font-mono tabular-nums"
                 id="daily-countdown"
               >
-                <Clock className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
+                <Clock className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400" aria-hidden="true" />
                 <span>
                   Next puzzle in{" "}
                   <time
                     dateTime={`PT${Math.max(0, Math.ceil(countdownMs / 1000))}S`}
-                    className="font-bold text-slate-800"
+                    className="font-bold text-slate-800 dark:text-slate-200"
                   >
                     {formatCountdown(countdownMs)}
                   </time>
@@ -521,8 +523,8 @@ export default function Daily() {
                     key={i}
                     className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-bold uppercase tracking-wide ring-1 ${
                       correct
-                        ? "bg-emerald-50 text-emerald-700 ring-emerald-200"
-                        : "bg-red-50 text-red-700 ring-red-200"
+                        ? "bg-emerald-50 text-emerald-700 ring-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:ring-emerald-400/30"
+                        : "bg-red-50 text-red-700 ring-red-200 dark:bg-red-950/50 dark:text-red-300 dark:ring-red-400/30"
                     }`}
                   >
                     <span className={correct ? "" : "line-through decoration-red-400/70"}>
@@ -546,7 +548,7 @@ export default function Daily() {
               id="daily-stats-card"
             >
               <div className="space-y-3">
-                <h2 className="text-[11px] font-bold text-slate-600 uppercase tracking-wider font-mono">
+                <h2 className="text-[11px] font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider font-mono">
                   Your Daily Stats
                 </h2>
                 <dl className="grid grid-cols-4 gap-2 text-center">
@@ -558,12 +560,12 @@ export default function Daily() {
                   ].map((kpi) => (
                     <div
                       key={kpi.label}
-                      className="flex flex-col-reverse rounded-xl border border-slate-200/70 bg-slate-50/80 px-2 py-2.5"
+                      className="flex flex-col-reverse rounded-xl border border-slate-200/70 bg-slate-50/80 dark:border-transparent dark:bg-[#0e151d] dark:ring-1 dark:ring-white/8 px-2 py-2.5"
                     >
-                      <dt className="mt-0.5 text-[11px] font-semibold text-slate-600">
+                      <dt className="mt-0.5 text-[11px] font-semibold text-slate-600 dark:text-slate-400">
                         {kpi.label}
                       </dt>
-                      <dd className="font-display text-xl sm:text-2xl font-black tracking-tight text-slate-900 tabular-nums">
+                      <dd className="font-display text-xl sm:text-2xl font-black tracking-tight text-slate-900 dark:text-slate-100 tabular-nums">
                         {kpi.value}
                       </dd>
                     </div>
@@ -571,8 +573,8 @@ export default function Daily() {
                 </dl>
               </div>
 
-              <div className="space-y-2 border-t border-slate-100 pt-4">
-                <h3 className="text-[11px] font-bold text-slate-600 uppercase tracking-wider font-mono">
+              <div className="space-y-2 border-t border-slate-100 dark:border-white/8 pt-4">
+                <h3 className="text-[11px] font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider font-mono">
                   Guess distribution
                 </h3>
                 <div className="space-y-1.5">
@@ -587,20 +589,22 @@ export default function Daily() {
                       <div key={guessNum} className="flex items-center gap-2.5 text-xs">
                         <span
                           className={`w-4 shrink-0 text-right font-mono font-bold tabular-nums ${
-                            isTodayWin ? "text-emerald-700" : "text-slate-600"
+                            isTodayWin
+                              ? "text-emerald-700 dark:text-[#81b29a]"
+                              : "text-slate-600 dark:text-slate-400"
                           }`}
                         >
                           {guessNum}
                         </span>
-                        <div className="h-6 flex-1 overflow-hidden rounded-md bg-slate-100">
+                        <div className="h-6 flex-1 overflow-hidden rounded-md bg-slate-100 dark:bg-slate-800">
                           {count > 0 && (
                             <div
                               className={`h-full rounded-md transition-[width] duration-500 ease-[var(--ease-ui)] ${
                                 isTodayWin
-                                  ? "bg-emerald-600"
+                                  ? "bg-emerald-600 dark:bg-[#81b29a] dark:text-[#0e151d]"
                                   : todayWinningBucket !== null
-                                    ? "bg-[#2a4d69]/75"
-                                    : "bg-[#2a4d69]"
+                                    ? "bg-[#2a4d69]/75 dark:bg-slate-600 dark:text-slate-100"
+                                    : "bg-[#2a4d69] dark:bg-slate-600 dark:text-slate-100"
                               }`}
                               style={{ width: `${widthPct}%` }}
                               aria-hidden="true"
@@ -609,7 +613,9 @@ export default function Daily() {
                         </div>
                         <span
                           className={`w-7 shrink-0 text-right font-mono font-bold tabular-nums ${
-                            isTodayWin ? "text-emerald-700" : "text-slate-700"
+                            isTodayWin
+                              ? "text-emerald-700 dark:text-[#81b29a]"
+                              : "text-slate-700 dark:text-slate-300"
                           }`}
                         >
                           {count}

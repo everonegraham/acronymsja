@@ -183,14 +183,14 @@ export default function Quiz() {
   if (status === "idle") {
     return (
       <div className="animate-fade-in w-full max-w-xl mx-auto py-8 text-center space-y-6">
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#2a4d69]/10 text-[#2a4d69]">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#2a4d69]/10 text-[#2a4d69] dark:bg-[#2a4d69]/40 dark:text-[#8ab8dc]">
           <Brain className="h-7 w-7" aria-hidden="true" />
         </div>
         <div className="space-y-3">
-          <h1 className="text-3xl sm:text-4xl font-black font-display tracking-tight text-slate-900 text-balance">
+          <h1 className="text-3xl sm:text-4xl font-black font-display tracking-tight text-slate-900 dark:text-slate-100 text-balance">
             Test Your Knowledge
           </h1>
-          <p className="text-sm text-slate-600 leading-relaxed max-w-md mx-auto text-pretty">
+          <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed max-w-md mx-auto text-pretty">
             We&apos;ll show you a Jamaican acronym — you pick what it stands for.
             Filter by category or test yourself across the full directory.
           </p>
@@ -207,10 +207,10 @@ export default function Quiz() {
               type="button"
               onClick={() => setCategory("all")}
               aria-pressed={category === "all"}
-              className={`min-h-[38px] inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition-[background-color,color,box-shadow,transform,scale] duration-150 active:scale-[0.96] ring-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 ${
+              className={`min-h-[38px] inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition-[background-color,color,box-shadow,transform,scale] duration-150 active:scale-[0.96] ring-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 dark:focus-visible:ring-[#81b29a]/50 ${
                 category === "all"
-                  ? "bg-[#2a4d69] text-white ring-[#2a4d69]"
-                  : "bg-white text-slate-600 ring-slate-200 hover:ring-[#adc2d2] hover:text-slate-800"
+                  ? "bg-[#2a4d69] text-white ring-[#2a4d69] dark:bg-[#81b29a] dark:text-[#0e151d] dark:ring-[#81b29a]"
+                  : "bg-white text-slate-600 ring-slate-200 hover:ring-[#adc2d2] hover:text-slate-800 dark:bg-[#15202b] dark:text-slate-300 dark:ring-white/12 dark:hover:ring-[#81b29a]/40 dark:hover:text-slate-100"
               }`}
             >
               All
@@ -226,10 +226,10 @@ export default function Quiz() {
                   key={cat}
                   onClick={() => setCategory(cat)}
                   aria-pressed={active}
-                  className={`min-h-[38px] inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition-[background-color,color,box-shadow,transform,scale] duration-150 active:scale-[0.96] ring-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 ${
+                  className={`min-h-[38px] inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition-[background-color,color,box-shadow,transform,scale] duration-150 active:scale-[0.96] ring-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 dark:focus-visible:ring-[#81b29a]/50 ${
                     active
                       ? CATEGORY_META[cat].badge
-                      : "bg-white text-slate-600 ring-slate-200 hover:ring-[#adc2d2] hover:text-slate-800"
+                      : "bg-white text-slate-600 ring-slate-200 hover:ring-[#adc2d2] hover:text-slate-800 dark:bg-[#15202b] dark:text-slate-300 dark:ring-white/12 dark:hover:ring-[#81b29a]/40 dark:hover:text-slate-100"
                   }`}
                 >
                   {CATEGORY_META[cat].label}
@@ -240,7 +240,7 @@ export default function Quiz() {
               );
             })}
           </div>
-          <p className="font-mono text-xs font-semibold text-slate-600 tabular-nums">
+          <p className="font-mono text-xs font-semibold text-slate-600 dark:text-slate-400 tabular-nums">
             {roundSize} {roundSize === 1 ? "question" : "questions"}
             {category !== "all" ? ` · ${CATEGORY_META[category].label}` : ""}
             {savedBest != null ? ` · Best ${savedBest}/${roundSize}` : ""}
@@ -250,7 +250,7 @@ export default function Quiz() {
         <button
           type="button"
           onClick={startRound}
-          className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[#2a4d69] px-6 py-2.5 text-xs font-bold text-white hover:bg-[#1d354b] transition-[background-color,transform,scale,box-shadow] duration-150 active:scale-[0.96] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40"
+          className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[#2a4d69] px-6 py-2.5 text-xs font-bold text-white hover:bg-[#1d354b] dark:bg-[#2a4d69] dark:hover:bg-[#355f80] transition-[background-color,transform,scale,box-shadow] duration-150 active:scale-[0.96] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 dark:focus-visible:ring-[#8ab8dc]/60"
           id="quiz-start-btn"
         >
           Start Quiz
@@ -295,16 +295,16 @@ export default function Quiz() {
       {/* Progress + running score */}
       <div className="space-y-2">
         <div className="flex items-center justify-between text-xs font-semibold">
-          <span className="font-mono text-slate-600 uppercase tracking-widest tabular-nums">
+          <span className="font-mono text-slate-600 dark:text-slate-400 uppercase tracking-widest tabular-nums">
             Question {current + 1} / {questions.length}
             {category !== "all" ? ` · ${CATEGORY_META[category].label}` : ""}
           </span>
-          <span className="text-slate-600 tabular-nums">
-            Score: <strong className="text-[#2a4d69]">{score}</strong>
+          <span className="text-slate-600 dark:text-slate-400 tabular-nums">
+            Score: <strong className="text-[#2a4d69] dark:text-[#81b29a]">{score}</strong>
           </span>
         </div>
         <div
-          className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100"
+          className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"
           role="progressbar"
           aria-valuenow={current + (answered ? 1 : 0)}
           aria-valuemin={0}
@@ -312,7 +312,7 @@ export default function Quiz() {
           aria-label="Quiz progress"
         >
           <div
-            className="h-full rounded-full bg-[#2a4d69] transition-[width] duration-300 ease-[var(--ease-ui)]"
+            className="h-full rounded-full bg-[#2a4d69] dark:bg-[#81b29a] transition-[width] duration-300 ease-[var(--ease-ui)]"
             style={{
               width: `${((current + (answered ? 1 : 0)) / questions.length) * 100}%`,
             }}
@@ -322,10 +322,10 @@ export default function Quiz() {
 
       {/* Prompt */}
       <div className="surface-card rounded-2xl p-6 text-center">
-        <p className="text-[11px] font-bold text-slate-600 uppercase tracking-wider font-mono">
+        <p className="text-[11px] font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider font-mono">
           What does this stand for?
         </p>
-        <p className="mt-2 text-4xl font-black font-display tracking-tight text-slate-900">
+        <p className="mt-2 text-4xl font-black font-display tracking-tight text-slate-900 dark:text-slate-100">
           {question.acronym}
         </p>
       </div>
@@ -338,20 +338,26 @@ export default function Quiz() {
           // Default until answered; then the right answer always turns green and
           // a wrong pick turns red. Untouched options dim slightly.
           let state =
-            "surface-card border-transparent hover:border-[#adc2d2] hover:shadow-[var(--shadow-card-hover)]";
+            "surface-card border-transparent hover:border-[#adc2d2] hover:shadow-[var(--shadow-card-hover)] dark:text-slate-100 dark:hover:border-[#81b29a]/50";
           let keycapState =
-            "border-[#e0e0e0] bg-slate-50 text-slate-600 group-hover:border-[#adc2d2] group-hover:text-[#2a4d69]";
+            "border-[#e0e0e0] bg-slate-50 text-slate-600 group-hover:border-[#adc2d2] group-hover:text-[#2a4d69] dark:border-white/15 dark:bg-[#0b1118] dark:text-slate-400 dark:group-hover:border-[#81b29a]/50 dark:group-hover:text-[#81b29a]";
 
           if (answered) {
             if (option.correct) {
-              state = "border-emerald-400 bg-emerald-50 text-emerald-900 shadow-xs";
-              keycapState = "border-emerald-300 bg-emerald-100/80 text-emerald-800";
+              state =
+                "border-emerald-400 bg-emerald-50 text-emerald-900 shadow-xs dark:border-emerald-400/60 dark:bg-emerald-950/60 dark:text-emerald-100";
+              keycapState =
+                "border-emerald-300 bg-emerald-100/80 text-emerald-800 dark:border-emerald-400/40 dark:bg-emerald-900/60 dark:text-emerald-200";
             } else if (isPicked) {
-              state = "border-red-300 bg-red-50 text-red-900 shadow-xs";
-              keycapState = "border-red-300 bg-red-100/80 text-red-800";
+              state =
+                "border-red-300 bg-red-50 text-red-900 shadow-xs dark:border-red-400/60 dark:bg-red-950/60 dark:text-red-100";
+              keycapState =
+                "border-red-300 bg-red-100/80 text-red-800 dark:border-red-400/40 dark:bg-red-900/60 dark:text-red-200";
             } else {
-              state = "surface-card border-transparent opacity-60";
-              keycapState = "border-[#e0e0e0] bg-slate-50 text-slate-500";
+              state =
+                "surface-card border-transparent opacity-60 dark:text-slate-300 dark:opacity-50";
+              keycapState =
+                "border-[#e0e0e0] bg-slate-50 text-slate-500 dark:border-white/15 dark:bg-[#0b1118] dark:text-slate-400";
             }
           }
 
@@ -361,7 +367,7 @@ export default function Quiz() {
               type="button"
               onClick={() => handleAnswer(option)}
               disabled={answered}
-              className={`group flex min-h-[44px] items-center justify-between gap-3 rounded-xl border px-4 py-3.5 text-left text-sm font-medium text-slate-700 transition-[background-color,border-color,box-shadow,transform,scale] duration-150 ease-[var(--ease-ui)] enabled:active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 disabled:cursor-default ${state}`}
+              className={`group flex min-h-[44px] items-center justify-between gap-3 rounded-xl border px-4 py-3.5 text-left text-sm font-medium text-slate-700 transition-[background-color,border-color,box-shadow,transform,scale] duration-150 ease-[var(--ease-ui)] enabled:active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 dark:focus-visible:ring-[#8ab8dc]/60 disabled:cursor-default ${state}`}
             >
               <span className="flex items-center gap-3 min-w-0">
                 <span
@@ -373,10 +379,16 @@ export default function Quiz() {
                 <span className="text-pretty">{option.label}</span>
               </span>
               {answered && option.correct && (
-                <Check className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
+                <Check
+                  className="h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-300"
+                  aria-hidden="true"
+                />
               )}
               {answered && isPicked && !option.correct && (
-                <X className="h-4 w-4 shrink-0 text-red-700" aria-hidden="true" />
+                <X
+                  className="h-4 w-4 shrink-0 text-red-700 dark:text-red-300"
+                  aria-hidden="true"
+                />
               )}
             </button>
           );
@@ -387,10 +399,10 @@ export default function Quiz() {
       {answered && (
         <div className="animate-fade-in space-y-4">
           <div className="surface-card rounded-2xl p-5">
-            <p className="text-[11px] font-bold text-slate-600 uppercase tracking-wider font-mono">
+            <p className="text-[11px] font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider font-mono">
               {question.acronym} — {question.fullName}
             </p>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600 line-clamp-4 text-pretty">
+            <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300 line-clamp-4 text-pretty">
               {question.description}
             </p>
           </div>
@@ -398,7 +410,7 @@ export default function Quiz() {
             <button
               type="button"
               onClick={handleNext}
-              className="group inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[#2a4d69] pl-5 pr-4 py-2.5 text-xs font-bold text-white hover:bg-[#1d354b] transition-[background-color,transform,scale,box-shadow] duration-150 active:scale-[0.96] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40"
+              className="group inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[#2a4d69] pl-5 pr-4 py-2.5 text-xs font-bold text-white hover:bg-[#1d354b] dark:bg-[#2a4d69] dark:hover:bg-[#355f80] transition-[background-color,transform,scale,box-shadow] duration-150 active:scale-[0.96] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 dark:focus-visible:ring-[#8ab8dc]/60"
               id="quiz-next-btn"
             >
               {current + 1 >= questions.length ? "See Results" : "Next"}

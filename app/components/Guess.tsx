@@ -240,14 +240,14 @@ export default function Guess() {
   if (status === "idle") {
     return (
       <div className="animate-fade-in w-full max-w-xl mx-auto py-8 text-center space-y-6">
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#eef5f1] text-[#245a44] ring-1 ring-[#81b29a]/35">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#eef5f1] text-[#245a44] ring-1 ring-[#81b29a]/35 dark:bg-emerald-950/60 dark:text-[#81b29a] dark:ring-[#81b29a]/30">
           <Puzzle className="h-7 w-7" aria-hidden="true" />
         </div>
         <div className="space-y-3">
-          <h1 className="text-3xl sm:text-4xl font-black font-display tracking-tight text-slate-900 text-balance">
+          <h1 className="text-3xl sm:text-4xl font-black font-display tracking-tight text-slate-900 dark:text-slate-100 text-balance">
             Fill in the Blanks
           </h1>
-          <p className="text-sm text-slate-600 leading-relaxed max-w-md mx-auto text-pretty">
+          <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed max-w-md mx-auto text-pretty">
             Each acronym is missing a letter or two. Read the clue and fill in
             what&apos;s missing — with the full name available if you get stuck.
           </p>
@@ -264,10 +264,10 @@ export default function Guess() {
               type="button"
               onClick={() => setCategory("all")}
               aria-pressed={category === "all"}
-              className={`min-h-[38px] inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition-[background-color,color,box-shadow,transform,scale] duration-150 active:scale-[0.96] ring-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 ${
+              className={`min-h-[38px] inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition-[background-color,color,box-shadow,transform,scale] duration-150 active:scale-[0.96] ring-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 dark:focus-visible:ring-[#81b29a]/50 ${
                 category === "all"
-                  ? "bg-[#2a4d69] text-white ring-[#2a4d69]"
-                  : "bg-white text-slate-600 ring-slate-200 hover:ring-[#adc2d2] hover:text-slate-800"
+                  ? "bg-[#2a4d69] text-white ring-[#2a4d69] dark:bg-[#81b29a] dark:text-[#0e151d] dark:ring-[#81b29a]"
+                  : "bg-white text-slate-600 ring-slate-200 hover:ring-[#adc2d2] hover:text-slate-800 dark:bg-[#15202b] dark:text-slate-300 dark:ring-white/12 dark:hover:ring-[#81b29a]/40 dark:hover:text-slate-100"
               }`}
             >
               All
@@ -283,10 +283,10 @@ export default function Guess() {
                   key={cat}
                   onClick={() => setCategory(cat)}
                   aria-pressed={active}
-                  className={`min-h-[38px] inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition-[background-color,color,box-shadow,transform,scale] duration-150 active:scale-[0.96] ring-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 ${
+                  className={`min-h-[38px] inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition-[background-color,color,box-shadow,transform,scale] duration-150 active:scale-[0.96] ring-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 dark:focus-visible:ring-[#81b29a]/50 ${
                     active
                       ? CATEGORY_META[cat].badge
-                      : "bg-white text-slate-600 ring-slate-200 hover:ring-[#adc2d2] hover:text-slate-800"
+                      : "bg-white text-slate-600 ring-slate-200 hover:ring-[#adc2d2] hover:text-slate-800 dark:bg-[#15202b] dark:text-slate-300 dark:ring-white/12 dark:hover:ring-[#81b29a]/40 dark:hover:text-slate-100"
                   }`}
                 >
                   {CATEGORY_META[cat].label}
@@ -297,7 +297,7 @@ export default function Guess() {
               );
             })}
           </div>
-          <p className="font-mono text-xs font-semibold text-slate-600 tabular-nums">
+          <p className="font-mono text-xs font-semibold text-slate-600 dark:text-slate-400 tabular-nums">
             {roundSize} {roundSize === 1 ? "question" : "questions"}
             {category !== "all" ? ` · ${CATEGORY_META[category].label}` : ""}
             {savedBest != null ? ` · Best ${savedBest}/${roundSize}` : ""}
@@ -307,7 +307,7 @@ export default function Guess() {
         <button
           type="button"
           onClick={startRound}
-          className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[#2a4d69] px-6 py-2.5 text-xs font-bold text-white hover:bg-[#1d354b] transition-[background-color,transform,scale,box-shadow] duration-150 active:scale-[0.96] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40"
+          className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[#2a4d69] px-6 py-2.5 text-xs font-bold text-white hover:bg-[#1d354b] dark:bg-[#2a4d69] dark:hover:bg-[#355f80] transition-[background-color,transform,scale,box-shadow] duration-150 active:scale-[0.96] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 dark:focus-visible:ring-[#8ab8dc]/60"
           id="guess-start-btn"
         >
           Start Game
@@ -350,16 +350,16 @@ export default function Guess() {
       {/* Progress + running score */}
       <div className="space-y-2">
         <div className="flex items-center justify-between text-xs font-semibold">
-          <span className="font-mono text-slate-600 uppercase tracking-widest tabular-nums">
+          <span className="font-mono text-slate-600 dark:text-slate-400 uppercase tracking-widest tabular-nums">
             Question {current + 1} / {rounds.length}
             {category !== "all" ? ` · ${CATEGORY_META[category].label}` : ""}
           </span>
-          <span className="text-slate-600 tabular-nums">
-            Score: <strong className="text-[#2a4d69]">{score}</strong>
+          <span className="text-slate-600 dark:text-slate-400 tabular-nums">
+            Score: <strong className="text-[#2a4d69] dark:text-[#81b29a]">{score}</strong>
           </span>
         </div>
         <div
-          className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100"
+          className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"
           role="progressbar"
           aria-valuenow={current + (answered ? 1 : 0)}
           aria-valuemin={0}
@@ -367,7 +367,7 @@ export default function Guess() {
           aria-label="Round progress"
         >
           <div
-            className="h-full rounded-full bg-[#2a4d69] transition-[width] duration-300 ease-[var(--ease-ui)]"
+            className="h-full rounded-full bg-[#2a4d69] dark:bg-[#81b29a] transition-[width] duration-300 ease-[var(--ease-ui)]"
             style={{
               width: `${((current + (answered ? 1 : 0)) / rounds.length) * 100}%`,
             }}
@@ -377,7 +377,7 @@ export default function Guess() {
 
       {/* Acronym with blanks */}
       <div className="surface-card rounded-2xl p-6 text-center">
-        <p className="text-[11px] font-bold text-slate-600 uppercase tracking-wider font-mono">
+        <p className="text-[11px] font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider font-mono">
           Fill in the missing letter{round.blanks.length > 1 ? "s" : ""}
         </p>
         <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5 font-display">
@@ -386,10 +386,10 @@ export default function Guess() {
               const typed = inputs[i] ?? "";
               const slotCorrect = typed.toUpperCase() === ch.toUpperCase();
               const ring = !answered
-                ? "border-[#adc2d2] focus:border-[#2a4d69] focus:ring-2 focus:ring-[#2a4d69]/20"
+                ? "border-[#adc2d2] focus:border-[#2a4d69] focus:ring-2 focus:ring-[#2a4d69]/20 dark:bg-[#0b1118] dark:border-slate-600 dark:text-slate-100 dark:focus:border-[#81b29a] dark:focus:ring-[#81b29a]/25"
                 : slotCorrect
-                  ? "border-emerald-400 bg-emerald-50 text-emerald-700"
-                  : "border-red-300 bg-red-50 text-red-700";
+                  ? "border-emerald-400 bg-emerald-50 text-emerald-700 dark:border-emerald-400/60 dark:bg-emerald-950/60 dark:text-emerald-200"
+                  : "border-red-300 bg-red-50 text-red-700 dark:border-red-400/60 dark:bg-red-950/60 dark:text-red-200";
               return (
                 <input
                   key={`${current}-${i}`}
@@ -415,7 +415,7 @@ export default function Guess() {
             return (
               <span
                 key={`${current}-${i}`}
-                className="text-4xl font-black tracking-tight text-slate-900"
+                className="text-4xl font-black tracking-tight text-slate-900 dark:text-slate-100"
               >
                 {ch}
               </span>
@@ -425,15 +425,15 @@ export default function Guess() {
         {answered && (
           <div className="mt-4 flex flex-col items-center gap-1.5">
             {isCorrect ? (
-              <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700">
+              <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 dark:text-emerald-300">
                 <Check className="h-4 w-4" aria-hidden="true" /> Correct
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1 text-xs font-bold text-red-700">
+              <span className="inline-flex items-center gap-1 text-xs font-bold text-red-700 dark:text-red-300">
                 <X className="h-4 w-4" aria-hidden="true" /> Not quite
               </span>
             )}
-            <p className="text-sm font-bold text-slate-700 text-balance">
+            <p className="text-sm font-bold text-slate-700 dark:text-slate-200 text-balance">
               {round.entry.acronym} — {round.entry.fullName}
             </p>
           </div>
@@ -443,20 +443,20 @@ export default function Guess() {
       {/* Clue shown upfront by default, with an optional full-name reveal */}
       <div className="surface-card rounded-2xl p-5 space-y-3">
         <div>
-          <p className="text-[11px] font-bold text-slate-600 uppercase tracking-wider font-mono">
+          <p className="text-[11px] font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider font-mono">
             Clue
           </p>
-          <p className="mt-1 text-sm leading-relaxed text-slate-600 text-pretty">
+          <p className="mt-1 text-sm leading-relaxed text-slate-600 dark:text-slate-300 text-pretty">
             {round.entry.description}
           </p>
         </div>
         {!answered &&
           (showFullName ? (
             <div>
-              <p className="text-[11px] font-bold text-slate-600 uppercase tracking-wider font-mono">
+              <p className="text-[11px] font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider font-mono">
                 Full name
               </p>
-              <p className="mt-1 text-sm font-bold text-slate-700 text-pretty">
+              <p className="mt-1 text-sm font-bold text-slate-700 dark:text-slate-100 text-pretty">
                 {round.entry.fullName}
               </p>
             </div>
@@ -464,7 +464,7 @@ export default function Guess() {
             <button
               type="button"
               onClick={() => setShowFullName(true)}
-              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md px-1 -mx-1 text-xs font-bold text-[#2a4d69] hover:text-[#1d354b] transition-[color,transform,scale] duration-150 active:scale-[0.96] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40"
+              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md px-1 -mx-1 text-xs font-bold text-[#2a4d69] hover:text-[#1d354b] dark:text-[#8ab8dc] dark:hover:text-[#b2d3ec] transition-[color,transform,scale] duration-150 active:scale-[0.96] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 dark:focus-visible:ring-[#8ab8dc]/60"
               id="guess-fullname-btn"
             >
               <Lightbulb className="h-3.5 w-3.5" aria-hidden="true" />
@@ -479,7 +479,7 @@ export default function Guess() {
           <button
             type="button"
             onClick={handleNext}
-            className="group inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[#2a4d69] pl-5 pr-4 py-2.5 text-xs font-bold text-white hover:bg-[#1d354b] transition-[background-color,transform,scale,box-shadow] duration-150 active:scale-[0.96] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40"
+            className="group inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[#2a4d69] pl-5 pr-4 py-2.5 text-xs font-bold text-white hover:bg-[#1d354b] dark:bg-[#2a4d69] dark:hover:bg-[#355f80] transition-[background-color,transform,scale,box-shadow] duration-150 active:scale-[0.96] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 dark:focus-visible:ring-[#8ab8dc]/60"
             id="guess-next-btn"
           >
             {current + 1 >= rounds.length ? "See Results" : "Next"}
@@ -493,7 +493,7 @@ export default function Guess() {
             type="button"
             onClick={handleCheck}
             disabled={!allFilled}
-            className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[#2a4d69] px-6 py-2.5 text-xs font-bold text-white transition-[background-color,color,transform,scale,box-shadow] duration-150 enabled:active:scale-[0.96] enabled:hover:bg-[#1d354b] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 disabled:bg-slate-200 disabled:text-slate-500 disabled:opacity-100 disabled:cursor-not-allowed"
+            className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[#2a4d69] px-6 py-2.5 text-xs font-bold text-white transition-[background-color,color,transform,scale,box-shadow] duration-150 enabled:active:scale-[0.96] enabled:hover:bg-[#1d354b] dark:bg-[#2a4d69] dark:enabled:hover:bg-[#355f80] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 dark:focus-visible:ring-[#8ab8dc]/60 disabled:bg-slate-200 disabled:text-slate-500 dark:disabled:bg-slate-800 dark:disabled:text-slate-500 disabled:opacity-100 disabled:cursor-not-allowed"
             id="guess-check-btn"
           >
             Check

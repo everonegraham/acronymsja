@@ -10,7 +10,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "vitest run"
+    "test": "vitest run",
+    "check:links": "node scripts/check-links.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.66.0",

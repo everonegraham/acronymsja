@@ -14,7 +14,8 @@
     "category": "government",
     "fullName": "Office of the Cabinet",
     "description": "Provides strategic administrative support, guidance, and policy coordination to the Cabinet of Jamaica—the highest decision-making executive body in the land.",
-    "established": "1962"
+    "established": "1962",
+    "website": "https://cabinet.gov.jm/"
   },
   {
     "id": "mces",
@@ -22,7 +23,8 @@
     "category": "government",
     "fullName": "Ministry of Culture, Gender, Entertainment and Sport",
     "description": "Responsible for cultivating national identity, safeguarding cultural heritage, promoting gender equity, supporting sports development, and fostering the creative industries.",
-    "established": "2016"
+    "established": "2016",
+    "website": "https://mcges.gov.jm/"
   },
   {
     "id": "mns",
@@ -30,7 +32,8 @@
     "category": "government",
     "fullName": "Ministry of National Security",
     "description": "Charged with protecting Jamaica's national sovereignty, keeping public order, and supervising national law enforcement agencies (such as the Constabulary and Military), correctional systems, and border entry regulations.",
-    "established": "1962"
+    "established": "1962",
+    "website": "https://www.mns.gov.jm/"
   },
   {
     "id": "mohw",
@@ -73,7 +76,8 @@
     "category": "government",
     "fullName": "Ministry of Foreign Affairs and Foreign Trade",
     "description": "Responsible for formulating and implementing Jamaica's foreign policy, foreign trade negotiations, and managing relations with international bodies.",
-    "established": "1962"
+    "established": "1962",
+    "website": "https://mfaft.gov.jm/"
   },
   {
     "id": "mlss",
@@ -81,7 +85,8 @@
     "category": "government",
     "fullName": "Ministry of Labour and Social Security",
     "description": "Manages public welfare programmes, national insurance pensions, labour relations, employment programmes, and social security safety nets.",
-    "established": "1962"
+    "established": "1962",
+    "website": "https://mlss.gov.jm/"
   },
   {
     "id": "mot",
@@ -89,7 +94,8 @@
     "category": "government",
     "fullName": "Ministry of Tourism",
     "description": "Coordinates tourism development, travel marketing, hospitality training, and legislative oversight to foster tourism sector growth.",
-    "established": "1962"
+    "established": "1962",
+    "website": "https://mot.gov.jm/"
   },
   {
     "id": "mlgcd",
@@ -97,7 +103,8 @@
     "category": "government",
     "fullName": "Ministry of Local Government and Community Development",
     "description": "Coordinates local government administrations, municipal corporations, public sanitation, community projects, and disaster preparedness.",
-    "established": "1962"
+    "established": "1962",
+    "website": "https://www.localgovjamaica.gov.jm/"
   },
   {
     "id": "msett",
@@ -105,7 +112,8 @@
     "category": "government",
     "fullName": "Ministry of Science, Energy, Telecommunications and Transport",
     "description": "Restructured ministry responsible for national policies in information communications technology, public transport networks, and energy security.",
-    "established": "2023"
+    "established": "2023",
+    "website": "https://www.mset.gov.jm/"
   },
   {
     "id": "boj",
@@ -168,7 +176,8 @@
     "category": "public",
     "fullName": "Jamaica Anti-Doping Commission",
     "description": "Executes anti-doping programmes in compliance with the World Anti-Doping Agency (WADA) Code to preserve athletic integrity.",
-    "established": "2008"
+    "established": "2008",
+    "website": "https://jadco.gov.jm/"
   },
   {
     "id": "jipo",
@@ -176,7 +185,8 @@
     "category": "public",
     "fullName": "Jamaica Intellectual Property Office",
     "description": "Administers and enforces laws related to intellectual property, including patents, trademarks, industrial designs, and copyrights.",
-    "established": "2001"
+    "established": "2001",
+    "website": "https://www.jipo.gov.jm/"
   },
   {
     "id": "jampro",
@@ -202,7 +212,8 @@
     "category": "public",
     "fullName": "Development Bank of Jamaica Limited",
     "description": "Provides development finance, grants, and technical capacity-building resources to private enterprises and MSMEs.",
-    "established": "2000"
+    "established": "2000",
+    "website": "https://dbankjm.com/"
   },
   {
     "id": "indecom",
@@ -218,7 +229,8 @@
     "category": "public",
     "fullName": "Planning Institute of Jamaica",
     "description": "Foremost national planning agency coordinating development of social, economic, and environmental policies under Vision 2030.",
-    "established": "1984"
+    "established": "1984",
+    "website": "https://www.pioj.gov.jm/"
   },
   {
     "id": "nswma",
@@ -226,7 +238,8 @@
     "category": "public",
     "fullName": "National Solid Waste Management Authority",
     "description": "Statutory body responsible for waste collection, sanitary transportation, landfill site management, and municipal regulatory enforcement.",
-    "established": "2001"
+    "established": "2001",
+    "website": "https://www.nswma.gov.jm/"
   },
   {
     "id": "jsif",
@@ -234,7 +247,8 @@
     "category": "public",
     "fullName": "Jamaica Social Investment Fund",
     "description": "Mobilises funding from international development partners to finance community-driven socio-economic development and poverty alleviation projects.",
-    "established": "1996"
+    "established": "1996",
+    "website": "https://www.jsif.org/"
   },
   {
     "id": "udc",
@@ -242,7 +256,8 @@
     "category": "public",
     "fullName": "Urban Development Corporation",
     "description": "Statutory body leading sustainable urban and rural real estate development, town planning, and public attractions management.",
-    "established": "1968"
+    "established": "1968",
+    "website": "https://udcja.com/"
   },
   {
     "id": "tpdco",
@@ -250,7 +265,8 @@
     "category": "public",
     "fullName": "Tourism Product Development Company Limited",
     "description": "Tasked with enhancing the destination quality, safety standards, worker training, and infrastructure of the Jamaican tourism product.",
-    "established": "1996"
+    "established": "1996",
+    "website": "https://tpdco.org/"
   },
   {
     "id": "pica",
@@ -276,7 +292,8 @@
     "category": "public",
     "fullName": "National Land Agency",
     "description": "Consolidates national land titles, geographic maps, evaluations, and estate management of public Crown lands.",
-    "established": "2001"
+    "established": "2001",
+    "website": "https://www.nla.gov.jm/"
   },
   {
     "id": "tef",
@@ -284,7 +301,8 @@
     "category": "public",
     "fullName": "Tourism Enhancement Fund",
     "description": "Public body financing capital initiatives, infrastructure upgrades, and cultural heritage preservation supporting the Tourism Master Plan.",
-    "established": "2005"
+    "established": "2005",
+    "website": "https://tef.gov.jm/"
   },
   {
     "id": "taj",
@@ -311,7 +329,8 @@
     "category": "public",
     "fullName": "Scientific Research Council",
     "description": "Coordinates and executes scientific research to support the sustainable commercial utilisation of Jamaica's natural resources.",
-    "established": "1960"
+    "established": "1960",
+    "website": "https://www.src.gov.jm/"
   },
   {
     "id": "nwc",
@@ -328,7 +347,8 @@
     "category": "public",
     "fullName": "Rural Agricultural Development Authority",
     "description": "Jamaica's chief agricultural extension agency, providing technical training, agrarian resource management, and rural development support.",
-    "established": "1990"
+    "established": "1990",
+    "website": "https://www.rada.gov.jm/"
   },
   {
     "id": "nht",
@@ -353,7 +373,8 @@
     "category": "public",
     "fullName": "Jamaica Customs Agency",
     "description": "Executes border security checks, trade tariff assessment, import/export custom collections, and shipping container clearance.",
-    "established": "1877"
+    "established": "1877",
+    "website": "https://jca.gov.jm/"
   },
   {
     "id": "mind",
@@ -361,7 +382,8 @@
     "category": "public",
     "fullName": "Management Institute for National Development",
     "description": "The pre-eminent training and leadership development institution for civil servants and public sector administrators.",
-    "established": "1999"
+    "established": "1999",
+    "website": "https://mind.edu.jm/"
   },
   {
     "id": "jfb",
@@ -369,7 +391,8 @@
     "category": "public",
     "fullName": "Jamaica Fire Brigade",
     "description": "The national fire service responsible for firefighting, disaster search-and-rescues, and emergency medical services (EMS).",
-    "established": "1871"
+    "established": "1871",
+    "website": "https://www.jfb.gov.jm/"
   },
   {
     "id": "jbdc",
@@ -377,7 +400,8 @@
     "category": "public",
     "fullName": "Jamaica Business Development Corporation",
     "description": "Provides professional mentorship, incubation services, technical training, and market access support to MSMEs.",
-    "established": "2001"
+    "established": "2001",
+    "website": "https://www.jbdc.net/"
   },
   {
     "id": "jtb",
@@ -405,7 +429,8 @@
     "category": "public",
     "fullName": "National Irrigation Commission Limited",
     "description": "Statutory body managing, operating, and expanding the nation's public agricultural water irrigation schemes and grids.",
-    "established": "1986"
+    "established": "1986",
+    "website": "https://www.nicjamaica.com/"
   },
   {
     "id": "psoj",
@@ -413,7 +438,8 @@
     "category": "private",
     "fullName": "The Private Sector Organisation of Jamaica",
     "description": "Umbrella business advocacy organisation lobbying for corporate-friendly economic, regulatory, and developmental policies.",
-    "established": "1976"
+    "established": "1976",
+    "website": "https://www.psoj.org/"
   },
   {
     "id": "jcc_private",
@@ -421,7 +447,8 @@
     "category": "private",
     "fullName": "Jamaica Chamber of Commerce",
     "description": "Member-supported mercantile association promoting domestic trade, business networking, and urban redevelopment.",
-    "established": "1779"
+    "established": "1779",
+    "website": "https://jamaicachamber.org.jm/"
   },
   {
     "id": "jmea",
@@ -429,7 +456,8 @@
     "category": "private",
     "fullName": "Jamaica Manufacturers and Exporters Association",
     "description": "Leading industrial voice promoting manufacturing growth, export market research, and local trade shows.",
-    "established": "2018"
+    "established": "2018",
+    "website": "https://jmea.org/"
   },
   {
     "id": "sbaj",
@@ -437,7 +465,8 @@
     "category": "private",
     "fullName": "Small Business Association of Jamaica",
     "description": "Lobbies for micro and small enterprises, working to secure microfinance options and business formalisation training.",
-    "established": "1974"
+    "established": "1974",
+    "website": "https://sba-jm.org/"
   },
   {
     "id": "jba",
@@ -445,7 +474,8 @@
     "category": "private",
     "fullName": "Jamaica Bankers Association",
     "description": "Representing the interests of licensed commercial and investment banks, coordinating industry security standards.",
-    "established": "1973"
+    "established": "1973",
+    "website": "https://jba.org.jm/"
   },
   {
     "id": "jse",
@@ -472,7 +502,8 @@
     "category": "private",
     "fullName": "Victoria Mutual Building Society",
     "description": "Mutual financial group offering savings accounts, residential mortgages, wealth management, and remittance services.",
-    "established": "1878"
+    "established": "1878",
+    "website": "https://www.myvmgroup.com/"
   },
   {
     "id": "jn",
@@ -480,7 +511,8 @@
     "category": "private",
     "fullName": "Jamaica National",
     "description": "Mutual banking and financial group offering retail bank accounts, general insurance, and international remittances.",
-    "established": "1874"
+    "established": "1874",
+    "website": "https://www.jngroup.com/"
   },
   {
     "id": "jacap",
@@ -496,7 +528,8 @@
     "category": "civic",
     "fullName": "Jamaica Music Society",
     "description": "Copyright licensing body collecting and distributing broadcast royalties for record producers and performance artists.",
-    "established": "2007"
+    "established": "2007",
+    "website": "https://www.jammsonline.com/"
   },
   {
     "id": "jcdc",
@@ -504,7 +537,8 @@
     "category": "public",
     "fullName": "Jamaica Cultural Development Commission",
     "description": "Organises national festivals, independence celebrations, and talent competitions to preserve and develop cultural heritage.",
-    "established": "1963"
+    "established": "1963",
+    "website": "https://jcdc.gov.jm/"
   },
   {
     "id": "chase",
@@ -512,7 +546,8 @@
     "category": "public",
     "fullName": "Culture, Health, Arts, Sports and Education Fund",
     "description": "Channels statutory levies from lottery and gaming companies to finance social development, arts, and educational grants.",
-    "established": "2002"
+    "established": "2002",
+    "website": "https://chase.org.jm/"
   },
   {
     "id": "jafta",
@@ -520,7 +555,8 @@
     "category": "civic",
     "fullName": "Jamaica Film and Television Association",
     "description": "Non-profit professional guild representing local filmmakers, directors, and actors, running creative screen workshops.",
-    "established": "2015"
+    "established": "2015",
+    "website": "https://www.jaftaonline.org/"
   },
   {
     "id": "jfmau",
@@ -544,7 +580,8 @@
     "category": "civic",
     "fullName": "Jamaica Baptist Union",
     "description": "Denominational church union with a rich history in emancipation, coordinating school administrations and pastoral training.",
-    "established": "1849"
+    "established": "1849",
+    "website": "https://jbu.church/"
   },
   {
     "id": "ucjci",
@@ -552,7 +589,8 @@
     "category": "civic",
     "fullName": "United Church in Jamaica and the Cayman Islands",
     "description": "Reformed denomination managing high schools, youth development platforms, and theological outreach ministries.",
-    "established": "1965"
+    "established": "1965",
+    "website": "https://www.ucjci.com/"
   },
   {
     "id": "jcc_religious",
@@ -560,7 +598,8 @@
     "category": "civic",
     "fullName": "Jamaica Council of Churches",
     "description": "Ecumenical body bringing together diverse Christian denominations to coordinate joint social initiatives and moral policies.",
-    "established": "1941"
+    "established": "1941",
+    "website": "https://jamaicacouncilofchurches.com/"
   },
   {
     "id": "doj",
@@ -568,7 +607,8 @@
     "category": "civic",
     "fullName": "Diocese of Jamaica and the Cayman Islands",
     "description": "Historic Anglican body managing national parish networks, secondary colleges, and civic community centres.",
-    "established": "1824"
+    "established": "1824",
+    "website": "https://www.anglicandioceseja.org/"
   },
   {
     "id": "juc",
@@ -576,7 +616,8 @@
     "category": "civic",
     "fullName": "Jamaica Union Conference of Seventh-day Adventists",
     "description": "Apex administrative body supervising Adventist health networks, universities, and regional educational districts.",
-    "established": "2010"
+    "established": "2010",
+    "website": "https://jmunion.org/"
   },
   {
     "id": "jta",
@@ -584,7 +625,8 @@
     "category": "civic",
     "fullName": "Jamaica Teachers' Association",
     "description": "The largest professional trade union for public school educators, negotiating civil labour contracts and school improvements.",
-    "established": "1964"
+    "established": "1964",
+    "website": "https://www.jta.org.jm/"
   },
   {
     "id": "uwi",
@@ -611,7 +653,8 @@
     "category": "civic",
     "fullName": "Jamaicans for Justice",
     "description": "Non-governmental human rights organisation providing pro-bono legal support and monitoring state enforcement actions.",
-    "established": "1999"
+    "established": "1999",
+    "website": "https://jamaicansforjustice.org/"
   },
   {
     "id": "cvss",
@@ -619,7 +662,8 @@
     "category": "civic",
     "fullName": "Council of Voluntary Social Services",
     "description": "The oldest and largest coordinating body for voluntary agencies and non-profit charitable organisations in Jamaica.",
-    "established": "1940"
+    "established": "1940",
+    "website": "https://cvssja.org/"
   },
   {
     "id": "jccul",
@@ -627,7 +671,8 @@
     "category": "private",
     "fullName": "Jamaica Co-operative Credit Union League",
     "description": "Trade organisation offering administrative, deposit insurance, and regulatory services to credit unions.",
-    "established": "1942"
+    "established": "1942",
+    "website": "https://creditunionsofjamaica.com/"
   },
   {
     "id": "jas",
@@ -643,7 +688,8 @@
     "category": "civic",
     "fullName": "Jamaica Association for the Deaf",
     "description": "Provides human services, special education classes, audiological screening, and sign language training.",
-    "established": "1938"
+    "established": "1938",
+    "website": "https://jamdeaf.org.jm/"
   },
   {
     "id": "jspca",
@@ -659,7 +705,8 @@
     "category": "public",
     "fullName": "Bureau of Standards Jamaica",
     "description": "Establishes, promotes, and enforces quality guidelines and standards for commercial goods, imports, and services.",
-    "established": "1969"
+    "established": "1969",
+    "website": "https://www.bsj.org.jm/"
   },
   {
     "id": "jcf",
@@ -685,7 +732,8 @@
     "category": "civic",
     "fullName": "Jamaica Accountability Meter Portal Limited",
     "description": "A public tracker monitoring state procurement audits, national contracts, and parliamentary compliance metrics.",
-    "established": "2019"
+    "established": "2019",
+    "website": "https://www.jampja.org/"
   },
   {
     "id": "path",
@@ -701,7 +749,8 @@
     "category": "public",
     "fullName": "National Identification System",
     "description": "A secure national civil database registration system issuing unique nine-digit NIN identities.",
-    "established": "2021"
+    "established": "2021",
+    "website": "https://nidsfacts.com/"
   },
   {
     "id": "roofs",
@@ -733,7 +782,8 @@
     "category": "civic",
     "fullName": "Jamaica Athletics Administrative Association",
     "description": "The governing body for national track and field, coordinating senior and junior national championship trials.",
-    "established": "1932"
+    "established": "1932",
+    "website": "https://athleticsja.org/"
   },
   {
     "id": "joa",
@@ -741,7 +791,8 @@
     "category": "civic",
     "fullName": "Jamaica Olympic Association",
     "description": "National Olympic Committee responsible for financing and managing Jamaica's representation at global athletic games.",
-    "established": "1936"
+    "established": "1936",
+    "website": "https://joa.org.jm/"
   },
   {
     "id": "jff",
@@ -795,7 +846,8 @@
     "category": "public",
     "fullName": "Financial Investigations Division",
     "description": "A division within the Ministry of Finance and the Public Service that investigates financial crimes, money laundering, and tax-related matters. Operating under the Proceeds of Crime Act, it leads asset recovery and financial intelligence efforts. It was formed through the merger of the Financial Crimes Unit and the Revenue Protection Division.",
-    "established": "2002"
+    "established": "2002",
+    "website": "https://www.fid.gov.jm/"
   },
   {
     "id": "ic",
@@ -803,7 +855,8 @@
     "category": "public",
     "fullName": "Integrity Commission",
     "description": "An independent anti-corruption agency established under the Integrity Commission Act to combat corruption through the development, implementation, and enforcement of anti-corruption legislation, policy, and initiatives. It operates through statutory divisions responsible for corruption prevention, investigation, prosecution, and complaints handling.",
-    "established": "2018"
+    "established": "2018",
+    "website": "https://integrity.gov.jm/"
   },
   {
     "id": "jmda",
@@ -811,7 +864,8 @@
     "category": "civic",
     "fullName": "Jamaica Medical Doctors' Association",
     "description": "A registered trade union and professional body representing government-employed medical doctors across all levels (excluding consultants). Through advocacy, education, and community service, it promotes fair working conditions, professional development, and improved healthcare delivery throughout Jamaica.",
-    "established": "1976"
+    "established": "1976",
+    "website": "https://jmdaunion.org/"
   },
   {
     "id": "pnp",
@@ -819,7 +873,8 @@
     "category": "civic",
     "fullName": "People's National Party",
     "description": "One of Jamaica's two major political parties, founded by Norman Manley. Social-democratic in orientation, it has formed numerous governments since Independence and is traditionally associated with the colour orange and the trade union affiliate, the National Workers' Union.",
-    "established": "1938"
+    "established": "1938",
+    "website": "https://pnp.org.jm/"
   },
   {
     "id": "jlp",
@@ -876,7 +931,8 @@
     "category": "public",
     "fullName": "Major Organised Crime & Anti-Corruption Agency",
     "description": "An independent, elite law enforcement agency dedicated to fighting corruption and bringing high-value criminals to justice. Through intelligence-led investigations and strategic partnerships, it targets serious organised crime, economic crime, cyber crime, corruption, and advanced fee fraud. Formed by merging the Anti-Corruption Branch and the Major Organised Crime & Anti-Corruption Taskforce, it became fully independent on 1 April 2021.",
-    "established": "2014"
+    "established": "2014",
+    "website": "https://moca.gov.jm/"
   },
   {
     "id": "paac",
@@ -884,7 +940,8 @@
     "category": "government",
     "fullName": "Public Administration and Appropriations Committee",
     "description": "A sessional select committee of the Houses of Parliament that provides oversight of the public purse. It examines the budgetary expenditure of government agencies to ensure spending accords with parliamentary approval, monitors expenditure as it occurs, keeps Parliament informed of how the budget is being implemented, and enquires into the administration of Government to identify hindrances to efficiency. None of its members may be a minister or parliamentary secretary.",
-    "established": "1996"
+    "established": "1996",
+    "website": "https://japarliament.gov.jm/"
   },
   {
     "id": "jamvat",
@@ -900,7 +957,8 @@
     "category": "public",
     "fullName": "Government of Jamaica Electronic Procurement System",
     "description": "The Government of Jamaica's online public procurement platform, administered by the Office of Public Procurement Policy in the Ministry of Finance and the Public Service. Ministries, departments and agencies use it to publish tender notices, distribute bidding documents, receive electronic bids and award contracts, while suppliers register on the portal to find and respond to government tenders. It was introduced to make public procurement more transparent, competitive and efficient, and its use is mandatory for procuring entities under the Public Procurement Act.",
-    "established": "2014"
+    "established": "2014",
+    "website": "https://www.gojep.gov.jm/"
   },
   {
     "id": "aaj",
@@ -908,7 +966,8 @@
     "category": "public",
     "fullName": "Airports Authority of Jamaica",
     "description": "A statutory body under the Airports Authority Act responsible for the development, management and operation of Jamaica's public airports and aerodromes, falling under the Ministry of Transport. Its portfolio includes the Norman Manley International Airport in Kingston, the Sangster International Airport in Montego Bay, the Ian Fleming International Airport in St. Mary, and the Tinson Pen, Ken Jones and Negril aerodromes. The two main international airports are run by private concessionaires, with the AAJ overseeing the concession agreements on the Government's behalf.",
-    "established": "1974"
+    "established": "1974",
+    "website": "https://airportsauthorityjamaica.aero/"
   },
   {
     "id": "uhwi",
@@ -916,7 +975,8 @@
     "category": "public",
     "fullName": "University Hospital of the West Indies",
     "description": "A regional tertiary-care teaching hospital located on the Mona campus of The University of the West Indies in St. Andrew. It is the principal teaching hospital for the UWI Faculty of Medical Sciences and one of the largest hospitals in the English-speaking Caribbean, providing specialist and referral services that are not widely available elsewhere in the region. It was opened as the University College Hospital of the West Indies and is funded mainly by the Government of Jamaica with contributions from other participating Caribbean territories.",
-    "established": "1953"
+    "established": "1953",
+    "website": "https://uhwi.gov.jm/"
   },
   {
     "id": "pcj",
@@ -1019,7 +1079,8 @@
     "category": "civic",
     "fullName": "Northern Caribbean University",
     "description": "A private Seventh-day Adventist university headquartered in Mandeville, Manchester, with regional campuses in Kingston, Montego Bay and St Ann's Bay.",
-    "established": "1907"
+    "established": "1907",
+    "website": "https://www.ncu.edu.jm/"
   },
   {
     "id": "gk",
@@ -1124,7 +1185,8 @@
     "category": "public",
     "fullName": "Electoral Office of Jamaica",
     "description": "The operational arm of the ECJ responsible for voter registration, issuing voter identification cards, maintaining the voters' list, and administering national and local elections.",
-    "established": "1943"
+    "established": "1943",
+    "website": "https://ecj.com.jm/"
   },
   {
     "id": "ecj",
@@ -1132,7 +1194,8 @@
     "category": "public",
     "fullName": "Electoral Commission of Jamaica",
     "description": "Independent statutory body tasked with setting electoral policy, supervising parliamentary and municipal elections, demarcating constituency boundaries, and regulating campaign financing.",
-    "established": "2006"
+    "established": "2006",
+    "website": "https://ecj.com.jm/"
   },
   {
     "id": "ksamc",
@@ -1141,7 +1204,8 @@
     "fullName": "Kingston and St. Andrew Municipal Corporation",
     "description": "Local government authority responsible for municipal administration, building approvals, markets, parochial roads, and civic services across Kingston and St. Andrew.",
     "aliases": ["KSAC"],
-    "established": "1923"
+    "established": "1923",
+    "website": "https://www.ksamc.gov.jm/"
   },
   {
     "id": "dpp",
