@@ -136,3 +136,45 @@ Backfilled **64** verified official HTTPS `website` URLs onto existing entries (
 | JMDA | `jmda` | https://jmdaunion.org/ | 200 OK |
 | PNP | `pnp` | https://pnp.org.jm/ | 200 OK |
 | NCU | `ncu` | https://www.ncu.edu.jm/ | 403 WAF (warn) |
+
+## Private-sector expansion & everyday entries added on 2026-12-08
+
+Added **30** verified Jamaican acronyms (**24** `private`, **4** `public`, **2** `civic`), raising total directory size from 164 to **194** and expanding the `private` category from 16 to **40**. A blank year means multiple milestone dates (such as predecessor origins, enabling Acts, or rebrands) exist and no single uncontested year was recorded. Twenty-nine entries carry verified live HTTPS `website` URLs; `JBG` (`https://www.jamaicabroilersgroup.com/`) had its `website` omitted after live verification returned a closed socket (WAF).
+
+| Acronym | ID | Category | Year | Source | Verification note |
+|---|---|---|---|---|---|
+| BNS | `bns` | private | 1889 | https://jm.scotiabank.com/ | Opened first branch in Kingston in 1889; Scotiabank Jamaica |
+| FGB | `fgb` | private |  | https://firstglobal-bank.com/ | Roots 1970 (First National Bank of Chicago Jamaica / Trafalgar Commercial Bank); launched as First Global Bank Limited on 1 January 2002 under GraceKennedy |
+| JCSD | `jcsd` | private | 1998 | https://www.jamstockex.com/about/subsidiaries-divisions/jamaica-central-securities-depository-jcsd/ | Incorporated 8 January 1998 as wholly owned subsidiary of the Jamaica Stock Exchange |
+| C&WJCU | `cwjcu` | private | 1961 | https://www.cwjcu.com/ | Opened 24 April 1961 (incorporated 25 October 1961); absorbed COK Sodality Co-operative Credit Union effective 1 December 2024 |
+| BCIC | `bcic` | private | 1962 | https://bciconline.com/ | Incorporated 23 October 1962 (operations commenced 1963); ICD Group subsidiary |
+| ICWI | `icwi` | private | 1968 | https://icwi.com/ | Founded in Kingston, Jamaica in 1968 |
+| IAJ | `iaj` | private | 2005 | https://www.iaj-online.com/ | Formed in 2005 via amalgamation of LICA and JAGIC |
+| C&W | `cw` | private |  | https://discoverflow.co/jamaica/ | Cable & Wireless Jamaica Limited trading as Flow Jamaica; telegraph roots in the 1870s, TOJ (1987), C&WJ (1998), LIME (2008), Flow (2015) |
+| TVJ | `tvj` | private |  | https://www.televisionjamaica.com/ | Successor to JBC Television (1963); privatised as SSTV in August 1997 and rebranded Television Jamaica in October 1998 |
+| RJR | `rjr` | private | 1950 | https://radiojamaicanewsonline.com/ | Commercial radio broadcasts began 9 July 1950; part of RJRGLEANER Communications Group |
+| SVL | `svl` | private | 1995 | https://supremeventures.com/ | Incorporated in 1995; commercial lottery operations launched 25 June 2001 |
+| JBG | `jbg` | private | 1958 | Jamaica Broilers Group Limited (`jamaicabroilersgroup.com`, JSE: JBG) | Incorporated May 1958; website omitted due to WAF socket-closed response |
+| CCCL | `cccl` | private | 1947 | https://caribcement.com/ | Incorporated 1947 (commenced cement production in 1952); JSE-listed (CCC) |
+| CPJ | `cpj` | private | 1994 | https://www.cpj.com/ | Founded April 1994 in Montego Bay; JSE-listed food and hospitality distributor |
+| D&G | `dg` | private | 1918 | https://www.redstripecorporate.com/ | Founded 1918 by Eugene Desnoes and Thomas Hargreaves Geddes; brewer of Red Stripe |
+| JWN | `jwn` | private | 1825 | https://www.wrayandnephew.com/ | Founded 1825 in Kingston by John Wray; producer of Wray & Nephew and Appleton Estate rums |
+| ATL | `atl` | private | 1968 | https://atljamaica.com/ | Founded 1968 by Gordon "Butch" Stewart; appliances, commercial equipment, and automotive group |
+| FESCO | `fesco` | private | 2013 | https://www.fescoja.com/ | Incorporated February 2013; JSE Junior Market fuel and energy retailer |
+| JEP | `jep` | private | 1994 | https://www.jamenergy.com/ | Established 1994 (operations commenced September 1995); manages Doctor Bird stations and JPPC |
+| KWL | `kwl` | private | 1945 | https://kingstonwharves.com/ | Established 1945; JSE-listed multi-purpose port and logistics operator |
+| KFTL | `kftl` | private | 2015 | https://www.kingstonfreeport.com/ | Established 2015 under 30-year concession for Kingston Container Terminal (operations began 1 July 2016) |
+| SAJ | `saj` | private | 1939 | https://www.jamports.com/ | Founded 27 January 1939; shipping and port industry association |
+| TJH | `tjh` | private | 2001 | https://www.transjamhighways.com/ | Incorporated 2001 as Highway 2000 East-West toll concessionaire; JSE-listed |
+| JEF | `jef` | private | 1958 | https://jamaicaemployersfederation.com/ | Established 1958; private-sector employers' organisation |
+| JCAA | `jcaa` | public |  | https://www.jcaa.gov.jm/ | Established under the Civil Aviation (Amendment) Act 1995 and commenced operations May 1996 (successor to the Civil Aviation Department, 1947) |
+| CAC | `cac` | public |  | https://www.cac.gov.jm/ | Originated as the Prices Commission (1971) and re-established under the Consumer Protection Act 2005 |
+| FTC | `ftc` | public | 1993 | https://jftc.gov.jm/ | Established 1993 under the Fair Competition Act |
+| PBCJ | `pbcj` | public | 1997 | https://pbcjamaica.org/ | Established by Act of Parliament in 1997 (`jis.gov.jm`) |
+| JPF | `jpf` | civic | 1944 | https://jpf.gov.jm/ | Officially commissioned 20 October 1944; representative body for rank-and-file police officers |
+| JCSA | `jcsa` | civic | 1919 | https://jacisera.org/ | Founded 6 May 1919; public-sector civil service staff association and trade union |
+
+## Everyday colloquial & legacy alias backfill (2026-12-08)
+
+Backfilled everyday Jamaican colloquial terms and verified legacy/predecessor names onto **106** previously unaliased existing entries and expanded **7** existing aliased entries (**113** existing entries updated, raising directory-wide alias coverage from 15/164 to **149/194**). Examples include everyday terms (`tax office` → `TAJ`, `passport office` → `PICA`, `light company` → `JPS`, `water commission` → `NWC`, `housing trust` → `NHT`, `police` / `constabulary` → `JCF`, `customs` → `JCA`, `Jamaica House` → `OPM`, `birth certificate` → `RGD`, `examination depot` → `ITA`, `UC Hospital` → `UHWI`, `student loan` → `SLB`) and verified legacy names (`JNBS` → `JN`, `VM` / `VM Group` → `VMBS`, `LIME` / `TOJ` / `Flow` → `C&W`, `COK` / `COK Sodality` → `C&WJCU`, `JBC` → `TVJ`, `CAST` → `UTech`, `WIC` → `NCU`, `CMI` → `CMU`, `JAMAL` → `JFLL`, `NRCA` / `TCPA` → `NEPA`, `NIBJ` / `NDB` → `DBJ`, `OCG` / `CPC` → `IC`, `JMA` / `JEA` → `JMEA`, `NIRA` → `NIDS`, `MCGES` → `MCES`, `JADEP` → `NHF`, `Common Entrance` → `PEP`).
+
