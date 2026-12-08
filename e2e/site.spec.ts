@@ -1,4 +1,7 @@
+import { readFile } from "node:fs/promises";
 import { test, expect, type Page } from "@playwright/test";
+
+const PNG_MAGIC_BYTES = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
 function trackPageErrors(page: Page) {
   const consoleErrors: string[] = [];
@@ -141,6 +144,172 @@ test.describe("Directory flows", () => {
     await expect(page.getByRole("dialog")).toBeVisible();
     await expect(page.locator("#profile-modal-title")).toHaveText("JUTC");
     await expect(page).toHaveURL(/[?&]id=jutc(?:&|$)/);
+
+    errors.assertClean();
+  });
+
+  test("colloquial alias search finds TAJ for 'tax office'", async ({ page }) => {
+    const errors = trackPageErrors(page);
+
+    await page.goto("/", { waitUntil: "load" });
+    await waitForHydrated(page);
+
+    await page.locator("#acronym-search-input").fill("tax office");
+
+    const tajCard = page.locator("#acronym-card-taj");
+    await expect(tajCard).toBeVisible();
+    await expect(tajCard).toContainText("TAJ");
+    await expect(tajCard).toContainText("Tax Administration Jamaica");
+    await expect(tajCard).toContainText(/Also known as:\s*tax office/i);
+
+    errors.assertClean();
+  });
+});
+
+test.describe("Bookmarks, Saved list, and Shareable PNG card", () => {
+  test("bookmarks JUTC without opening modal, filters Saved (?saved=1), and persists across reload", async ({
+    page,
+  }) => {
+    const errors = trackPageErrors(page);
+
+    await page.goto("/", { waitUntil: "load" });
+    await waitForHydrated(page);
+
+    const saveBtn = page.locator("#save-btn-jutc");
+    await expect(saveBtn).toHaveAttribute("aria-pressed", "false");
+
+    await saveBtn.click();
+
+    // Stop-propagation guard: bookmarking must not open the detail modal.
+    await expect(page.getByRole("dialog")).toBeHidden();
+    await expect(saveBtn).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByRole("status")).toContainText("Saved JUTC");
+
+    const savedChip = page.locator("#category-chip-saved");
+    await expect(savedChip).toContainText("1");
+    await savedChip.click();
+
+    await expect(savedChip).toHaveAttribute("aria-pressed", "true");
+    await expect(page).toHaveURL(/[?&]saved=1(?:&|$)/);
+    await expect(page.locator("#acronym-card-jutc")).toBeVisible();
+    await expect(page.locator("#acronyms-items-container > *")).toHaveCount(1);
+
+    const practiceQuizLink = page.locator("#practice-saved-quiz-link");
+    await expect(practiceQuizLink).toBeVisible();
+    await expect(practiceQuizLink).toHaveAttribute("href", "/games/quiz?saved=1");
+
+    // Reload and confirm saved state + ?saved=1 filter persist cleanly.
+    await page.reload({ waitUntil: "load" });
+    await waitForHydrated(page);
+
+    await expect(savedChip).toHaveAttribute("aria-pressed", "true");
+    await expect(savedChip).toContainText("1");
+    await expect(page.locator("#acronym-card-jutc")).toBeVisible();
+    await expect(page.locator("#save-btn-jutc")).toHaveAttribute("aria-pressed", "true");
+    await expect(practiceQuizLink).toBeVisible();
+
+    errors.assertClean();
+  });
+
+  test("downloads a valid PNG definition card from the JUTC modal", async ({ page }) => {
+    const errors = trackPageErrors(page);
+
+    await page.goto("/?id=jutc", { waitUntil: "load" });
+    await waitForHydrated(page);
+
+    await expect(page.getByRole("dialog")).toBeVisible();
+    const shareCardBtn = page.locator("#modal-share-card-btn");
+    await expect(shareCardBtn).toBeVisible();
+
+    const downloadPromise = page.waitForEvent("download");
+    await shareCardBtn.click();
+    const download = await downloadPromise;
+
+    expect(download.suggestedFilename()).toBe("acronymsja-jutc.png");
+    const downloadPath = await download.path();
+    expect(downloadPath).not.toBeNull();
+
+    const bytes = await readFile(downloadPath!);
+    expect(bytes.byteLength).toBeGreaterThan(1000);
+    expect(bytes.subarray(0, 8).equals(PNG_MAGIC_BYTES)).toBe(true);
+
+    await expect(page.getByRole("status")).toContainText("Card saved as PNG");
+
+    errors.assertClean();
+  });
+});
+
+test.describe("Practice Saved in Games", () => {
+  test("launches saved Quiz and Guess rounds cleanly when JUTC is saved", async ({
+    page,
+  }) => {
+    const errors = trackPageErrors(page);
+
+    await page.addInitScript(() => {
+      window.localStorage.setItem("acronyms-saved-v1", JSON.stringify(["jutc"]));
+    });
+
+    await page.goto("/games", { waitUntil: "load" });
+    await waitForHydrated(page);
+
+    const savedCard = page.locator("#games-saved-card");
+    await expect(savedCard).toBeVisible();
+    await expect(savedCard).toContainText("Practice your 1 saved acronym");
+
+    // Follow saved Quiz link (/games/quiz?saved=1)
+    await page.locator("#games-saved-quiz-link").click();
+    await expect(page).toHaveURL(/\/games\/quiz\?saved=1$/);
+
+    const quizSavedPill = page.locator("#quiz-category-saved");
+    await expect(quizSavedPill).toHaveAttribute("aria-pressed", "true");
+    await expect(quizSavedPill).toContainText("1");
+
+    await page.locator("#quiz-start-btn").click();
+    await expect(page.locator("#quiz-options")).toBeVisible();
+    await expect(page.locator("#quiz-options button")).toHaveCount(4);
+    await expect(page.locator("#main-content")).toContainText("Question 1 / 1");
+    await expect(page.locator("#main-content")).toContainText("JUTC");
+
+    // Visit saved Guess mode (/games/guess?saved=1)
+    await page.goto("/games/guess?saved=1", { waitUntil: "load" });
+    await waitForHydrated(page);
+
+    const guessSavedPill = page.locator("#guess-category-saved");
+    await expect(guessSavedPill).toHaveAttribute("aria-pressed", "true");
+    await expect(guessSavedPill).toContainText("1");
+
+    await page.locator("#guess-start-btn").click();
+    await expect(page.locator("#main-content")).toContainText("Question 1 / 1");
+    await expect(page.locator("#guess-check-btn")).toBeVisible();
+    await expect(page.locator("#guess-skip-btn")).toBeVisible();
+    await expect(
+      page.locator('input[aria-label^="Missing letter"]').first(),
+    ).toBeVisible();
+
+    errors.assertClean();
+  });
+
+  test("shows friendly empty state with directory link on /games/quiz?saved=1 when nothing is saved", async ({
+    page,
+  }) => {
+    const errors = trackPageErrors(page);
+
+    await page.goto("/games/quiz?saved=1", { waitUntil: "load" });
+    await waitForHydrated(page);
+
+    await expect(page.locator("#quiz-category-saved")).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+
+    const emptyState = page.locator("#quiz-saved-empty");
+    await expect(emptyState).toBeVisible();
+    await expect(emptyState).toContainText("No saved acronyms yet");
+    await expect(page.locator("#quiz-start-btn")).toHaveCount(0);
+
+    const browseLink = page.locator("#quiz-saved-browse-link");
+    await expect(browseLink).toBeVisible();
+    await expect(browseLink).toHaveAttribute("href", "/");
 
     errors.assertClean();
   });
@@ -315,14 +484,34 @@ test.describe("Offline Service Worker support", () => {
 test.describe("Mobile layout and viewport bounds (390x844)", () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
-  const mobileRoutes: Array<{ path: string; readySelector: string }> = [
-    { path: "/", readySelector: "#acronym-search-input" },
-    { path: "/games", readySelector: "#game-card-daily" },
-    { path: "/games/daily", readySelector: "#daily-input" },
+  const mobileRoutes: Array<{
+    path: string;
+    readySelector: string;
+    controls: string[];
+  }> = [
+    {
+      path: "/",
+      readySelector: "#acronym-search-input",
+      controls: [
+        "#theme-toggle-btn",
+        "#propose-acronym-google-form-btn",
+        "#category-chip-saved",
+      ],
+    },
+    {
+      path: "/games",
+      readySelector: "#game-card-daily",
+      controls: ["#theme-toggle-btn", "#propose-acronym-google-form-btn"],
+    },
+    {
+      path: "/games/daily",
+      readySelector: "#daily-input",
+      controls: ["#theme-toggle-btn", "#propose-acronym-google-form-btn"],
+    },
   ];
 
   for (const route of mobileRoutes) {
-    test(`${route.path} has zero horizontal overflow and visible header controls`, async ({
+    test(`${route.path} has zero horizontal overflow and >=44px mobile touch targets`, async ({
       page,
     }) => {
       const errors = trackPageErrors(page);
@@ -337,7 +526,7 @@ test.describe("Mobile layout and viewport bounds (390x844)", () => {
       }));
       expect(scrollWidth).toBeLessThanOrEqual(innerWidth);
 
-      for (const selector of ["#theme-toggle-btn", "#propose-acronym-google-form-btn"]) {
+      for (const selector of route.controls) {
         const control = page.locator(selector);
         await expect(control).toBeVisible();
         const box = await control.boundingBox();
@@ -346,8 +535,8 @@ test.describe("Mobile layout and viewport bounds (390x844)", () => {
         expect(box!.y).toBeGreaterThanOrEqual(0);
         expect(box!.x + box!.width).toBeLessThanOrEqual(390);
         expect(box!.y + box!.height).toBeLessThanOrEqual(844);
-        expect(box!.width).toBeGreaterThanOrEqual(36);
-        expect(box!.height).toBeGreaterThanOrEqual(36);
+        expect(box!.width).toBeGreaterThanOrEqual(44);
+        expect(box!.height).toBeGreaterThanOrEqual(44);
       }
 
       errors.assertClean();
