@@ -143,6 +143,7 @@ export default function Daily() {
   const [input, setInput] = useState("");
   const [feedback, setFeedback] = useState("");
   const [announcement, setAnnouncement] = useState("");
+  const [shareAnnouncement, setShareAnnouncement] = useState("");
   const [ready, setReady] = useState(false);
   const [storageKey, setStorageKey] = useState("");
   const [today, setToday] = useState("");
@@ -150,6 +151,46 @@ export default function Daily() {
   const [countdownMs, setCountdownMs] = useState<number>(0);
   const [shareState, setShareState] = useState<"idle" | "copied" | "failed">("idle");
   const shareTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const announceRaf = useRef<number | null>(null);
+  const shareAnnounceRaf = useRef<number | null>(null);
+  const lastAnnouncement = useRef("");
+  const lastShareAnnouncement = useRef("");
+  const resultRef = useRef<HTMLDivElement | null>(null);
+  const shouldFocusResult = useRef(false);
+
+  const announce = useCallback((message: string) => {
+    if (announceRaf.current !== null) {
+      cancelAnimationFrame(announceRaf.current);
+      announceRaf.current = null;
+    }
+    if (message && message === lastAnnouncement.current) {
+      setAnnouncement("");
+      announceRaf.current = requestAnimationFrame(() => {
+        setAnnouncement(message);
+        announceRaf.current = null;
+      });
+    } else {
+      lastAnnouncement.current = message;
+      setAnnouncement(message);
+    }
+  }, []);
+
+  const announceShare = useCallback((message: string) => {
+    if (shareAnnounceRaf.current !== null) {
+      cancelAnimationFrame(shareAnnounceRaf.current);
+      shareAnnounceRaf.current = null;
+    }
+    if (message && message === lastShareAnnouncement.current) {
+      setShareAnnouncement("");
+      shareAnnounceRaf.current = requestAnimationFrame(() => {
+        setShareAnnouncement(message);
+        shareAnnounceRaf.current = null;
+      });
+    } else {
+      lastShareAnnouncement.current = message;
+      setShareAnnouncement(message);
+    }
+  }, []);
 
   // Resolve today's puzzle and restore any saved progress — done after mount so
   // the date-dependent pick can't cause an SSR/client hydration mismatch.
@@ -189,8 +230,10 @@ export default function Daily() {
         setInput("");
         setFeedback("");
         setShareState("idle");
+        setShareAnnouncement("");
+        lastShareAnnouncement.current = "";
         setCountdownMs(msUntilNextJamaicaDay(now));
-        setAnnouncement("A new Daily Puzzle is ready.");
+        announce("A new Daily Puzzle is ready.");
         return;
       }
       if (status !== "playing") {
@@ -206,11 +249,20 @@ export default function Daily() {
       clearInterval(interval);
       document.removeEventListener("visibilitychange", onVisibilityChange);
     };
-  }, [ready, today, status]);
+  }, [ready, today, status, announce]);
+
+  useEffect(() => {
+    if (status !== "playing" && shouldFocusResult.current) {
+      shouldFocusResult.current = false;
+      resultRef.current?.focus({ preventScroll: true });
+    }
+  }, [status]);
 
   useEffect(() => {
     return () => {
       if (shareTimer.current) clearTimeout(shareTimer.current);
+      if (announceRaf.current !== null) cancelAnimationFrame(announceRaf.current);
+      if (shareAnnounceRaf.current !== null) cancelAnimationFrame(shareAnnounceRaf.current);
     };
   }, []);
 
@@ -235,13 +287,13 @@ export default function Daily() {
     if (!normalized) {
       const msg = "Type letters or numbers for the acronym.";
       setFeedback(msg);
-      setAnnouncement(msg);
+      announce(msg);
       return;
     }
 
     if (guesses.some((g) => normalize(g) === normalized)) {
       setFeedback("You already tried that acronym.");
-      setAnnouncement(`You already tried ${value.toUpperCase()}. No guess was used.`);
+      announce(`Duplicate guess: you already tried ${value.toUpperCase()}. No guess was used.`);
       return;
     }
 
@@ -259,26 +311,35 @@ export default function Daily() {
     setInput("");
     persist({ entryId: entry.id, guesses: nextGuesses, status: nextStatus });
 
+    let nextStats = stats;
     if (nextStatus !== "playing") {
+      shouldFocusResult.current = true;
       setCountdownMs(msUntilNextJamaicaDay(new Date()));
       const records = readAllDailyRecords();
       if (today) {
         records[today] = { status: nextStatus, guessCount: nextGuesses.length };
-        setStats(computeDailyStats(today, records));
+        nextStats = computeDailyStats(today, records);
+        setStats(nextStats);
       }
     }
 
     if (nextStatus === "won") {
       const count = nextGuesses.length;
-      setAnnouncement(
-        `Solved in ${count} ${count === 1 ? "guess" : "guesses"}! ${entry.acronym} stands for ${entry.fullName}.`,
+      const streakNote =
+        nextStats.currentStreak > 0
+          ? ` Current streak: ${nextStats.currentStreak} ${nextStats.currentStreak === 1 ? "day" : "days"}.`
+          : "";
+      announce(
+        `Guess ${count} of ${MAX_GUESSES}: Correct! Solved in ${count} ${count === 1 ? "guess" : "guesses"}. ${entry.acronym} stands for ${entry.fullName}.${streakNote}`,
       );
     } else if (nextStatus === "lost") {
-      setAnnouncement(`Out of guesses. The answer was ${entry.acronym}, ${entry.fullName}.`);
+      announce(
+        `Guess ${nextGuesses.length} of ${MAX_GUESSES}: ${value.toUpperCase()} is incorrect. Out of guesses. The answer was ${entry.acronym}, ${entry.fullName}. Current streak: ${nextStats.currentStreak}.`,
+      );
     } else {
       const nextRemaining = MAX_GUESSES - nextGuesses.length;
-      setAnnouncement(
-        `Not ${value.toUpperCase()}. ${nextRemaining} ${nextRemaining === 1 ? "guess" : "guesses"} left.`,
+      announce(
+        `Guess ${nextGuesses.length} of ${MAX_GUESSES}: ${value.toUpperCase()} is incorrect. ${nextRemaining} ${nextRemaining === 1 ? "guess" : "guesses"} left.`,
       );
     }
   };
@@ -296,20 +357,22 @@ export default function Daily() {
     try {
       if (navigator.share) {
         await navigator.share({ text });
-        setAnnouncement("Daily puzzle result shared.");
-        return;
+        announceShare("Daily puzzle result shared.");
+      } else {
+        await navigator.clipboard.writeText(text);
+        setShareState("copied");
+        announceShare("Daily puzzle result copied to clipboard.");
       }
-      await navigator.clipboard.writeText(text);
-      setShareState("copied");
-      setAnnouncement("Daily puzzle result copied to clipboard.");
     } catch (err) {
       if (err instanceof DOMException && err.name === "AbortError") return;
       setShareState("failed");
-      setAnnouncement("Couldn't share your result. Please try again.");
+      announceShare("Couldn't share your result. Please try again.");
     }
     if (shareTimer.current) clearTimeout(shareTimer.current);
     shareTimer.current = setTimeout(() => {
       setShareState("idle");
+      setShareAnnouncement("");
+      lastShareAnnouncement.current = "";
       shareTimer.current = null;
     }, 2500);
   };
@@ -325,9 +388,13 @@ export default function Daily() {
     <div className="animate-fade-in w-full max-w-xl mx-auto py-4 space-y-6">
       {ready && entry && status === "won" && guesses.length === 1 && <Confetti />}
 
-      {/* Live screen-reader updates for guesses, duplicate warnings, outcome, and sharing */}
-      <p className="sr-only" role="status" aria-live="polite">
+      {/* Live screen-reader updates for guesses, duplicate warnings, and outcome */}
+      <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">
         {announcement}
+      </p>
+      {/* Dedicated live region for share / clipboard copy feedback */}
+      <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+        {shareAnnouncement}
       </p>
 
       {/* Header — always rendered immediately during SSR */}
@@ -409,7 +476,7 @@ export default function Daily() {
                   type="button"
                   onClick={submitGuess}
                   disabled={!input.trim()}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[#2a4d69] pl-5 pr-4 text-xs font-bold text-white transition-[background-color,border-color,color,transform,scale,box-shadow] duration-150 enabled:active:scale-[0.96] enabled:hover:bg-[#1d354b] dark:bg-[#2a4d69] dark:enabled:hover:bg-[#355f80] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 dark:focus-visible:ring-[#8ab8dc]/60 disabled:bg-slate-200 disabled:text-slate-500 dark:disabled:bg-slate-800 dark:disabled:text-slate-500 disabled:opacity-100 disabled:cursor-not-allowed"
+                  className="inline-flex shrink-0 min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-xl bg-[#2a4d69] pl-5 pr-4 text-xs font-bold text-white transition-[background-color,border-color,color,transform,scale,box-shadow] duration-150 enabled:active:scale-[0.96] enabled:hover:bg-[#1d354b] dark:bg-[#2a4d69] dark:enabled:hover:bg-[#355f80] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 dark:focus-visible:ring-[#8ab8dc]/60 disabled:bg-slate-200 disabled:text-slate-500 dark:disabled:bg-slate-800 dark:disabled:text-slate-500 disabled:opacity-100 disabled:cursor-not-allowed"
                   id="daily-submit-btn"
                 >
                   Guess
@@ -443,7 +510,11 @@ export default function Daily() {
               </div>
             </div>
           ) : (
-            <div className="surface-card rounded-2xl p-6 text-center space-y-2">
+            <div
+              ref={resultRef}
+              tabIndex={-1}
+              className="surface-card rounded-2xl p-6 text-center space-y-2 focus:outline-none"
+            >
               {status === "won" ? (
                 <p className="inline-flex items-center gap-1.5 text-sm font-bold text-emerald-700 dark:text-emerald-300">
                   <Check className="h-4 w-4" aria-hidden="true" /> Solved in{" "}
@@ -471,7 +542,7 @@ export default function Daily() {
                 <button
                   type="button"
                   onClick={handleShare}
-                  className="inline-flex w-full sm:w-auto min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#e0e0e0] bg-white hover:border-[#adc2d2] hover:bg-slate-50 text-slate-700 dark:border-white/12 dark:bg-[#0b1118] dark:text-slate-200 dark:hover:border-[#81b29a]/50 dark:hover:bg-[#1d2c3b] font-bold text-xs pl-4 pr-5 py-2.5 transition-[background-color,border-color,color,transform,scale,box-shadow] duration-150 active:scale-[0.96] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 dark:focus-visible:ring-[#81b29a]/50"
+                  className="inline-flex w-full sm:w-auto min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-xl border border-[#e0e0e0] bg-white hover:border-[#adc2d2] hover:bg-slate-50 text-slate-700 dark:border-white/12 dark:bg-[#0b1118] dark:text-slate-200 dark:hover:border-[#81b29a]/50 dark:hover:bg-[#1d2c3b] font-bold text-xs pl-4 pr-5 py-2.5 transition-[background-color,border-color,color,transform,scale,box-shadow] duration-150 active:scale-[0.96] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 dark:focus-visible:ring-[#81b29a]/50"
                   id="daily-share-btn"
                 >
                   <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -484,7 +555,7 @@ export default function Daily() {
                 <Link
                   href={`/?id=${encodeURIComponent(entry.id)}`}
                   id="daily-entry-link"
-                  className="group inline-flex w-full sm:w-auto min-h-[44px] items-center justify-center gap-1 rounded-xl pl-4 pr-3 py-2.5 text-xs font-bold text-[#2a4d69] hover:bg-[#2a4d69]/5 hover:text-[#1d354b] dark:border dark:border-white/12 dark:bg-[#0b1118] dark:text-slate-200 dark:hover:border-[#81b29a]/50 dark:hover:bg-[#1d2c3b] dark:hover:text-slate-100 transition-[background-color,border-color,color,transform,scale,box-shadow] duration-150 active:scale-[0.96] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 dark:focus-visible:ring-[#81b29a]/50"
+                  className="group inline-flex w-full sm:w-auto min-h-[44px] min-w-[44px] items-center justify-center gap-1 rounded-xl pl-4 pr-3 py-2.5 text-xs font-bold text-[#2a4d69] hover:bg-[#2a4d69]/5 hover:text-[#1d354b] dark:border dark:border-white/12 dark:bg-[#0b1118] dark:text-slate-200 dark:hover:border-[#81b29a]/50 dark:hover:bg-[#1d2c3b] dark:hover:text-slate-100 transition-[background-color,border-color,color,transform,scale,box-shadow] duration-150 active:scale-[0.96] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 dark:focus-visible:ring-[#81b29a]/50"
                 >
                   View full entry
                   <ChevronRight

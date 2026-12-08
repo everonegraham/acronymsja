@@ -1,9 +1,15 @@
 import { describe, it, expect } from "vitest";
-import { factualAcronyms, type Acronym } from "./acronyms";
+import { acronymsData, factualAcronyms, type Acronym } from "./acronyms";
 import {
+  DEFAULT_ROUND_LENGTH,
   shuffle,
+  isPlayableEntry,
+  filterPlayableEntries,
+  countDistinctPlayableEntries,
   buildQuizRound,
+  buildQuizRoundFromEntries,
   buildGuessRound,
+  buildGuessRoundFromEntries,
   scoreBlurb,
 } from "./games";
 
@@ -259,6 +265,236 @@ describe("buildGuessRound", () => {
     for (const { entry, blanks } of round) {
       expect(entry.category).toBe("private");
       expect(blanks.length).toBeGreaterThanOrEqual(1);
+    }
+  });
+});
+
+describe("playable entry helpers", () => {
+  it("excludes satire entries (category === 'other') such as CANDO and IRIE", () => {
+    const satireEntries = acronymsData.filter((a) => a.category === "other");
+    expect(satireEntries.length).toBeGreaterThanOrEqual(2);
+    expect(satireEntries.map((a) => a.acronym)).toEqual(
+      expect.arrayContaining(["CANDO", "IRIE"]),
+    );
+
+    for (const s of satireEntries) {
+      expect(isPlayableEntry(s)).toBe(false);
+    }
+
+    const filtered = filterPlayableEntries(acronymsData);
+    expect(filtered.every((a) => a.category !== "other")).toBe(true);
+    expect(filtered.length).toBe(factualAcronyms.length);
+    expect(countDistinctPlayableEntries(satireEntries)).toBe(0);
+  });
+});
+
+describe("buildQuizRoundFromEntries", () => {
+  const satireEntries = acronymsData.filter((a) => a.category === "other");
+  const satireNames = new Set(satireEntries.map((a) => a.fullName));
+  const satireIds = new Set(satireEntries.map((a) => a.id));
+
+  // Helper that picks N factual entries with guaranteed distinct uppercase acronyms.
+  const pickUniqueFactual = (n: number): Acronym[] => {
+    const out: Acronym[] = [];
+    const seen = new Set<string>();
+    for (const entry of factualAcronyms) {
+      const key = entry.acronym.toUpperCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push(entry);
+      if (out.length >= n) break;
+    }
+    return out;
+  };
+
+  it("handles subset size 0 and non-positive counts", () => {
+    expect(buildQuizRoundFromEntries([], factualAcronyms)).toEqual([]);
+    expect(buildQuizRoundFromEntries(pickUniqueFactual(3), factualAcronyms, 0)).toEqual([]);
+    expect(buildQuizRoundFromEntries(pickUniqueFactual(3), factualAcronyms, -4)).toEqual([]);
+    expect(buildQuizRoundFromEntries(pickUniqueFactual(3), factualAcronyms, Number.NaN)).toEqual([]);
+  });
+
+  it("handles subset size 1 by pulling 3 distinct wrong distractors from fullPool", () => {
+    const saved = pickUniqueFactual(1);
+    const round = buildQuizRoundFromEntries(saved, factualAcronyms);
+
+    expect(round).toHaveLength(1);
+    const q = round[0];
+    expect(q.id).toBe(saved[0].id);
+    expect(q.acronym).toBe(saved[0].acronym);
+    expect(q.fullName).toBe(saved[0].fullName);
+    expect(q.options).toHaveLength(4);
+    expect(q.options.filter((o) => o.correct)).toHaveLength(1);
+    expect(q.options.find((o) => o.correct)?.label).toBe(saved[0].fullName);
+    expect(new Set(q.options.map((o) => o.label)).size).toBe(4);
+    expect(new Set(q.options.map((o) => o.key)).size).toBe(4);
+  });
+
+  it("handles subset size 3 with no duplicate distractors and all saved entries tested", () => {
+    const saved = pickUniqueFactual(3);
+    const savedIds = new Set(saved.map((a) => a.id));
+    const round = buildQuizRoundFromEntries(saved, factualAcronyms);
+
+    expect(round).toHaveLength(3);
+    expect(new Set(round.map((q) => q.id))).toEqual(savedIds);
+    for (const q of round) {
+      expect(q.options, q.acronym).toHaveLength(4);
+      expect(q.options.filter((o) => o.correct), q.acronym).toHaveLength(1);
+      expect(new Set(q.options.map((o) => o.label)).size, q.acronym).toBe(4);
+      const wrongLabels = q.options.filter((o) => !o.correct).map((o) => o.label);
+      expect(wrongLabels, q.acronym).not.toContain(q.fullName);
+    }
+  });
+
+  it("handles subset size 10 by returning all 10 entries", () => {
+    const saved = pickUniqueFactual(10);
+    const savedIds = new Set(saved.map((a) => a.id));
+    const round = buildQuizRoundFromEntries(saved, factualAcronyms);
+
+    expect(round).toHaveLength(10);
+    expect(new Set(round.map((q) => q.id))).toEqual(savedIds);
+    for (const q of round) {
+      expect(q.options, q.acronym).toHaveLength(4);
+      expect(new Set(q.options.map((o) => o.label)).size, q.acronym).toBe(4);
+    }
+  });
+
+  it("handles subset size >10 by capping at default round length (10) or explicit count", () => {
+    const saved = pickUniqueFactual(18);
+    const savedIds = new Set(saved.map((a) => a.id));
+
+    const defaultRound = buildQuizRoundFromEntries(saved, factualAcronyms);
+    expect(defaultRound).toHaveLength(DEFAULT_ROUND_LENGTH);
+    expect(new Set(defaultRound.map((q) => q.acronym.toUpperCase())).size).toBe(
+      DEFAULT_ROUND_LENGTH,
+    );
+    for (const q of defaultRound) {
+      expect(savedIds.has(q.id), q.id).toBe(true);
+      expect(q.options, q.acronym).toHaveLength(4);
+      expect(new Set(q.options.map((o) => o.label)).size, q.acronym).toBe(4);
+    }
+
+    const customRound = buildQuizRoundFromEntries(saved, factualAcronyms, 14);
+    expect(customRound).toHaveLength(14);
+    for (const q of customRound) {
+      expect(savedIds.has(q.id), q.id).toBe(true);
+    }
+  });
+
+  it("always excludes satire entries (CANDO, IRIE) from targets and distractors", () => {
+    // Only satire saved -> empty round.
+    expect(buildQuizRoundFromEntries(satireEntries, acronymsData)).toEqual([]);
+
+    // Mixed saved list + full acronymsData (including satire) as fullPool.
+    const factualThree = pickUniqueFactual(3);
+    const mixedSaved = [...factualThree, ...satireEntries];
+    const round = buildQuizRoundFromEntries(mixedSaved, acronymsData);
+
+    expect(round).toHaveLength(3);
+    for (const q of round) {
+      expect(satireIds.has(q.id), q.id).toBe(false);
+      expect(q.options, q.acronym).toHaveLength(4);
+      for (const option of q.options) {
+        expect(satireNames.has(option.label), option.label).toBe(false);
+      }
+    }
+
+    // Even direct buildQuizRound calls strip satire if passed acronymsData.
+    const fullRound = buildQuizRound(acronymsData, acronymsData.length, acronymsData);
+    expect(fullRound.some((q) => satireIds.has(q.id))).toBe(false);
+  });
+
+  it("deduplicates colliding acronyms in saved entries without using the sibling as a distractor", () => {
+    const bothJccs = factualAcronyms.filter((a) => a.acronym.toUpperCase() === "JCC");
+    expect(bothJccs).toHaveLength(2);
+    const round = buildQuizRoundFromEntries(bothJccs, factualAcronyms);
+    expect(round).toHaveLength(1);
+
+    const otherName = bothJccs.find((j) => j.id !== round[0].id)!.fullName;
+    expect(round[0].options.map((o) => o.label)).not.toContain(otherName);
+    expect(new Set(round[0].options.map((o) => o.label)).size).toBe(4);
+  });
+});
+
+describe("buildGuessRoundFromEntries", () => {
+  const satireEntries = acronymsData.filter((a) => a.category === "other");
+  const satireIds = new Set(satireEntries.map((a) => a.id));
+
+  const pickUniqueFactual = (n: number): Acronym[] => {
+    const out: Acronym[] = [];
+    const seen = new Set<string>();
+    for (const entry of factualAcronyms) {
+      const key = entry.acronym.toUpperCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push(entry);
+      if (out.length >= n) break;
+    }
+    return out;
+  };
+
+  it("handles subset size 0 and non-positive counts", () => {
+    expect(buildGuessRoundFromEntries([])).toEqual([]);
+    expect(buildGuessRoundFromEntries(pickUniqueFactual(3), 0)).toEqual([]);
+    expect(buildGuessRoundFromEntries(pickUniqueFactual(3), -3)).toEqual([]);
+    expect(buildGuessRoundFromEntries(pickUniqueFactual(3), Number.NaN)).toEqual([]);
+  });
+
+  it("handles subset sizes 1, 3, 10, and >10 cleanly", () => {
+    for (const [size, expected] of [
+      [1, 1],
+      [3, 3],
+      [10, 10],
+      [16, DEFAULT_ROUND_LENGTH],
+    ] as const) {
+      const saved = pickUniqueFactual(size);
+      const savedIds = new Set(saved.map((a) => a.id));
+      const rounds = buildGuessRoundFromEntries(saved);
+
+      expect(rounds, `size ${size}`).toHaveLength(expected);
+      const seenAcronyms = new Set<string>();
+      for (const { entry, blanks } of rounds) {
+        expect(savedIds.has(entry.id), entry.id).toBe(true);
+        expect(entry.category).not.toBe("other");
+        expect(seenAcronyms.has(entry.acronym.toUpperCase())).toBe(false);
+        seenAcronyms.add(entry.acronym.toUpperCase());
+        expect(blanks.length, entry.acronym).toBeGreaterThanOrEqual(1);
+        expect([...blanks].sort((a, b) => a - b)).toEqual(blanks);
+      }
+    }
+
+    // Explicit count overrides default cap.
+    const savedLarge = pickUniqueFactual(15);
+    expect(buildGuessRoundFromEntries(savedLarge, 12)).toHaveLength(12);
+  });
+
+  it("always excludes satire entries (CANDO, IRIE)", () => {
+    expect(buildGuessRoundFromEntries(satireEntries)).toEqual([]);
+
+    const mixedSaved = [...pickUniqueFactual(3), ...satireEntries];
+    const rounds = buildGuessRoundFromEntries(mixedSaved);
+    expect(rounds).toHaveLength(3);
+    expect(rounds.some((r) => satireIds.has(r.entry.id))).toBe(false);
+
+    // Direct buildGuessRound also strips satire if passed acronymsData.
+    const fullRounds = buildGuessRound(acronymsData, acronymsData.length);
+    expect(fullRounds.some((r) => satireIds.has(r.entry.id))).toBe(false);
+  });
+
+  it("keeps blank masks unique against an optional fullPool reference", () => {
+    const nwa = makeEntry({ id: "nwa", acronym: "NWA", fullName: "National Works Agency" });
+    const fullPool = [
+      nwa,
+      makeEntry({ id: "nla", acronym: "NLA", fullName: "National Land Agency" }),
+      makeEntry({ id: "nwc", acronym: "NWC", fullName: "National Water Commission" }),
+    ];
+
+    // Even when NWA is the sole saved entry, passing fullPool ensures "_WA" ([0])
+    // is chosen instead of ambiguous "N_A" or "NW_".
+    for (let i = 0; i < 20; i++) {
+      const rounds = buildGuessRoundFromEntries([nwa], 10, fullPool);
+      expect(rounds).toHaveLength(1);
+      expect(rounds[0].blanks).toEqual([0]);
     }
   });
 });

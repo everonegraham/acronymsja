@@ -1,6 +1,23 @@
 import type { Acronym } from "./acronyms";
 
 const OPTIONS_PER_QUESTION = 4;
+export const DEFAULT_ROUND_LENGTH = 10;
+
+// Satire entries (category === "other", e.g. CANDO, IRIE) must never appear as
+// game targets or quiz distractors.
+export function isPlayableEntry(entry: Acronym): boolean {
+  return entry.category !== "other";
+}
+
+export function filterPlayableEntries(entries: readonly Acronym[]): Acronym[] {
+  return entries.filter(isPlayableEntry);
+}
+
+export function countDistinctPlayableEntries(entries: readonly Acronym[]): number {
+  return new Set(
+    filterPlayableEntries(entries).map((entry) => entry.acronym.toUpperCase()),
+  ).size;
+}
 
 export interface QuizOption {
   key: string;
@@ -22,7 +39,7 @@ export interface GuessRound {
 }
 
 // Fisher–Yates shuffle — returns a new array, leaves the input untouched.
-export function shuffle<T>(items: T[]): T[] {
+export function shuffle<T>(items: readonly T[]): T[] {
   const out = [...items];
   for (let i = out.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -34,8 +51,8 @@ export function shuffle<T>(items: T[]): T[] {
 // Pick up to `count` entries with distinct uppercase acronyms, shuffled fairly
 // so colliding acronyms (such as the two JCC entries) never appear together in
 // the same round while each still gets an equal chance across rounds.
-function pickDistinctTargets(pool: Acronym[], count: number): Acronym[] {
-  if (count <= 0) return [];
+function pickDistinctTargets(pool: readonly Acronym[], count: number): Acronym[] {
+  if (Number.isNaN(count) || count <= 0) return [];
   const picked: Acronym[] = [];
   const seenAcronyms = new Set<string>();
   for (const entry of shuffle(pool)) {
@@ -276,19 +293,24 @@ function lookalikeDistractors(target: Acronym, pool: Acronym[], n: number): stri
 // and for each assemble four options — the real answer plus three same-acronym
 // distractors (generated where possible, real lookalikes otherwise) — shuffled
 // so the answer isn't always first. Pass a broader `vocabPool` when `pool` is
-// category-filtered so distractor vocabulary stays rich.
+// category-filtered so distractor vocabulary stays rich. Satire entries
+// (category === "other") are always excluded from both targets and distractors.
 export function buildQuizRound(
-  pool: Acronym[],
+  pool: readonly Acronym[],
   count: number,
-  vocabPool: Acronym[] = pool,
+  vocabPool: readonly Acronym[] = pool,
 ): QuizQuestion[] {
-  const targets = pickDistinctTargets(pool, count);
+  const playablePool = filterPlayableEntries(pool);
+  const targets = pickDistinctTargets(playablePool, count);
   if (targets.length === 0) return [];
+  const playableVocab = filterPlayableEntries(vocabPool);
   const distractorPool =
-    vocabPool === pool || vocabPool.length === 0
-      ? pool
+    vocabPool === pool || playableVocab.length === 0
+      ? playablePool
       : Array.from(
-          new Map([...vocabPool, ...pool].map((entry) => [entry.id, entry])).values(),
+          new Map(
+            [...playableVocab, ...playablePool].map((entry) => [entry.id, entry]),
+          ).values(),
         );
   const index = buildPoolIndex(distractorPool);
 
@@ -301,7 +323,7 @@ export function buildQuizRound(
     // lookalikes — deduping by normalized name so options never repeat.
     for (const name of [
       ...generateDistractors(target, index, need),
-      ...lookalikeDistractors(target, distractorPool, need * 2),
+      ...lookalikeDistractors(target, distractorPool, Math.max(need * 3, 12)),
     ]) {
       if (distractors.length >= need) break;
       const key = wordKey(splitWords(name));
@@ -323,6 +345,24 @@ export function buildQuizRound(
       options,
     };
   });
+}
+
+// Build a focused quiz round from a custom subset of entries (e.g. a user's
+// saved list). Targets come strictly from `targetEntries` (excluding satire),
+// while wrong distractors are drawn from `fullPool` (also excluding satire) so
+// even a 1–3 entry list gets four plausible, non-duplicate options.
+export function buildQuizRoundFromEntries(
+  targetEntries: readonly Acronym[],
+  fullPool: readonly Acronym[],
+  count: number = DEFAULT_ROUND_LENGTH,
+): QuizQuestion[] {
+  const playableTargets = filterPlayableEntries(targetEntries);
+  if (playableTargets.length === 0 || Number.isNaN(count) || count <= 0) {
+    return [];
+  }
+  const roundLength = Math.min(Math.floor(count), playableTargets.length);
+  if (roundLength <= 0) return [];
+  return buildQuizRound(playableTargets, roundLength, fullPool);
 }
 
 // ---------------------------------------------------------------------------
@@ -369,11 +409,23 @@ function isUniqueMask(
 // acronyms, and for each hide 1 letter (when 3 or fewer letters) or 2 letters
 // (always leaving at least one letter visible and never blanking spaces or
 // punctuation). Prefers blank masks whose visible pattern matches only this
-// acronym across `pool`, falling back to any valid mask if none is unique.
-export function buildGuessRound(pool: Acronym[], count: number): GuessRound[] {
-  const targets = pickDistinctTargets(pool, count);
+// acronym across `maskReferencePool` (defaulting to `pool`), falling back to
+// any valid mask if none is unique. Satire entries are always excluded.
+export function buildGuessRound(
+  pool: readonly Acronym[],
+  count: number,
+  maskReferencePool?: readonly Acronym[],
+): GuessRound[] {
+  const playablePool = filterPlayableEntries(pool);
+  const targets = pickDistinctTargets(playablePool, count);
   if (targets.length === 0) return [];
-  const distinctAcronyms = [...new Set(pool.map((a) => a.acronym.toUpperCase()))];
+  const referenceEntries =
+    maskReferencePool && maskReferencePool.length > 0
+      ? [...filterPlayableEntries(maskReferencePool), ...playablePool]
+      : playablePool;
+  const distinctAcronyms = [
+    ...new Set(referenceEntries.map((a) => a.acronym.toUpperCase())),
+  ];
 
   return targets.map((entry) => {
     const letterPositions = [...entry.acronym]
@@ -394,6 +446,24 @@ export function buildGuessRound(pool: Acronym[], count: number): GuessRound[] {
     const blanks = shuffle(candidates)[0] ?? [];
     return { entry, blanks };
   });
+}
+
+// Build a focused fill-in-the-blanks round from a custom subset of entries
+// (e.g. a user's saved list). Excludes satire entries and caps round length at
+// `min(count, distinctPlayableTargets)`. Pass `fullPool` optionally so blank
+// masks stay uniquely identifying across the wider directory.
+export function buildGuessRoundFromEntries(
+  targetEntries: readonly Acronym[],
+  count: number = DEFAULT_ROUND_LENGTH,
+  fullPool?: readonly Acronym[],
+): GuessRound[] {
+  const playableTargets = filterPlayableEntries(targetEntries);
+  if (playableTargets.length === 0 || Number.isNaN(count) || count <= 0) {
+    return [];
+  }
+  const roundLength = Math.min(Math.floor(count), playableTargets.length);
+  if (roundLength <= 0) return [];
+  return buildGuessRound(playableTargets, roundLength, fullPool);
 }
 
 // ---------------------------------------------------------------------------
