@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { ChevronRight, Clock } from "lucide-react";
+import { Bookmark, ChevronRight, Clock } from "lucide-react";
 import { CATEGORY_META, type Acronym } from "../../lib/acronyms";
 import {
   buildShareUrl,
@@ -17,6 +17,7 @@ interface AcronymCardProps {
   searchTerm: string;
   isSelected: boolean;
   isCopied: boolean;
+  isSaved: boolean;
   onSelect: (id: string) => void;
   onKeyDown: (e: React.KeyboardEvent, idx: number) => void;
   onCopyText: (
@@ -26,6 +27,7 @@ interface AcronymCardProps {
     toastMsg?: string,
     errorMsg?: string,
   ) => void;
+  onToggleSaved: (item: Acronym, e: React.MouseEvent) => void;
 }
 
 export default function AcronymCard({
@@ -35,16 +37,23 @@ export default function AcronymCard({
   searchTerm,
   isSelected,
   isCopied,
+  isSaved,
   onSelect,
   onKeyDown,
   onCopyText,
+  onToggleSaved,
 }: AcronymCardProps) {
   const matchedAlias = firstMatchingAlias(item.aliases, searchTerm);
+  const saveButtonClass = `min-h-[44px] min-w-[44px] sm:min-h-[38px] sm:min-w-[38px] inline-flex items-center justify-center rounded-lg p-2 transition-[background-color,color,transform] duration-150 active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 dark:focus-visible:ring-[#81b29a]/50 ${
+    isSaved
+      ? "text-amber-600 hover:bg-amber-50 dark:text-amber-400 dark:hover:bg-amber-400/12"
+      : "text-slate-500 hover:bg-slate-100 hover:text-slate-700 dark:text-slate-400 dark:hover:bg-white/8 dark:hover:text-[#8ab8dc]"
+  }`;
 
   if (viewMode === "list") {
     return (
       <div
-        className={`group relative scroll-mt-20 flex items-center justify-between gap-3 sm:gap-4 px-4 py-3 surface-card surface-card-interactive rounded-2xl cursor-pointer has-[[data-card-index]:focus-visible]:ring-2 has-[[data-card-index]:focus-visible]:ring-[#2a4d69]/40 dark:has-[[data-card-index]:focus-visible]:ring-[#81b29a]/50 ${
+        className={`group relative scroll-mt-20 flex items-center justify-between gap-2.5 sm:gap-4 px-4 py-3 surface-card surface-card-interactive rounded-2xl cursor-pointer has-[[data-card-index]:focus-visible]:ring-2 has-[[data-card-index]:focus-visible]:ring-[#2a4d69]/40 dark:has-[[data-card-index]:focus-visible]:ring-[#81b29a]/50 ${
           isSelected
             ? "bg-[#f0f5f7] ring-2 ring-[#2a4d69]/30 dark:bg-[#1b2b3a] dark:ring-[#81b29a]/40"
             : ""
@@ -101,7 +110,25 @@ export default function AcronymCard({
         </div>
 
         <div className="flex items-center gap-0.5 sm:gap-1 shrink-0 -mr-1 sm:mr-0">
-          <div className="relative z-10">
+          <div className="relative z-10 flex items-center gap-0.5">
+            <button
+              type="button"
+              onClick={(e) => onToggleSaved(item, e)}
+              className={saveButtonClass}
+              title={isSaved ? "Remove from saved" : "Save acronym"}
+              aria-label={
+                isSaved
+                  ? `Remove ${item.acronym} from saved`
+                  : `Save ${item.acronym}`
+              }
+              aria-pressed={isSaved}
+              id={`save-btn-${item.id}`}
+            >
+              <Bookmark
+                aria-hidden="true"
+                className={`h-4 w-4 ${isSaved ? "fill-current" : ""}`}
+              />
+            </button>
             <button
               type="button"
               onClick={(e) => {
@@ -139,9 +166,9 @@ export default function AcronymCard({
       id={`acronym-card-${item.id}`}
     >
       <div className="w-full">
-        {/* Header: Acronym and Copy button */}
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-2 flex-wrap">
+        {/* Header: Acronym, Bookmark, and Copy button */}
+        <div className="flex items-start justify-between gap-2 sm:gap-3">
+          <div className="min-w-0 flex items-center gap-2 flex-wrap">
             <button
               type="button"
               data-card-index={index}
@@ -165,7 +192,25 @@ export default function AcronymCard({
             )}
           </div>
 
-          <div className="relative z-10 flex items-center gap-1 -mt-1.5 -mr-1.5 sm:-mt-1 sm:-mr-1">
+          <div className="relative z-10 flex items-center gap-0.5 sm:gap-1 -mt-1.5 -mr-1.5 sm:-mt-1 sm:-mr-1 shrink-0">
+            <button
+              type="button"
+              onClick={(e) => onToggleSaved(item, e)}
+              className={saveButtonClass}
+              title={isSaved ? "Remove from saved" : "Save acronym"}
+              aria-label={
+                isSaved
+                  ? `Remove ${item.acronym} from saved`
+                  : `Save ${item.acronym}`
+              }
+              aria-pressed={isSaved}
+              id={`save-btn-${item.id}`}
+            >
+              <Bookmark
+                aria-hidden="true"
+                className={`h-4 w-4 ${isSaved ? "fill-current" : ""}`}
+              />
+            </button>
             <button
               type="button"
               onClick={(e) => {

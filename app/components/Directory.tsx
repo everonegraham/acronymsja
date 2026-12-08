@@ -1,11 +1,28 @@
 "use client";
 
-import React, { useState, useEffect, useMemo, useRef, useCallback } from "react";
+import React, {
+  useState,
+  useEffect,
+  useMemo,
+  useRef,
+  useCallback,
+  useSyncExternalStore,
+} from "react";
 import {
   acronymsData as defaultAcronyms,
   type Acronym,
   type Category,
 } from "../lib/acronyms";
+import {
+  clearSavedIds,
+  filterSavedEntries,
+  getSavedIdsServerSnapshot,
+  getSavedIdsSnapshot,
+  getSavedSet,
+  isSavedId,
+  subscribeSaved,
+  toggleSavedId,
+} from "../lib/saved";
 import { missQueryToLog } from "../lib/search";
 import AcronymCard from "./directory/AcronymCard";
 import AcronymModal from "./directory/AcronymModal";
@@ -21,6 +38,7 @@ import {
   DirectoryToast,
   filterAndSortAcronyms,
   parseCategoriesParam,
+  parseSavedParam,
   setsEqual,
   useCopyToast,
 } from "./directory/shared";
@@ -39,6 +57,7 @@ export default function Directory() {
   const [sortBy, setSortBy] = useState<string>("acronym-asc");
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [activeCategories, setActiveCategories] = useState<Set<Category>>(new Set());
+  const [savedOnly, setSavedOnly] = useState<boolean>(false);
   const [selectedId, setSelectedId] = useState<string>("");
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
   const [showCategoryHelp, setShowCategoryHelp] = useState<boolean>(false);
@@ -48,7 +67,22 @@ export default function Directory() {
   const searchInputRef = useRef<HTMLInputElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
   const loggedMisses = useRef<Set<string>>(new Set());
-  const { toast, copiedStates, handleCopyText } = useCopyToast();
+  const { toast, showToast, copiedStates, handleCopyText } = useCopyToast();
+
+  const savedIds = useSyncExternalStore(
+    subscribeSaved,
+    getSavedIdsSnapshot,
+    getSavedIdsServerSnapshot,
+  );
+  const savedSet = useMemo(() => getSavedSet(savedIds), [savedIds]);
+  const savedEntries = useMemo(
+    () => filterSavedEntries(acronyms, savedIds),
+    [acronyms, savedIds],
+  );
+  const playableSavedCount = useMemo(
+    () => savedEntries.filter((entry) => entry.category !== "other").length,
+    [savedEntries],
+  );
 
   const toggleCategory = (cat: Category) => {
     setActiveCategories((prev) => {
@@ -58,6 +92,25 @@ export default function Directory() {
       return next;
     });
   };
+
+  const handleToggleSaved = useCallback(
+    (item: Acronym, e: React.MouseEvent) => {
+      e.stopPropagation();
+      const wasSaved = isSavedId(item.id);
+      const nowSaved = toggleSavedId(item.id);
+      if (nowSaved === wasSaved) {
+        showToast("Couldn't update saved list", false);
+        return;
+      }
+      showToast(nowSaved ? `Saved ${item.acronym}` : `Removed ${item.acronym}`, true);
+    },
+    [showToast],
+  );
+
+  const handleClearSaved = useCallback(() => {
+    clearSavedIds();
+    showToast("Cleared saved acronyms", true);
+  }, [showToast]);
 
   // Move keyboard focus to the card at `index` (clamped to the rendered range).
   const focusCard = (index: number) => {
@@ -96,17 +149,18 @@ export default function Directory() {
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [isModalOpen]);
 
-  // Deep link hydration: read ?q=, ?cat=, and ?id= on first client load. Runs
-  // only on the client after hydration — static prerender has no query string.
+  // Deep link hydration: read ?q=, ?cat=, ?saved=, and ?id= on first client load.
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const qParam = params.get("q");
     const parsedCats = parseCategoriesParam(params.get("cat"));
+    const isSavedFilter = parseSavedParam(params);
     const idParam = params.get("id");
 
     /* eslint-disable react-hooks/set-state-in-effect */
     if (qParam) setSearchTerm(qParam);
     if (parsedCats.size > 0) setActiveCategories(parsedCats);
+    if (isSavedFilter) setSavedOnly(true);
     if (idParam && defaultAcronyms.some((a) => a.id === idParam)) {
       setSelectedId(idParam);
       setIsModalOpen(true);
@@ -116,17 +170,17 @@ export default function Directory() {
     /* eslint-enable react-hooks/set-state-in-effect */
   }, []);
 
-  // Sync active ?q= and ?cat= filters into the URL while preserving ?id= if open.
+  // Sync active ?q=, ?cat=, and ?saved= filters into the URL while preserving ?id=.
   useEffect(() => {
     if (!hydrated || !didHydrate.current) return;
-    const nextUrl = buildNextUrl({ q: searchTerm, cat: activeCategories });
+    const nextUrl = buildNextUrl({ q: searchTerm, cat: activeCategories, saved: savedOnly });
     const currentUrl = `${window.location.pathname}${window.location.search}`;
     if (nextUrl !== currentUrl) {
       window.history.replaceState(window.history.state, "", nextUrl);
     }
-  }, [hydrated, searchTerm, activeCategories]);
+  }, [hydrated, searchTerm, activeCategories, savedOnly]);
 
-  // Close the modal and drop ?id= from the URL while preserving active ?q= / ?cat=.
+  // Close the modal and drop ?id= from the URL while preserving active filters.
   const closeModal = useCallback(() => {
     if (window.history.state?.acronymModal) {
       window.history.back();
@@ -142,10 +196,12 @@ export default function Directory() {
       const params = new URLSearchParams(window.location.search);
       const qParam = params.get("q") ?? "";
       const nextCats = parseCategoriesParam(params.get("cat"));
+      const nextSaved = parseSavedParam(params);
       const idParam = params.get("id");
 
       setSearchTerm((prev) => (prev === qParam ? prev : qParam));
       setActiveCategories((prev) => (setsEqual(prev, nextCats) ? prev : nextCats));
+      setSavedOnly((prev) => (prev === nextSaved ? prev : nextSaved));
 
       if (idParam && defaultAcronyms.some((a) => a.id === idParam)) {
         setSelectedId(idParam);
@@ -163,9 +219,18 @@ export default function Directory() {
     [acronyms, selectedId],
   );
 
+  const activeSavedSet = savedOnly ? savedSet : null;
+
   const filteredAndSortedAcronyms = useMemo(
-    () => filterAndSortAcronyms(acronyms, searchTerm, sortBy, activeCategories),
-    [acronyms, searchTerm, sortBy, activeCategories],
+    () =>
+      filterAndSortAcronyms(
+        acronyms,
+        searchTerm,
+        sortBy,
+        activeCategories,
+        activeSavedSet,
+      ),
+    [acronyms, searchTerm, sortBy, activeCategories, activeSavedSet],
   );
 
   const suggestions = useMemo(
@@ -175,8 +240,9 @@ export default function Directory() {
         activeCategories,
         searchTerm,
         filteredAndSortedAcronyms.length,
+        activeSavedSet,
       ),
-    [acronyms, activeCategories, filteredAndSortedAcronyms.length, searchTerm],
+    [acronyms, activeCategories, filteredAndSortedAcronyms.length, searchTerm, activeSavedSet],
   );
 
   const showAlphaJump =
@@ -201,9 +267,11 @@ export default function Directory() {
     cardEl?.querySelector<HTMLElement>("[data-card-index]")?.focus({ preventScroll: true });
   };
 
-  // Record a search with no results once the visitor pauses (skipped when category-filtered).
+  // Record a search with no results once the visitor pauses (skipped when filtered).
   useEffect(() => {
-    if (filteredAndSortedAcronyms.length > 0 || activeCategories.size > 0) return;
+    if (filteredAndSortedAcronyms.length > 0 || activeCategories.size > 0 || savedOnly) {
+      return;
+    }
     const query = missQueryToLog(searchTerm);
     if (!query || loggedMisses.current.has(query)) return;
     const timer = setTimeout(() => {
@@ -211,12 +279,12 @@ export default function Directory() {
       window.umami?.track("search-miss", { query });
     }, 1500);
     return () => clearTimeout(timer);
-  }, [filteredAndSortedAcronyms, activeCategories, searchTerm]);
+  }, [filteredAndSortedAcronyms, activeCategories, savedOnly, searchTerm]);
 
   const handleSelectCard = (id: string) => {
     setSelectedId(id);
     setIsModalOpen(true);
-    const nextUrl = buildNextUrl({ q: searchTerm, cat: activeCategories, id });
+    const nextUrl = buildNextUrl({ q: searchTerm, cat: activeCategories, saved: savedOnly, id });
     window.history.pushState({ acronymModal: true }, "", nextUrl);
   };
 
@@ -226,11 +294,23 @@ export default function Directory() {
       activeCategories.size > 0 && !activeCategories.has(item.category)
         ? new Set<Category>()
         : activeCategories;
+    const nextSaved = savedOnly && savedSet.has(item.id.toLowerCase());
     setSearchTerm(item.acronym);
     if (nextCategories !== activeCategories) setActiveCategories(nextCategories);
-    const baseUrl = buildNextUrl({ q: item.acronym, cat: nextCategories, id: null });
+    if (nextSaved !== savedOnly) setSavedOnly(nextSaved);
+    const baseUrl = buildNextUrl({
+      q: item.acronym,
+      cat: nextCategories,
+      saved: nextSaved,
+      id: null,
+    });
     window.history.replaceState(window.history.state, "", baseUrl);
-    const modalUrl = buildNextUrl({ q: item.acronym, cat: nextCategories, id: item.id });
+    const modalUrl = buildNextUrl({
+      q: item.acronym,
+      cat: nextCategories,
+      saved: nextSaved,
+      id: item.id,
+    });
     window.history.pushState({ acronymModal: true }, "", modalUrl);
     setSelectedId(item.id);
     setIsModalOpen(true);
@@ -246,18 +326,20 @@ export default function Directory() {
   const handleFilterByCategoryFromModal = (cat: Category) => {
     const nextCategories = new Set<Category>([cat]);
     setActiveCategories(nextCategories);
+    setSavedOnly(false);
     setSearchTerm("");
     setIsModalOpen(false);
-    const nextUrl = buildNextUrl({ q: "", cat: nextCategories, id: null });
+    const nextUrl = buildNextUrl({ q: "", cat: nextCategories, saved: false, id: null });
     window.history.replaceState({}, "", nextUrl);
   };
 
   const resetAllFilters = () => {
     setSearchTerm("");
     setActiveCategories(new Set());
+    setSavedOnly(false);
   };
 
-  const hasActiveFilter = Boolean(searchTerm.trim() || activeCategories.size > 0);
+  const hasActiveFilter = Boolean(searchTerm.trim() || activeCategories.size > 0 || savedOnly);
 
   return (
     <>
@@ -271,7 +353,13 @@ export default function Directory() {
         viewMode={viewMode}
         onViewModeChange={setViewMode}
         activeCategories={activeCategories}
-        onClearCategories={() => setActiveCategories(new Set())}
+        savedOnly={savedOnly}
+        savedCount={savedEntries.length}
+        onClearCategories={() => {
+          setActiveCategories(new Set());
+          setSavedOnly(false);
+        }}
+        onToggleSavedOnly={() => setSavedOnly((prev) => !prev)}
         onToggleCategory={toggleCategory}
         totalCount={acronyms.length}
         categoryCounts={categoryCounts}
@@ -282,10 +370,14 @@ export default function Directory() {
         <RegistryStatusBar
           count={filteredAndSortedAcronyms.length}
           hasActiveFilter={hasActiveFilter}
-          showClearButton={Boolean(searchTerm || activeCategories.size > 0)}
+          showClearButton={Boolean(searchTerm || activeCategories.size > 0 || savedOnly)}
           showCategoryHelp={showCategoryHelp}
+          savedOnly={savedOnly}
+          savedCount={savedEntries.length}
+          playableSavedCount={playableSavedCount}
           onToggleCategoryHelp={() => setShowCategoryHelp((prev) => !prev)}
           onClearFilters={resetAllFilters}
+          onClearSaved={handleClearSaved}
         />
 
         {showAlphaJump && (
@@ -299,6 +391,8 @@ export default function Directory() {
           <EmptyState
             searchTerm={searchTerm}
             hasCategoryFilter={activeCategories.size > 0}
+            savedOnly={savedOnly}
+            savedCount={savedEntries.length}
             suggestions={suggestions}
             onSelectSuggestion={handleSelectSuggestion}
             onResetFilters={resetAllFilters}
@@ -322,9 +416,11 @@ export default function Directory() {
                 searchTerm={searchTerm}
                 isSelected={item.id === selectedId}
                 isCopied={copiedStates[item.id] || false}
+                isSaved={savedSet.has(item.id.toLowerCase())}
                 onSelect={handleSelectCard}
                 onKeyDown={handleCardKeyDown}
                 onCopyText={handleCopyText}
+                onToggleSaved={handleToggleSaved}
               />
             ))}
           </div>
@@ -337,8 +433,11 @@ export default function Directory() {
           allAcronyms={acronyms}
           searchTerm={searchTerm}
           copiedStates={copiedStates}
+          isSaved={savedSet.has(currentSelectedAcronym.id.toLowerCase())}
           onClose={closeModal}
           onCopyText={handleCopyText}
+          onToggleSaved={handleToggleSaved}
+          onShowToast={showToast}
           onSwitchEntry={handleSwitchModalEntry}
           onFilterByCategory={handleFilterByCategoryFromModal}
         />
