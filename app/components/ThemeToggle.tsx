@@ -95,7 +95,7 @@ export default function ThemeToggle() {
       onClick={handleToggle}
       aria-label={label}
       title={label}
-      className="min-h-[38px] min-w-[38px] sm:min-h-[36px] sm:min-w-[36px] inline-flex items-center justify-center rounded-lg border border-slate-200/80 bg-white text-slate-600 hover:bg-slate-50 hover:text-[#2a4d69] dark:border-white/12 dark:bg-[#15202b] dark:text-slate-300 dark:hover:bg-[#1d2c3b] dark:hover:text-[#81b29a] transition-[background-color,border-color,color,transform,scale] duration-150 active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 focus-visible:ring-offset-2 dark:focus-visible:ring-[#81b29a]/50 dark:focus-visible:ring-offset-[#0e151d]"
+      className="min-h-[44px] min-w-[44px] sm:min-h-[36px] sm:min-w-[36px] inline-flex items-center justify-center rounded-lg border border-slate-200/80 bg-white text-slate-600 hover:bg-slate-50 hover:text-[#2a4d69] dark:border-white/12 dark:bg-[#15202b] dark:text-slate-300 dark:hover:bg-[#1d2c3b] dark:hover:text-[#81b29a] transition-[background-color,border-color,color,transform,scale] duration-150 active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 focus-visible:ring-offset-2 dark:focus-visible:ring-[#81b29a]/50 dark:focus-visible:ring-offset-[#0e151d]"
     >
       <span
         className="relative flex h-4 w-4 items-center justify-center"

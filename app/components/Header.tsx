@@ -31,7 +31,7 @@ export default function Header() {
         {/* Brand Identity / Left stamp */}
         <Link
           href="/"
-          className="flex items-center gap-2 sm:gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 focus-visible:ring-offset-2 dark:focus-visible:ring-[#81b29a]/50 dark:focus-visible:ring-offset-[#0e151d]"
+          className="min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 -ml-1.5 sm:ml-0 flex items-center justify-center sm:justify-start gap-2 sm:gap-3 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 focus-visible:ring-offset-2 dark:focus-visible:ring-[#81b29a]/50 dark:focus-visible:ring-offset-[#0e151d]"
           id="app-branded-link"
         >
           <div
@@ -46,8 +46,8 @@ export default function Header() {
         </Link>
 
         {/* Right side item: Home, Games, About links, Theme Toggle, and Propose Button */}
-        <div className="flex items-center gap-2 sm:gap-4 lg:gap-5" id="navigation-cluster">
-          <div className="flex items-center gap-2 sm:gap-4 lg:gap-5 font-mono text-xs font-bold uppercase tracking-wider whitespace-nowrap">
+        <div className="flex items-center gap-1.5 sm:gap-4 lg:gap-5" id="navigation-cluster">
+          <div className="flex items-center gap-1 sm:gap-4 lg:gap-5 font-mono text-xs font-bold uppercase tracking-wider whitespace-nowrap">
             {NAV.map((tab) => {
               const active = isActive(tab.href);
               return (
@@ -55,7 +55,7 @@ export default function Header() {
                   key={tab.href}
                   href={tab.href}
                   aria-current={active ? "page" : undefined}
-                  className={`min-h-[44px] inline-flex items-center px-1 text-xs border-b-2 transition-[color,border-color,transform,scale] duration-150 active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 dark:focus-visible:ring-[#81b29a]/50 focus-visible:rounded ${
+                  className={`min-h-[44px] min-w-[44px] sm:min-w-0 inline-flex items-center justify-center px-1.5 sm:px-1 text-xs border-b-2 transition-[color,border-color,transform,scale] duration-150 active:scale-[0.96] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 dark:focus-visible:ring-[#81b29a]/50 focus-visible:rounded ${
                     active
                       ? "text-[#2a4d69] border-[#2a4d69] dark:text-[#8ab8dc] dark:border-[#81b29a]"
                       : "text-slate-600 border-transparent hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100"
@@ -70,7 +70,7 @@ export default function Header() {
 
           <div className="hidden sm:block h-4 w-px bg-slate-900/10 dark:bg-white/10" aria-hidden="true" />
 
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-3">
             <ThemeToggle />
 
             {/* Form Trigger Button */}
@@ -80,10 +80,10 @@ export default function Header() {
               rel="noopener noreferrer"
               aria-label="Propose an acronym"
               title="Propose an acronym"
-              className="min-h-[38px] min-w-[38px] sm:min-h-[36px] sm:min-w-0 rounded-lg bg-[#2a4d69] hover:bg-[#1e3a52] dark:bg-[#2a4d69] dark:hover:bg-[#355f80] transition-[background-color,transform,scale] duration-150 active:scale-[0.96] text-white font-bold text-xs px-2.5 sm:pl-3 sm:pr-3.5 py-2 sm:py-1.5 inline-flex items-center justify-center gap-1.5 shadow-xs whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 focus-visible:ring-offset-2 dark:focus-visible:ring-[#81b29a]/50 dark:focus-visible:ring-offset-[#0e151d]"
+              className="min-h-[44px] min-w-[44px] sm:min-h-[36px] sm:min-w-0 rounded-lg bg-[#2a4d69] hover:bg-[#1e3a52] dark:bg-[#2a4d69] dark:hover:bg-[#355f80] transition-[background-color,transform,scale] duration-150 active:scale-[0.96] text-white font-bold text-xs px-2.5 sm:pl-3 sm:pr-3.5 py-2 sm:py-1.5 inline-flex items-center justify-center gap-1.5 shadow-xs whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2a4d69]/40 focus-visible:ring-offset-2 dark:focus-visible:ring-[#81b29a]/50 dark:focus-visible:ring-offset-[#0e151d]"
               id="propose-acronym-google-form-btn"
             >
-              <PlusCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <PlusCircle className="h-4 w-4 sm:h-3.5 sm:w-3.5 shrink-0" aria-hidden="true" />
               <span className="hidden sm:inline">Propose Acronym</span>
             </a>
           </div>
